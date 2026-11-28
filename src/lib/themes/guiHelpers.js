@@ -1,6 +1,6 @@
 import defaultsDeep from 'lodash.defaultsdeep';
 import {removeColorScheme, setColorScheme} from 'mdui';
-import {syncThemeColorMeta} from '../mdui-theme';
+import {adoptSchemeAfterApply, noteAccentApplied, syncThemeColorMeta} from '../mdui-theme';
 import {ACCENT_MAP, ACCENT_SEED_COLORS} from '.';
 import AddonHooks from '../../addons/hooks';
 import './global-styles.css';
@@ -166,9 +166,21 @@ const mduiGuiColors = () => {
 };
 
 /**
+ * Apply a theme to the legacy --ui-* variables and the mdui token system.
  * @param {Theme} theme the theme
+ * @param {object} [options] Options.
+ * @param {boolean} [options.userInitiated] True ONLY when a user action caused this
+ *     call (they picked an accent / theme in a menu). Startup synchronization and
+ *     system light-dark changes must pass false (the default).
+ *
+ *     This flag exists because the Surge palette is derived from the accent through
+ *     a deliberate choice, and `applyGuiColors` cannot tell a choice from a boot on
+ *     its own: it runs unconditionally from the HOC constructor on every page load,
+ *     where the accent is merely the out-of-the-box default (ACCENT_RED). Recording
+ *     that as intent made a brand-new profile adopt the red palette instead of the
+ *     Surge brand orange.
  */
-const applyGuiColors = theme => {
+const applyGuiColors = (theme, options = {}) => {
     const doc = document.documentElement;
 
     // Apply the accent theme to mdui's Material 3 dynamic color system
@@ -179,6 +191,16 @@ const applyGuiColors = theme => {
         } else {
             removeColorScheme();
         }
+        // Point data-surge-palette at the equivalent Surge palette SYNCHRONOUSLY,
+        // before anything below reads a --mdui-color-* token. The lines further down
+        // derive --menu-bar-background from --mdui-color-surface-container, and the
+        // Surge palette rules outrank the scheme setColorScheme() just injected — so
+        // without this the read returns the PREVIOUS palette and the menu bar keeps
+        // the old colour until something else rewrites it (the 'top bar needs an
+        // extra click' report). Leaving it to the MutationObserver is not enough: the
+        // observer is asynchronous, so the read below still sees the old value.
+        if (options.userInitiated) noteAccentApplied();
+        adoptSchemeAfterApply();
     }
 
     // The legacy GUI theme layer is retired: the --ui-* variables are now

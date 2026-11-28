@@ -14,9 +14,14 @@
     left: 0;
 }
 
+/*
+ * Full-screen overlay bar. `--fullscreen-accent` is written by
+ * src/lib/themes/guiHelpers.js (from the MD3 surface-high role); the token is
+ * the fallback for pages that never run the theme system.
+ */
 .stage-header-wrapper-overlay {
     position: fixed;
-    background-color: $fullscreen-accent;
+    background-color: var(--fullscreen-accent, rgb(var(--surge-surface-chrome)));
     top: 0;
     left: 0;
     right: 0;
@@ -46,10 +51,10 @@
 }
 
 .stage-size-row > *, .unselect-wrapper {
-    /* Use MD3 surface-container-high so toggle buttons and background align */
-    background-color: $ui-white;
-    background-color: rgb(var(--mdui-color-surface-container-high, 236, 230, 240));
-    border-radius: 0.5rem;
+    /* MD3 segmented control: the buttons and their track share the same surface
+       so the group reads as one container. */
+    background-color: rgb(var(--surge-color-surface-container-high));
+    border-radius: var(--surge-shape-corner-small);
 }
 
 [dir="ltr"] .stage-size-toggle-group,
@@ -62,22 +67,27 @@
     margin-left: .2rem;
 }
 
+/*
+ * Stage size / full-screen icon buttons. They keep the existing 34px box (the
+ * surrounding stage chrome is sized around it), but the surface, corner and
+ * press feedback all come from the MD3 contract.
+ */
 .stage-button {
     display: block;
     border: none;
-    border-radius: 0.5rem;
+    border-radius: var(--surge-shape-corner-small);
     width: calc(2rem + 2px);
     height: calc(2rem + 2px);
-    background: $ui-white;
-    background: rgb(var(--mdui-color-surface-container-high, 236, 230, 240));
+    background: rgb(var(--surge-color-surface-container-high));
     padding: 0.375rem;
     user-select: none;
     cursor: pointer;
+    transition: background-color var(--surge-motion-duration-short2) var(--surge-motion-easing-standard);
 }
 
+/* MD3 pressed state layer (on-surface at the pressed opacity). */
 .stage-button:active {
-    background-color: $looks-transparent;
-    background-color: rgba(var(--mdui-color-primary, 103, 80, 164), 0.2);
+    background-color: rgba(var(--surge-color-on-surface), var(--surge-state-layer-pressed));
 }
 
 .stage-button-icon {

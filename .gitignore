@@ -37,3 +37,5 @@ npm-*
 
 #AGENTS.md
 /AGENTS*.md
+# 新的 AGENTS.md 指针层随仓库提交（正文在 docs/），其余 AGENTS-*.md 仍为本地杂物
+!/AGENTS.md

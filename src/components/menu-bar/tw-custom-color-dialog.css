@@ -1,0 +1,106 @@
+/*
+ * Custom theme colour dialog.
+ *
+ * Metrics reuse the MD3 dialog token set established this round, so this dialog
+ * matches the project's other modals without importing their chrome component:
+ *   corner  -> extra-large (28dp, mdui's own mdui-dialog default)
+ *   overlay -> scrim at 32% (see the modal overlay rule in overrides.css)
+ *   panel   -> surface-container-high, level-3 elevation
+ *   spacing -> 16dp/24dp steps from the spacing scale
+ * Every value is a contract token; none is a literal. This is why the picker
+ * re-themes along with the rest of the UI when a custom colour is applied.
+ */
+
+.dialog {
+    /* Wider than mdui's default so the hex field and swatch sit on one comfortable
+       line; 360dp is the MD3 large-dialog minimum. */
+    --shape-corner: var(--surge-shape-corner-extra-large);
+    min-width: 360px;
+    max-width: 560px;
+    color: rgb(var(--surge-color-on-surface));
+    background-color: rgb(var(--surge-surface-dialog));
+    box-shadow: var(--surge-elevation-level3);
+}
+
+.headline {
+    font-size: var(--surge-typescale-headline-small-size);
+    line-height: var(--surge-typescale-headline-small-line-height);
+    font-weight: var(--surge-typescale-headline-small-weight);
+    letter-spacing: var(--surge-typescale-headline-small-tracking);
+    color: rgb(var(--surge-color-on-surface));
+}
+
+.description {
+    margin-top: var(--surge-space-2);
+    font-size: var(--surge-typescale-body-medium-size);
+    line-height: var(--surge-typescale-body-medium-line-height);
+    letter-spacing: var(--surge-typescale-body-medium-tracking);
+    color: rgb(var(--surge-color-on-surface-variant));
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--surge-space-4);
+    margin-top: var(--surge-space-5);
+    padding: 0 var(--surge-space-6);
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--surge-space-4);
+}
+
+.pickerLabel,
+.previewLabel {
+    font-size: var(--surge-typescale-label-large-size);
+    line-height: var(--surge-typescale-label-large-line-height);
+    font-weight: var(--surge-typescale-label-large-weight);
+    letter-spacing: var(--surge-typescale-label-large-tracking);
+    color: rgb(var(--surge-color-on-surface-variant));
+}
+
+/*
+ * The native colour input, sized to the MD3 minimum touch target and given the
+ * contract's corner radius so it reads as part of the design system rather than as
+ * a browser control. The -webkit- swatch rules are needed because WebKit renders
+ * the swatch as an inner pseudo-element; Firefox honours border-radius directly.
+ */
+.picker {
+    width: var(--surge-touch-target-min);
+    height: var(--surge-touch-target-min);
+    padding: 0;
+    border: 1px solid rgb(var(--surge-color-outline-variant));
+    border-radius: var(--surge-shape-corner-small);
+    background: none;
+    cursor: pointer;
+}
+
+.picker::-webkit-color-swatch-wrapper {
+    padding: 2px;
+}
+
+.picker::-webkit-color-swatch {
+    border: none;
+    border-radius: calc(var(--surge-shape-corner-small) - 2px);
+}
+
+.hexField {
+    width: 100%;
+}
+
+.previewRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--surge-space-4);
+}
+
+.previewSwatch {
+    width: 100%;
+    height: var(--surge-space-8);
+    border: 1px solid rgb(var(--surge-color-outline-variant));
+    border-radius: var(--surge-shape-corner-small);
+}

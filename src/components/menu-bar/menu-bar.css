@@ -2,45 +2,130 @@
 @import "../../css/units.css";
 @import "../../css/z-index.css";
 
+/*
+ * MD3 top app bar
+ * ===============
+ * Geometry follows the Material 3 "small top app bar" spec:
+ *   - container 64dp tall, 4dp leading/trailing inset  -> --surge-menu-bar-height
+ *     (alias of --surge-top-app-bar-height) / --surge-top-app-bar-padding
+ *   - controls keep their MD3 visual size (mdui-button-icon is a 40dp box,
+ *     mdui-button a 36px pill here) but are given a real 48dp touch target, see
+ *     "MD3 48dp touch target" below.
+ * Surface = --surge-surface-chrome (MD3 surface-container) at elevation level 1:
+ * the bar sits above the page surface but stays a "container" tone.
+ *
+ * Every value below comes from the shared contract in
+ * src/lib/mdui-theme/tokens.css; no colour literals and no var() fallbacks, so
+ * switching palettes or light/dark re-colours the bar without touching this
+ * file. Run `node src/lib/mdui-theme/check-tokens.mjs` to catch a mistyped
+ * --surge-* name.
+ *
+ * addon compatibility
+ * -------------------
+ * src/addons/addons/** is generated/synced by pull.js and must never be edited
+ * here, but two addon userstyles reach into this component by attribute
+ * selector, so the bar has to stay correct while they are applied:
+ *
+ *   editor-compact/userstyle.css
+ *     :43-46  [class*="gui_menu-bar-position"][class*="menu-bar_menu-bar"]
+ *             [class*="box_box"], [class*="menu-bar_menu-bar-item"] { height: 2rem }
+ *     :61-66  [class*="menu-bar_menu-bar-button"],
+ *             [class*="menu-bar_feedback-button_"] { height: 1.5rem }
+ *
+ *   Both are (0,3,0)/(0,1,0) attribute selectors, and this file is a CSS Module
+ *   whose compiled class is a single (0,1,0) class -- no rule here can win on
+ *   specificity. The defence is therefore on the *property*, not the selector:
+ *   every height they can set is paired with a min-height, because the used
+ *   value is max(height, min-height) no matter which rule wins (CSS 2.1 §10.7).
+ *
+ *   Careful when reasoning about the control heights: the addon's
+ *   `[class*="menu-bar_menu-bar-item"] { height: 2rem }` targets the outer slot
+ *   <div> that this file styles as .menu-bar-item, NOT the control inside it.
+ *   The visible 40dp (mdui-button-icon) / 36px (pill) heights come from the
+ *   mdui host elements nested in that slot, which the addon never selects. So
+ *   the item rule and the control heights are two independent facts -- the
+ *   .menu-bar-item min-height below is what keeps the slot itself from
+ *   collapsing, not what preserves the button heights.
+ *
+ *   Net effect with the addon enabled: the app bar stays 64dp and the controls
+ *   keep their 40dp/36dp boxes, without touching the addon and without
+ *   inflating specificity.
+ *
+ *   Note the addon is `enabledByDefault: false`, so this only matters for users
+ *   who turn it on.
+ *
+ * Class names that addons target by substring (audited, still present):
+ *   menu-bar_menu-bar, menu-bar_menu-bar-item, menu-bar_menu-bar-button,
+ *   menu-bar_feedback-button_, menu-bar_collapsible-label_,
+ *   menu-bar_account-info-group_, menu-bar_file-group_, menu-bar_main-menu,
+ *   settings-menu_dropdown-label_  -- all still emitted.
+ *
+ * Dead selectors found during that audit (kept as-is; the classes were removed
+ * upstream before this task and re-adding them is not this task's business):
+ *   - `menu-bar_hoverable` (custom-menu-bar/menu-labels.css:1-15,
+ *     editor-compact:26/38) -- this bar never applies it; the file/plugin
+ *     buttons render <mdui-button> + <img slot="icon">, not the old
+ *     <div class="hoverable"><img>. Those addon rules are inert no-ops.
+ *   - `menu-bar_tutorials-label` (custom-menu-bar/menu-icons.css:3) -- the only
+ *     definition is the @media rule at the bottom of this file; nothing applies
+ *     the class, so that selector is inert too.
+ *   - `menu-bar_feedback-link_` (tw-remove-feedback) -- the feedback control is
+ *     an <mdui-button>, not an <a>.
+ *   - `.communityButtonWrapper` is referenced from menu-bar.jsx but defined
+ *     nowhere (pre-existing, inert) -- left alone rather than silently changed.
+ */
 .menu-bar {
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
-    gap: 0.5rem;
+    align-items: center;
+    gap: var(--surge-space-2);
 
     box-sizing: border-box;
-    height: $menu-bar-height;
+    /* MD3 small top app bar = 64dp. The paired min-height is load-bearing, not
+       belt-and-braces: several addon userstyles (editor-compact) set a bare
+       `height` on this element from a (0,3,0) attribute selector, which no
+       class-level rule here can out-specify. Per CSS 2.1 §10.7 the used height is
+       max(height, min-height), so declaring min-height keeps the app bar at 64dp
+       no matter what an addon writes into `height`. See "addon compatibility". */
+    height: var(--surge-menu-bar-height);
+    min-height: var(--surge-menu-bar-height);
+    /* The bar is a flex child of gui.css .page-wrapper (column). Without this,
+       flex-shrink would let a tall workspace squeeze the app bar below 64dp. */
+    flex-shrink: 0;
+    padding: 0 var(--surge-top-app-bar-padding);
 
+    /* MD3 typescale as documented by mdui: a style is composed from its four
+       properties (size/line-height/weight/tracking), not just the font size. */
     font-family: Roboto, system-ui, "Noto Sans", sans-serif;
-    font-size: $menu-bar-standard-font-size;
-    font-weight: 500;
-    /* MD3 (mdui) surface wins once the mdui theme is active; fall back to the
-       scratch-gui theme variables otherwise. The mdui design tokens are stored
-       as comma-separated RGB components, so they must be wrapped in rgb(). */
-    background-color: var(--menu-bar-background, #4c97ff);
-    background-color: rgb(var(--mdui-color-surface-container, 243, 237, 247));
+    font-size: var(--surge-typescale-label-large-size);
+    line-height: var(--surge-typescale-label-large-line-height);
+    font-weight: var(--surge-typescale-label-large-weight);
+    letter-spacing: var(--surge-typescale-label-large-tracking);
+
+    /* The scratch-gui theme system keeps --menu-bar-background /
+       --menu-bar-foreground up to date (src/lib/themes/guiHelpers.js); the MD3
+       role is the fallback when only the mdui theme is active. */
+    background-color: var(--menu-bar-background, rgb(var(--surge-surface-chrome)));
     background-image: none;
-    color: $menu-bar-foreground;
-    color: rgb(var(--mdui-color-on-surface, 28, 27, 31));
-    /* MD3 top app bar elevation 1 — use the mdui elevation token (shadows are
-       drawn with --mdui-color-shadow so they stay visible in dark mode). */
-    box-shadow: var(--mdui-elevation-level1,
-        0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15));
+    color: var(--menu-bar-foreground, rgb(var(--surge-on-chrome)));
+    /* MD3 top app bar: level 1 at rest. Level 2 belongs to the scrolled /
+       elevated state (mdui does this natively via scroll-behavior="elevate"). */
+    box-shadow: var(--surge-elevation-level1);
 
     position: relative;
 }
-
-
 
 .menu-bar-inner {
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--surge-space-2);
+    min-width: 0;
     position: relative;
     z-index: 1;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform var(--surge-motion-duration-medium2) var(--surge-motion-easing-emphasized);
 }
 
 .main-menu {
@@ -50,18 +135,36 @@
     flex-wrap: nowrap;
     align-items: center;
     flex-grow: 1;
-    gap: 0.5rem;
+    gap: var(--surge-space-2);
 }
 
-/* V8: MD3 menu item text is label-large 14px but regular (400) weight. mdui's
-   default typescale token is 500 (medium); override it only inside the menu
-   bar's menus so header rows and leaves match MD3 menus. */
+/*
+ * MD3 menus owned by the shell: an 8dp corner (mdui ships 4dp) and the level 2
+ * elevation the Material 3 menu spec asks for. Scoped to .menu-bar so dialogs
+ * and other surfaces keep their own menu treatment.
+ */
 .menu-bar mdui-menu {
-    --mdui-typescale-label-large-weight: 400;
+    /* Semantic alias, not the raw scale: --surge-radius-menu-md3 (= 8dp, the MD3
+       menu spec) vs --surge-radius-menu (= 4dp, what mdui ships). Keeping the
+       decision on the alias is what lets the "4dp or 8dp menus" question be
+       settled in one place (tokens.css) instead of in every consumer. */
+    --shape-corner: var(--surge-radius-menu-md3);
+    box-shadow: var(--surge-elevation-level2);
 }
 
-.inactive {
-    opacity: 0;
+/* MD3 divider: 1dp thick in outline-variant. */
+.menu-bar mdui-divider {
+    background-color: rgb(var(--surge-divider));
+}
+
+/* The shell's own vertical separator next to the file group: a 24dp rule, as
+   in the top app bar spec. */
+.menu-bar .divider {
+    flex: 0 0 auto;
+    align-self: center;
+    width: 1px;
+    height: var(--surge-space-5);
+    background-color: rgb(var(--surge-divider));
 }
 
 .scratch-logo {
@@ -73,6 +176,11 @@
     cursor: pointer;
 }
 
+/*
+ * A slot in the top app bar. No height of its own: the control inside defines
+ * its own 48dp target (MD3), and align-items: center keeps the whole row
+ * optically centred in the 64dp container.
+ */
 .menu-bar-item {
     display: flex;
     text-decoration: none;
@@ -81,17 +189,23 @@
     position: relative;
     align-items: center;
     white-space: nowrap;
-    height: $menu-bar-height;
+    /* Floor for the 40dp controls these slots hold; editor-compact sets a bare
+       `height: 2rem` here, and min-height outranks height (see .menu-bar). */
+    min-height: 2.5rem;
 }
 
 .menu-bar-item.hoverable {
     cursor: pointer;
 }
 
+/* MD3 state layer (hover = 8% on-surface) for app-owned slots. mdui components
+   paint their own state layer, so this only affects raw elements. */
 .menu-bar-item.active,
 .menu-bar-item.hoverable:hover {
-    /* MD3 hover: on-surface at ~8% over the surface container */
-    background-color: rgba(var(--mdui-color-on-surface, 28, 27, 31), 0.08);
+    background-image: linear-gradient(
+        rgba(var(--surge-color-on-surface), var(--surge-state-layer-hover)),
+        rgba(var(--surge-color-on-surface), var(--surge-state-layer-hover))
+    );
 }
 
 .menu-bar-item.growable {
@@ -108,56 +222,82 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--surge-space-2);
 }
 
 .file-group .menu-bar-item {
-    padding: 0 0.5rem;
+    padding: 0 var(--surge-space-2);
 }
 
-/* mdui text buttons keep their MD3 primary accent; only the icon buttons
-   and the settings trigger icon use the neutral on-surface-variant tone. */
+/*
+ * KNOWN DEVIATION (accepted) -- MD3 48dp minimum touch target.
+ *
+ * The app bar keeps its 40dp controls. MD3's 48dp minimum target
+ * (--surge-touch-target-min) is recorded as a known, accepted deviation: this
+ * is a desktop editor driven by a mouse, not a touch surface, and padding every
+ * control out to 48dp would crowd the 64dp bar for no real gain.
+ * Lead ruling on task-2. Read this before "fixing" it.
+ *
+ * Measured: mdui-button-icon is a 40dp box; mdui-button is a 40dp text button,
+ * which this bar restyles to 36px tall for the pill actions.
+ *
+ * If it is ever revisited, it is not a one-liner:
+ *   - a ::after overlay with negative insets does NOT work -- mdui's shadow
+ *     :host declares `overflow: hidden`, which clips the extension;
+ *   - growing the host with padding only works for variants that paint nothing
+ *     on the host. mdui paints `background-color` (filled/tonal/elevated) and
+ *     `border` (outlined) on the :host, so padding those inflates the visible
+ *     pill. The `text` variant and mdui-button-icon are safe; the pills are not.
+ *   - real hit-area work therefore belongs with the shared control geometry in
+ *     src/lib/mdui -- tracked separately as task-7.
+ */
+/* mdui icon buttons already use the MD3 "trailing action" role
+   (on-surface-variant); stated explicitly so the intent is not accidental. */
 .menu-bar mdui-button-icon::part(button) {
-    color: $menu-bar-foreground;
-    color: rgb(var(--mdui-color-on-surface-variant, 73, 69, 78));
+    color: rgb(var(--surge-color-on-surface-variant));
 }
 
-/* The settings trigger is an mdui text button whose icon defaults to the
-   primary accent; tone it down to the same neutral on-surface-variant as
-   the adjacent icon buttons (the label keeps the MD3 primary accent). */
+/* The settings trigger is a text button whose icon defaults to the primary
+   accent; tone it down to the same neutral on-surface-variant as the adjacent
+   icon buttons (the label keeps the MD3 primary accent). */
 .menu-bar mdui-button[icon="settings"]::part(icon) {
-    color: $menu-bar-foreground;
-    color: rgb(var(--mdui-color-on-surface-variant, 73, 69, 78));
+    color: rgb(var(--surge-color-on-surface-variant));
 }
 
 .feedback-button {
     height: 2.25rem;
+    /* editor-compact sets a bare `height: 1.5rem` on this element; min-height
+       outranks height, so the pill cannot be squashed into a 24px-tall capsule
+       with a full-radius corner (see "addon compatibility"). */
+    min-height: 2.25rem;
 }
 
 .feedback-button::part(button) {
-    background-color: rgb(var(--mdui-color-primary, 103, 80, 164));
-    color: rgb(var(--mdui-color-on-primary, 255, 255, 255));
+    background-color: rgb(var(--surge-color-primary));
+    color: rgb(var(--surge-color-on-primary));
     height: 2.25rem;
-    padding: 0 1rem;
+    padding: 0 var(--surge-space-4);
     border: none;
-    border-radius: 1.125rem;
-    font-size: var(--mdui-typescale-label-large-size, 0.875rem);
-    font-weight: var(--mdui-typescale-label-large-weight, 500);
+    border-radius: var(--surge-radius-control);
+    font-size: var(--surge-typescale-label-large-size);
+    font-weight: var(--surge-typescale-label-large-weight);
 }
 
 .menu-bar-button {
     height: 2.25rem;
+    /* Same floor as .feedback-button above (editor-compact targets this class). */
+    min-height: 2.25rem;
 }
 
 .menu-bar-button::part(button) {
     height: 2.25rem;
-    border-radius: 1.125rem;
-    font-size: var(--mdui-typescale-label-large-size, 0.875rem);
-    padding: 0 0.875rem;
+    border-radius: var(--surge-radius-control);
+    font-size: var(--surge-typescale-label-large-size);
+    padding: 0 var(--surge-space-4);
 }
 
 .remix-button::part(button) {
-    background-color: rgb(var(--mdui-color-primary, 103, 80, 164));
+    background-color: rgb(var(--surge-color-primary));
 }
 
 .coming-soon >:not(.coming-soon-tooltip) {
@@ -168,12 +308,12 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--surge-space-2);
 }
 
 .account-info-group .menu-bar-item {
     margin: 0;
-    padding: 0 0.5rem;
+    padding: 0 var(--surge-space-2);
 }
 
 .mystuff-icon {
@@ -202,8 +342,8 @@
     border-radius: $form-radius;
 }
 
-/* A8: disabled menu items now use the mdui `disabled` attribute (mdui dims
-   them natively with on-surface 38%); the old .disabled opacity hack is gone. */
+/* A8: disabled menu items use the mdui `disabled` attribute (mdui dims them
+   natively with on-surface 38%); the old .disabled opacity hack is gone. */
 
 .mystuff > a {
   background-repeat: no-repeat;

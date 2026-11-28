@@ -58,92 +58,181 @@
     flex-direction: column;
 }
 
-.tab-list {
-    height: $stage-menu-height;
-    width: 250px; /* Match width of the toolbox */
-    display: flex;
-    flex-shrink: 0;
-
-    font-family: Roboto, system-ui, sans-serif;
-    font-weight: 500;
-    font-size: 0.80rem;
-
-    /* Overrides for react-tabs styling */
-    margin: 0 !important;
-    border-bottom: none;
-
-    color: $text-primary;
-    color: rgb(var(--mdui-color-on-surface, 0, 0, 0));
-}
-
-.tab {
-    flex-grow: 1;
-    margin-bottom: 0;
-
-    border: none;
-    border-bottom: 2px solid transparent;
-    border-radius: 0;
-
-    padding: 0 1.25rem;
-    font-size: 0.75rem;
-
+/* ---------------------------------------------------------------- *
+ * Editor tabs - MD3 primary tabs (<mdui-tabs variant="primary" full-width>)
+ * ----------------------------------------------------------------
+ * The strip sits directly under the top app bar, which is exactly the "primary
+ * tabs" case in MD3: 64dp tall (icon + label), 24dp icons, title-small labels
+ * and a 3dp fully rounded active indicator. Icon size, indicator geometry,
+ * colour roles, the ripple and the indicator's slide (250ms +
+ * standard-decelerate) all come from <mdui-tabs>/<mdui-tab> -- see
+ * node_modules/mdui/components/tabs/*; this file only owns the strip's box and
+ * the app-specific bits.
+ *
+ * Width note: the strip (host + ::part(container)) spans the editor column. The
+ * three tabs size to their content with a hard 5rem floor (see "Addon mounts"
+ * below) and grow into whatever the row has left - MD3 does not require primary
+ * tabs to be equal width; its floor is 72dp, and 5rem = 80px clears it. The
+ * strip also has to coexist with third-party flex items appended into it at
+ * runtime (find-bar's search box - see the same block), which is exactly why the
+ * floor matters more than equal division.
+ *
+ * Label wrapping (regression fix)
+ * ------------------------------
+ * <mdui-tab>'s shadow template puts the label in an anonymous <slot> whose only
+ * styling is tab-style.js `.label { font-size/weight/tracking/line-height }` -
+ * there is no `white-space` and no flex-grow. The slotted text node is a flex
+ * item of `.container.preset`, so under mdui's `inline` preset
+ * (`flex-direction: row`) it shares the row with the icon, shrinks to its
+ * min-content width (one glyph, ~28px) and wraps the noun onto two lines
+ * ("代" above "码"). The icon is unaffected: it is an element with its own
+ * ::slotted rule.
+ *
+ * Fix: no `inline` on the tabs, i.e. mdui's default stacked preset - which is
+ * exactly the MD3 "icon above label" tab anatomy. The icon and the label are then
+ * two rows of a column that each size to their content, so the label stays on one
+ * line. (An anonymous text node cannot be targeted from outside the shadow root,
+ * so `::part(label){white-space:nowrap}` would only stop the wrapping, not the
+ * 28px shrink.)
+ *
+ * Height follows from the same anatomy: mdui's .preset is
+ * `padding 10 + icon 24 + label 20 + padding 10 = 64px` of content, and MD3
+ * specifies 64dp for a primary tab that has BOTH an icon and a label
+ * (md.comp.primary-navigation-tab.with-icon-and-label-text.container-height = 64px;
+ * a text-only tab is the 48px `container-height`). So the strip in this file is
+ * 64px, not 48px - at 48px the stacked content would overflow by 8px top and
+ * bottom.
+ */
+/* The strip is mdui-tabs' own ::part(container) (the scrollable row that holds
+   the <mdui-tab> elements), so its height is a part rule rather than a host
+   rule. 64dp = MD3 primary tab height WITH icon + label (see the note above);
+   mdui's .preset already centres the icon/label column inside 100% of it.
+   Width: the strip spans the whole editor column (the old tab list was pinned to
+   250px "to match the toolbox", but three icon+label tabs do not fit in 250px -
+   the row overflowed to ~470px, which is what made the active indicator (88px)
+   wider than the selected tab (60px)).
+   NOTE: the container is 100% wide, but that no longer means the tabs are equal
+   thirds. Tabs size to content above a 5rem floor, and any elements third-party
+   code appends into this row (find-bar's search box) take part in the same flex
+   distribution. Do not restate "equal thirds" here - it was true only until
+   addon mounts were accounted for. */
+.tabs::part(container) {
+    flex: 0 0 auto;
+    width: 100%;
+    height: 64px;
+    min-height: 64px;
+    /* mdui paints the strip with the surface role; keep the strip transparent so
+       it blends into the editor background exactly like the previous tab list
+       (which had no background of its own). */
     background-color: transparent;
-    color: $text-primary;
-    color: rgb(var(--mdui-color-on-surface, 0, 0, 0));
+}
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+/* ---------------------------------------------------------------- *
+ * Addon mounts inside the tab strip (Scratch Addons compatibility)
+ * ----------------------------------------------------------------
+ * The anchor host is also where addons append their own elements - find-bar
+ * (and editor-devtools) do `root.appendChild(...)` on it. Those stylesheets are
+ * injected into a container appended to the END of <body>
+ * (src/addons/conditional-style.js:1-6), so on equal specificity they beat this
+ * file, which webpack loads into <head>. That is why the rules below win by
+ * SPECIFICITY (`.tabs` + tag/child) rather than by `!important`.
+ *
+ * The problem being solved: `.sa-find-bar` declares `width: 100%` and is a flex
+ * item of this row, so it takes the whole strip (measured 758px at 1440px) and
+ * squeezes the three tabs down to 56px each. The tabs are `flex: 1 1 0%`, and
+ * because a tab label is allowed to wrap they keep shrinking until the label
+ * breaks onto two lines. Under react-tabs this never showed: the old strip was a
+ * fixed 250px `<ul>`, so `width: 100%` resolved to 250px.
+ *
+ * Two rules, addressing the two halves of that:
+ *   1. tabs get a floor they can never shrink below (MD3 tabs are not a
+ *      wrapping surface), so the label stays on one line;
+ *   2. the addon slot is told to keep its intrinsic size and give up the rest,
+ *      so it stops competing for the tabs' width.
+ */
 
-    user-select: none;
+/* 1. Un-shrinkable, non-wrapping tabs.
+   - `min-width` is the load-bearing floor: mdui never sets it, so nothing can
+     override it, and a flex item can never shrink below it. 5rem covers the 24dp
+     icon plus a 2-character CJK label plus the .preset padding (1rem/side).
+   - `white-space: nowrap` is what actually guarantees "one line". The label is a
+     text node projected into mdui's anonymous <slot>, so it cannot be targeted
+     from here - but `white-space` INHERITS through the slot, so setting it on
+     the host reaches the label. This matters for locales whose label is wider
+     than the floor (English "Backdrops" ~100px vs the 80px floor): without it,
+     the label would still be free to wrap between the floor and its natural
+     width.
+   The tabs still grow to fill the row via mdui's `::slotted(mdui-tab){flex:1}`
+   from full-width (that rule only sets flex-grow/basis; this file wins on
+   flex-shrink because outer-tree styles beat shadow ::slotted() rules). */
+.tabs mdui-tab {
+    flex-shrink: 0;
+    min-width: 5rem;
     white-space: nowrap;
-
-    cursor: pointer;
 }
 
-.tab:hover {
-    background-color: $ui-hover;
-    background-color: rgb(var(--mdui-color-surface-container-high, 236, 230, 240));
+/* 2. Addon slot: give find-bar a bounded, comfortable share of the row.
+   `:global(...)` is REQUIRED here: this file is a CSS Module, so a bare
+   `.sa-find-bar` would be hashed to something like `.gui_sa-find-bar_1uEcB` and
+   would never match the addon's element, whose class is the literal
+   `sa-find-bar` set by addon JS. (Verified in the webpack output: without
+   `:global` the rule compiles to a hashed name and is a silent no-op.)
+   Specificity: `.tabs` (0,1,0) + `.sa-find-bar` (0,1,0) = (0,2,0), which beats
+   the addon's own single-class rule regardless of stylesheet order - that is how
+   `width` below wins over the addon's `width: 100%`.
+
+   Sizing is a BOUNDED SHARE, not "size to content": with the tabs on `flex: 1`
+   they take the whole row, and letting find-bar shrink to its content squeezed
+   the search field to ~180px - too narrow to use. The opposite extreme (tabs
+   pinned at their 5rem floor) leaves the search field ~700px, half the editor.
+   So both ends are bounded:
+     basis 18rem (288px)  the share it asks for
+     min   10rem (160px)  below this the field stops being usable
+     max   22rem (352px)  it never dominates the strip
+   Tabs keep `flex: 1` and absorb the rest, never dropping below their own
+   5rem floor (240px for all three). */
+.tabs > :global(.sa-find-bar) {
+    flex: 0 1 auto;
+    /* clamp() rather than a fixed flex-basis: a fixed "18rem" basis does NOT
+       shrink on a narrower strip, because the tabs have flex-basis 0 and simply
+       absorb the loss - at 1024px that left each tab ~98px, below the ~134px an
+       English "Backdrops" tab needs. A percentage basis scales with the strip, so
+       the search field gives width back exactly when the tabs need it. */
+    width: clamp(10rem, 28%, 22rem);
+    margin-left: var(--surge-space-3, 12px);
 }
 
-.tab.is-selected {
-    color: $looks-secondary;
-    color: rgb(var(--mdui-color-primary, 103, 80, 164));
-    border-bottom-color: $looks-secondary;
-    border-bottom-color: rgb(var(--mdui-color-primary, 103, 80, 164));
+/* Icons keep the existing SVG assets and go into the tab's "icon" slot (the
+   default slot is the label). The glyphs are hard-coded #855cd6, so they are
+   painted as masks over currentColor: <mdui-tab> already colours the icon slot
+   by state (on-surface-variant -> on-surface on hover/focus -> primary when
+   active), which replaces both the old grayscale filter and the -webkit-mask
+   recolouring by the editor-theme3 addon. */
+.tab-icon {
+    width: 24px;
+    height: 24px;
+    background-color: currentColor;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
 }
 
-.tab img {
-    width: 1.375rem;
-    filter: grayscale(100%);
+.tab-icon-code {
+    mask-image: url(./icon--code.svg);
 }
 
-[dir="ltr"] .tab img {
-    margin-right: 0.125rem;
+.tab-icon-costumes {
+    mask-image: url(./icon--costumes.svg);
 }
 
-[dir="rtl"] .tab img {
-    margin-left: 0.125rem;
+.tab-icon-sounds {
+    mask-image: url(./icon--sounds.svg);
 }
 
-/* mirror blocks and sound tab icons */
-[dir="rtl"] .tab:nth-of-type(1) img {
+/* Directional glyphs mirror in RTL (Code and Sounds). */
+[dir="rtl"] .tabs mdui-tab:nth-of-type(1) .tab-icon,
+[dir="rtl"] .tabs mdui-tab:nth-of-type(3) .tab-icon {
     transform: scaleX(-1);
-}
-
-[dir="rtl"] .tab:nth-of-type(3) img {
-    transform: scaleX(-1);
-}
-
-.tab.is-selected img {
-    filter: none;
-}
-
-.tab.is-selected:focus {
-    outline: none;
-    box-shadow: none;
-    border-bottom-color: $looks-secondary;
-    border-bottom-color: rgb(var(--mdui-color-primary, 103, 80, 164));
 }
 
 /* Body of the tabs */
@@ -154,13 +243,21 @@
     flex-direction: column;
 }
 
+/* Panels are plain divs in mdui-tabs' "panel" slot. The host already hides the
+   inactive panels; the wrapper keeps the old layout contract (a growing column)
+   so the blocks workspace and the asset panes fill the remaining height. */
 .tab-panel {
     position: relative;
     flex-grow: 1;
+    flex-direction: column;
+    min-height: 0;
     display: none;
 }
 
-.tab-panel.is-selected {
+/* The active panel is decided by Redux (activeTabIndex -> .tab-panel-active),
+   which keeps the "which panel is laid out" question in the same place as the
+   "which tab is selected" question instead of splitting it across two owners. */
+.tab-panel-active {
     display: flex;
 }
 

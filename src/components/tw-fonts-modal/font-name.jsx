@@ -128,6 +128,7 @@ class FontName extends React.Component {
                     variant="outlined"
                     className={styles.fontInput}
                     value={this.props.name}
+                    name={this.props.name}
                     ref={this.setInputRef}
                     onInput={this.handleChange}
                     onFocus={this.handleFocus}

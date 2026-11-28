@@ -112,11 +112,21 @@ const base = {
             // mdui / Material Symbols CSS must NOT be processed as CSS Modules.
             // webpack 4 applies the first matching rule, so this must stay
             // before the general CSS Modules rule below.
+            //
+            // src/lib/mdui/hit-area.css belongs here for the same reason
+            // src/lib/mdui-theme does: it describes a contract on the HOST element
+            // shared by many components (the MD3 48dp hit area), not the private
+            // styles of one component. Under CSS Modules its class names would be
+            // hashed to hit-area_surge-hit-area_<hash> while the JSX applies the
+            // plain name, so the selectors would match nothing and ::before would
+            // never be generated. Keep it listed in the exclude of the rule below
+            // as well — webpack 4 chains every matching rule, not just the first.
             test: /\.css$/,
             include: [
                 path.resolve(__dirname, 'node_modules/mdui'),
                 path.resolve(__dirname, 'node_modules/@material-symbols'),
-                path.resolve(__dirname, 'src/lib/mdui-theme')
+                path.resolve(__dirname, 'src/lib/mdui-theme'),
+                path.resolve(__dirname, 'src/lib/mdui/hit-area.css')
             ],
             use: [{
                 loader: 'style-loader'
@@ -136,7 +146,8 @@ const base = {
             exclude: [
                 path.resolve(__dirname, 'node_modules/mdui'),
                 path.resolve(__dirname, 'node_modules/@material-symbols'),
-                path.resolve(__dirname, 'src/lib/mdui-theme')
+                path.resolve(__dirname, 'src/lib/mdui-theme'),
+                path.resolve(__dirname, 'src/lib/mdui/hit-area.css')
             ],
             use: [{
                 loader: 'style-loader'

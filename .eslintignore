@@ -9,3 +9,7 @@ src/addons/addons
 src/addons/libraries
 src/addons/api-libraries
 src/addons/generated
+
+# One-off local playwright scripts, untracked by git (see AGENTS-overview.md)
+capture-tests.js
+run-verify.js

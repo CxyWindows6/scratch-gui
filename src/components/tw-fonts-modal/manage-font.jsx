@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {injectIntl, intlShape, defineMessages, FormattedMessage} from 'react-intl';
 import bindAll from 'lodash.bindall';
+import classNames from 'classnames';
 import {formatBytes} from '../../lib/tw-bytes-utils';
 import downloadBlob from '../../lib/download-blob';
 import {MduiIconButton} from '../../lib/mdui';
@@ -74,7 +75,10 @@ class ManageFont extends React.Component {
                 <div className={styles.manageFontButtons}>
                     {!this.props.system && (
                         <MduiIconButton
-                            className={styles.manageFontButton}
+                            className={classNames(
+                                styles.manageFontButton,
+                                styles.manageFontButtonExport
+                            )}
                             onClick={this.handleExport}
                             title="Export"
                         >
@@ -87,7 +91,10 @@ class ManageFont extends React.Component {
                     )}
 
                     <MduiIconButton
-                        className={styles.manageFontButton}
+                        className={classNames(
+                            styles.manageFontButton,
+                            styles.manageFontButtonDelete
+                        )}
                         onClick={this.handleDelete}
                         title="Delete"
                     >

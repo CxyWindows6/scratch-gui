@@ -6,6 +6,7 @@
     box-shadow: none;
 }
 
+/* 20px SVG in the mdui button's icon slot (see community-button.css). */
 .see-inside-button-icon {
     height: 1.25rem;
 }

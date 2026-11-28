@@ -8,12 +8,43 @@ import {MduiDialog, MduiButton, MduiIconButton} from '../../lib/mdui';
 import styles from './modal.css';
 
 const messages = defineMessages({
+    back: {
+        defaultMessage: 'Back',
+        description: 'Accessible name of the back button in a full screen modal',
+        id: 'gui.modal.back'
+    },
     close: {
         defaultMessage: 'Close',
         description: 'Close button in modal',
         id: 'gui.modal.close'
     }
 });
+
+/*
+    MD3 dialog shell.
+    -----------------
+    One <mdui-dialog> per modal, with a fixed anatomy (see modal.css for the full
+    contract):
+
+        <mdui-dialog>                      container: surface-container-high,
+                                          28dp corner, elevation level3, scrim
+          <img slot="icon">                optional icon above the headline
+          <div slot="headline" .headline>  headline-small row:
+              [help]  [title]  [actions]       leading / title / trailing
+          {children}                       body - body-medium
+          <MduiButton slot="action">       action bar (right-aligned, text/tonal)
+
+    A modal therefore supplies only its title (contentLabel), its body children
+    and, if it has actions, buttons carrying slot="action". No modal positions
+    itself: mdui owns the host (fixed/inset:0/flex centring) and ::part(panel).
+
+    Closing
+    -------
+    Everything that closes the dialog (ESC, overlay click, the trailing close
+    button, the fullscreen back button) goes through beginClose() -> open=false
+    so mdui plays its close animation and emits 'closed', which is the single
+    place onRequestClose is called from.
+*/
 
 const ModalComponent = props => {
     // Set as soon as the mdui dialog starts closing (ESC key, overlay click,
@@ -41,6 +72,18 @@ const ModalComponent = props => {
         closingRef.current = true;
         setOpen(false);
     }, []);
+
+    const hasHeadline = Boolean(props.contentLabel);
+    const hasIcon = Boolean(props.headerImage);
+    const headlineClassName = classNames(
+        styles.headline,
+        {
+            // MD3 centred the headline when the dialog carries an icon above it.
+            [styles.headlineWithIcon]: hasIcon
+        },
+        props.headerClassName
+    );
+
     return (
         <MduiDialog
             dir={props.isRtl ? 'rtl' : 'ltr'}
@@ -61,56 +104,57 @@ const ModalComponent = props => {
                 [styles.fullScreen]: props.fullScreen
             })}
         >
-            <div
-                slot="header"
-                className={classNames(styles.header, props.headerClassName)}
-            >
-                {props.onHelp ? (
-                    <div className={styles.headerItemHelp}>
-                        <MduiButton
-                            variant="text"
-                            icon="help"
-                            onClick={props.onHelp}
-                        >
-                            <FormattedMessage
-                                defaultMessage="Help"
-                                description="Help button in modal"
-                                id="gui.modal.help"
-                            />
-                        </MduiButton>
-                    </div>
-                ) : null}
-                {props.headerImage ? (
-                    <div className={styles.headerItemTitle}>
-                        <img
-                            className={styles.headerImage}
-                            src={props.headerImage}
-                            draggable={false}
-                        />
-                    </div>
-                ) : null}
-                <div className={styles.headerItemClose}>
+            {props.headerImage ? (
+                <img
+                    slot="icon"
+                    className={styles.headerImage}
+                    src={props.headerImage}
+                    alt=""
+                    draggable={false}
+                />
+            ) : null}
+            {hasHeadline ? (
+                <div
+                    slot="headline"
+                    className={headlineClassName}
+                >
+                    {/* MD3 full-screen dialog: the dismiss affordance is a
+                        leading icon button, not a trailing one. */}
                     {props.fullScreen ? (
-                        <MduiButton
-                            variant="text"
-                            icon="arrow_back"
-                            onClick={beginClose}
-                        >
-                            <FormattedMessage
-                                defaultMessage="Back"
-                                description="Back button in modal"
-                                id="gui.modal.back"
-                            />
-                        </MduiButton>
-                    ) : (
                         <MduiIconButton
-                            icon="close"
-                            aria-label={props.intl.formatMessage(messages.close)}
+                            icon="arrow_back"
+                            className={styles.headlineLeading}
+                            aria-label={props.intl.formatMessage(messages.back)}
                             onClick={beginClose}
                         />
-                    )}
+                    ) : null}
+                    <span className={styles.headlineText}>
+                        {props.contentLabel}
+                    </span>
+                    <div className={styles.headlineActions}>
+                        {props.onHelp ? (
+                            <MduiButton
+                                variant="text"
+                                icon="help"
+                                onClick={props.onHelp}
+                            >
+                                <FormattedMessage
+                                    defaultMessage="Help"
+                                    description="Help button in modal"
+                                    id="gui.modal.help"
+                                />
+                            </MduiButton>
+                        ) : null}
+                        {props.fullScreen ? null : (
+                            <MduiIconButton
+                                icon="close"
+                                aria-label={props.intl.formatMessage(messages.close)}
+                                onClick={beginClose}
+                            />
+                        )}
+                    </div>
                 </div>
-            </div>
+            ) : null}
             {props.children}
         </MduiDialog>
     );

@@ -1,27 +1,44 @@
 @import "../../css/units.css";
 @import "../../css/colors.css";
 
+/*
+ * Asset panel (costume / sound tab). Colours, type and shape come from
+ * src/lib/mdui-theme/tokens.css.
+ *
+ * Type was 0.85rem (13.6px) -- an off-scale value that matched no MD3 step.
+ * It is now body-medium (14px), the MD3 body style for list/detail content.
+ */
+/*
+ * Surface roles (tokens.css "Surface role ladder"):
+ *   .wrapper       -> --surge-surface-panel  ("侧面板/检查器" role)
+ *   selector.css   -> --surge-surface-panel  ("素材列表" role)
+ *
+ * Both halves of the tab deliberately use the SAME role. This panel is one
+ * continuous surface sitting on .body-wrapper (--surge-surface-chrome), so it
+ * should read as a single panel raised above the page, not as two nested tones.
+ * Giving the inner list a different role would also invert the MD3 nesting
+ * order in light mode, where surface-container-low (254,241,237) is one tone
+ * BRIGHTER than surface-container (248,235,231) -- the inner element would come
+ * out lighter than its parent.
+ */
 .wrapper {
     display: flex;
     flex-grow: 1;
-    background: $assets-background;
-    background: rgb(var(--mdui-color-surface-container, 243, 237, 247));
+    background: rgb(var(--surge-surface-panel));
     font-family: Roboto, system-ui, "Noto Sans", sans-serif;
-    font-size: 0.85rem;
+    font-size: var(--surge-typescale-body-medium-size);
+    line-height: var(--surge-typescale-body-medium-line-height);
+    letter-spacing: var(--surge-typescale-body-medium-tracking);
 }
 
 [dir="ltr"] .wrapper {
-    border-top-right-radius: $space;
-    border-top-right-radius: 16px;
-    border-bottom-right-radius: $space;
-    border-bottom-right-radius: 16px;
+    border-top-right-radius: var(--surge-shape-corner-large);
+    border-bottom-right-radius: var(--surge-shape-corner-large);
 }
 
 [dir="rtl"] .wrapper {
-    border-top-left-radius: $space;
-    border-top-left-radius: 16px;
-    border-bottom-left-radius: $space;
-    border-bottom-left-radius: 16px;
+    border-top-left-radius: var(--surge-shape-corner-large);
+    border-bottom-left-radius: var(--surge-shape-corner-large);
 }
 
 .detail-area {

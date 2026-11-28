@@ -75,7 +75,13 @@ const toKebabCase = str => str.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCas
 const makeMduiComponent = (tagName, config = {}) => {
     // Component-specific custom events win over the standard mapping.
     const events = {...STANDARD_EVENTS, ...config.events};
-    const {propTypes = {}, defaultProps = {}, displayName} = config;
+    const {propTypes = {}, defaultProps = {}, displayName, mapClassName} = config;
+    // Optional hook letting a wrapper inject its own classes (e.g. the MD3 hit-area
+    // classes) into the host's class attribute without callers having to know. Runs
+    // on every render, so it must stay cheap and must never return undefined.
+    const resolveClassName = className => (typeof mapClassName === 'function' ?
+        mapClassName(className) :
+        className);
 
     class MduiComponentImpl extends React.Component {
         constructor (props) {
@@ -229,7 +235,7 @@ const makeMduiComponent = (tagName, config = {}) => {
             // reaching the host's `class`. Pass `class` explicitly instead.
             return React.createElement(
                 tagName,
-                {...attrs, class: className, style, id, ref: this.setRef},
+                {...attrs, class: resolveClassName(className), style, id, ref: this.setRef},
                 children
             );
         }

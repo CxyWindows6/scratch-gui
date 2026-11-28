@@ -26,8 +26,15 @@
     /* enforce overflow + reset position of absolutely-positioned children */
     position: relative;
 
-    /* reset dark styles inherited from dark mode */
-    color-scheme: light;
+    /* Surge Editor (mdui): the stage surface is white in BOTH modes, so native
+       widgets inside it (scrollbars, form controls) must stay light. The value comes
+       from the theme bridge rather than a literal, because the stage background is
+       itself theme-driven — hardcoding it here meant dark mode left a light-pinned
+       surface behind, which is the exact mismatch --stage-color-scheme exists to
+       prevent. md3-theme-sync.js keeps the variable in step with the mdui mode; the
+       fallback is the previous literal, so this is a no-op on pages that never load
+       the mdui theme. */
+    color-scheme: var(--stage-color-scheme, light);
     color: $text-primary-default;
 }
 

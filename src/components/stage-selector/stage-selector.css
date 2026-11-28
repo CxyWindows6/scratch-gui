@@ -3,6 +3,13 @@
 
 $header-height: calc($stage-menu-height - 2px);
 
+/*
+ * Stage selector tile (MD3)
+ * ========================
+ * Colours, type, shape and motion come from src/lib/mdui-theme/tokens.css.
+ * Type previously used 0.625rem (10px) and 0.6rem (9.6px) labels, both below
+ * the 11px MD3 floor; they are now label-medium (12px).
+ */
 .stage-selector {
     background-clip: padding-box;
     display: flex;
@@ -10,29 +17,38 @@ $header-height: calc($stage-menu-height - 2px);
     align-items: center;
     position: relative; /* For the add backdrop button */
     flex-grow: 1;
-    font-family: Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
-    background-color: $ui-white;
-    background-color: rgb(var(--mdui-color-surface-container, 255, 255, 255));
-    color: $text-primary;
-    color: rgb(var(--mdui-color-on-surface, 0, 0, 0));
-    border-top-left-radius: 1rem;
-    border-top-right-radius: 1rem;
+    font-family: Roboto, system-ui, "Noto Sans", sans-serif;
+    background-color: rgb(var(--surge-surface-chrome));
+    color: rgb(var(--surge-on-chrome));
+    border-top-left-radius: var(--surge-radius-panel);
+    border-top-right-radius: var(--surge-radius-panel);
     border: none;
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition:
+        background-color var(--surge-motion-duration-short4) var(--surge-motion-easing-standard),
+        box-shadow var(--surge-motion-duration-short4) var(--surge-motion-easing-standard);
 }
 
+/*
+ * Selection is the MD3 "selected container" pattern: the primary role tints the
+ * container and a 2dp primary ring marks it, instead of the old 4px soft glow.
+ */
 .stage-selector.is-selected {
-    border-top-left-radius: .625rem;
-    border-top-right-radius: .625rem;
-    border-color: $looks-secondary;
-    border-color: rgb(var(--mdui-color-primary, 76, 151, 255));
-    box-shadow: 0px 0px 0px 4px rgba(var(--mdui-color-primary, 76, 151, 255), 0.2);
+    box-shadow: 0 0 0 2px rgb(var(--surge-color-primary));
 }
 
+/*
+ * Hover is an MD3 *state layer* (on-surface at the hover opacity), not a ring.
+ * A ring here would fight the selection ring: moving between "selected"
+ * (primary ring) and "unselected + hovered" (outline ring) would flash two
+ * different colours along the same edge. The state layer composites over
+ * whatever is underneath, so it reads correctly in both states.
+ */
 .stage-selector:hover {
-    border-color: $looks-secondary;
-    border-color: rgb(var(--mdui-color-primary, 76, 151, 255));
+    background-image: linear-gradient(
+        rgba(var(--surge-color-on-surface), var(--surge-state-layer-hover)),
+        rgba(var(--surge-color-on-surface), var(--surge-state-layer-hover))
+    );
 }
 
 .header {
@@ -41,85 +57,100 @@ $header-height: calc($stage-menu-height - 2px);
     align-items: center;
     justify-content: center;
     height: $header-height;
-    background-color: $ui-white;
-    background-color: rgb(var(--mdui-color-surface-container, 255, 255, 255));
-    color: $text-primary;
-    color: rgb(var(--mdui-color-on-surface, 0, 0, 0));
-    border-top-left-radius: 1rem;
-    border-top-right-radius: 1rem;
+    background-color: rgb(var(--surge-surface-chrome));
+    color: rgb(var(--surge-on-chrome));
+    border-top-left-radius: var(--surge-radius-panel);
+    border-top-right-radius: var(--surge-radius-panel);
     width: 100%;
-    transition: background-color 0.25s ease;
+    transition: background-color var(--surge-motion-duration-short4) var(--surge-motion-easing-standard);
 }
 
+/* Header caption: label-medium is the smallest MD3 style that stays legible. */
 .header-title {
-    font-size: 0.625rem;
-    font-weight: bold;
-    color: $text-primary;
-    color: rgb(var(--mdui-color-on-surface, 0, 0, 0));
+    font-size: var(--surge-typescale-label-medium-size);
+    font-weight: var(--surge-typescale-label-medium-weight);
+    letter-spacing: var(--surge-typescale-label-medium-tracking);
+    line-height: var(--surge-typescale-label-medium-line-height);
+    color: rgb(var(--surge-on-chrome));
 
     /* @todo: make this a mixin for all UI text labels */
     user-select: none;
-    transition: color 0.25s ease;
+    transition: color var(--surge-motion-duration-short4) var(--surge-motion-easing-standard);
 }
 
 .stage-selector.is-selected .header {
-    background-color: $looks-secondary;
-    background-color: rgb(var(--mdui-color-primary-container, 222, 216, 255));
+    background-color: rgb(var(--surge-color-primary-container));
 }
 
 .stage-selector.is-selected .header-title {
-    color: rgb(33, 0, 94);
-    color: rgb(var(--mdui-color-on-primary-container, 33, 0, 94));
+    color: rgb(var(--surge-color-on-primary-container));
 }
 
+/* Backdrop counter: body-small (12px), the matching "secondary text" role. */
 .count {
-    padding: 0.3rem 0.75rem;
-    font-size: 0.625rem;
-    color: $text-primary;
-    color: rgb(var(--mdui-color-on-surface-variant, 0, 0, 0));
+    padding: var(--surge-space-1) var(--surge-space-3);
+    font-size: var(--surge-typescale-body-small-size);
+    letter-spacing: var(--surge-typescale-body-small-tracking);
+    color: rgb(var(--surge-color-on-surface-variant));
     user-select: none;
 }
 
+/* "Backdrops" caption: 11px label-small (the MD3 floor), not 9.6px. */
 .label {
-    margin: 0.75rem 0 0.25rem;
-    font-size: 0.6rem;
-    color: $text-primary;
-    color: rgb(var(--mdui-color-on-surface-variant, 0, 0, 0));
+    margin: var(--surge-space-3) 0 var(--surge-space-1);
+    font-size: var(--surge-typescale-label-small-size);
+    font-weight: var(--surge-typescale-label-small-weight);
+    letter-spacing: var(--surge-typescale-label-small-tracking);
+    line-height: var(--surge-typescale-label-small-line-height);
+    color: rgb(var(--surge-color-on-surface-variant));
     user-select: none;
     text-align: center;
 }
 
 .costume-canvas {
     display: block;
-    margin-top: .25rem;
+    margin-top: var(--surge-space-1);
     width: 100%;
     user-select: none;
-    border-radius: .25rem;
-    box-shadow: inset 0 0 4px $shadow;
+    border-radius: var(--surge-shape-corner-extra-small);
+    box-shadow: inset 0 0 4px rgba(var(--surge-color-shadow), 0.12);
     max-width: 64px;
     max-height: 48px;
 }
 
 .add-button {
     position: absolute;
-    bottom: 0.75rem;
+    bottom: var(--surge-space-3);
 }
 
+/*
+ * Drag-over feedback, on the MD3 secondary-container role. (The older
+ * $drop-highlight accent is not used here: it is a saturated literal from the
+ * scratch-gui accent themes -- e.g. orange's rgba(255,107,53,.4) -- which reads
+ * as a warning colour rather than an MD3 container.)
+ */
 .raised, .raised .header {
-    background-color: $drop-highlight;
-    transition: all 0.25s ease;
+    background-color: rgb(var(--surge-color-secondary-container));
+    transition: background-color var(--surge-motion-duration-short4) var(--surge-motion-easing-standard);
 }
 
 .raised:hover {
     transform: scale(1.05);
 }
 
+/*
+ * "Blocks received" confirmation glow.
+ *
+ * Was a bare #7fff1e literal, which ignored the palette entirely (and was
+ * invisible against a light surface). It is now the MD3 primary role, which is
+ * brand-derived and flips correctly between light and dark.
+ */
 .receivedBlocks {
-    animation: glowing 250ms;
+    animation: glowing var(--surge-motion-duration-medium1);
 }
 
 @keyframes glowing {
-    10% { box-shadow: 0 0 10px #7fff1e; }
-    90% { box-shadow: 0 0 10px #7fff1e; }
+    10% { box-shadow: 0 0 10px rgb(var(--surge-color-primary)); }
+    90% { box-shadow: 0 0 10px rgb(var(--surge-color-primary)); }
     100% { box-shadow: none; }
 }

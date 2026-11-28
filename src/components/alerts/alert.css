@@ -1,91 +1,119 @@
 @import "../../css/units.css";
-@import "../../css/colors.css";
-@import "../../css/z-index.css";
 
+/*
+    Alert banner (the in-editor notification stack).
+    ===============================================
+    NOT a dialog: it is a transient, non-modal status surface, so it does not get
+    a scrim, elevation or an action bar. What it does share with the MD3 dialog
+    contract is the MD3 colour/type/shape vocabulary:
+        container   surface-container (info) / secondary-container (success)
+                    / error-container (warn) - MD3 notification roles
+        text        on-surface-variant, body-medium
+        corner      --surge-shape-corner-small (8dp)
+        spacing     --surge-space scale
+    Buttons are MD3 text/tonal buttons inside a banner, so they stay 32dp tall
+    (--surge-touch-target-min applies to primary actions, not inline banners).
+*/
 .alert {
     width: 100%;
     display: flex;
     flex-direction: row;
+    align-items: center;
+    gap: var(--surge-space-2, 8px);
     overflow: hidden;
-    justify-content: flex-start;
-    border-radius: $space;
-    padding-top: .875rem;
-    padding-bottom: .875rem;
-    padding-left: 1rem;
-    padding-right: 1rem;
-    margin-bottom: 7px;
-    min-height: 1.5rem;
+    padding: var(--surge-space-2, 8px) var(--surge-space-3, 12px);
+    margin-bottom: var(--surge-space-1, 4px);
+    min-height: 2rem;
+    border-radius: var(--surge-shape-corner-small, 8px);
     pointer-events: all;
 }
 
+/* MD3 error container: the highest-attention notification role. */
 .alert.warn {
-    /* MD3 error container */
-    background: rgb(var(--mdui-color-error-container, 249, 222, 220));
-    border: none;
+    background-color: rgb(var(--surge-color-error-container, 249, 222, 220));
+    color: rgb(var(--surge-color-on-error-container, 65, 14, 11));
 }
 
+/* MD3 secondary container: "something succeeded, nothing to worry about". */
 .alert.success {
-    /* MD3 secondary container */
-    background: rgb(var(--mdui-color-secondary-container, 232, 222, 248));
-    border: none;
+    background-color: rgb(var(--surge-color-secondary-container, 232, 222, 248));
+    color: rgb(var(--surge-color-on-secondary-container, 30, 25, 43));
+}
+
+/* Neutral info. */
+.alert.info {
+    background-color: rgb(var(--surge-color-surface-container-highest, 230, 224, 233));
+    color: rgb(var(--surge-color-on-surface-variant, 73, 69, 78));
+}
+
+.icon-section {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 .alert-spinner {
     align-self: center;
 }
 
-.icon-section {
-    min-width: 1.25rem;
-    min-height: 1.25rem;
-    display: flex;
-    padding-right: 1rem;
-}
-
 .alert-icon {
-    vertical-align: middle;
+    width: 1.25rem;
+    height: 1.25rem;
+    object-fit: contain;
 }
 
 .alert-message {
-    color: rgb(var(--mdui-color-on-surface-variant, 73, 69, 78));
-    font-weight: bold;
-    font-size: .8125rem;
-    line-height: .875rem;
+    flex: 1 1 auto;
+    min-width: 0;
     display: flex;
     align-items: center;
-    padding-right: .5rem;
+    color: inherit;
+    font-size: var(--surge-typescale-body-medium-size, 14px);
+    line-height: var(--surge-typescale-body-medium-line-height, 20px);
+    letter-spacing: var(--surge-typescale-body-medium-tracking, 0.25px);
+    font-weight: var(--surge-typescale-body-medium-weight, 400);
 }
 
 .alert-buttons {
+    flex: 0 0 auto;
     display: flex;
     flex-direction: row;
+    align-items: center;
+    gap: var(--surge-space-2, 8px);
+}
+
+/* Banners sit inside a cramped stack, so the inline action buttons opt out of
+   the 40dp MD3 button height and follow the dense banner rhythm instead. */
+.alert-connection-button::part(button) {
+    height: 2rem;
+    padding: 0 var(--surge-space-3, 12px);
+    font-size: var(--surge-typescale-label-large-size, 14px);
+    font-weight: var(--surge-typescale-label-large-weight, 500);
+}
+
+.alert-close-button-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    outline-style: none;
+}
+
+.alert-close-button::part(button) {
+    width: 2rem;
+    height: 2rem;
 }
 
 .alert-close-button:focus-visible,
 .alert-close-button:focus-within {
-    outline: 2px solid rgb(var(--mdui-color-primary, 103, 80, 164));
+    outline: 2px solid rgb(var(--surge-color-primary, 103, 80, 164));
     outline-offset: 2px;
 }
 
-.alert-close-button-container {
-    outline-style: none;
-    width: 30px;
-    height: 30px;
-    align-self: center;
-}
-
-.alert-connection-button {
-    align-self: stretch;
-}
-
-[dir="ltr"] .alert-connection-button {
-    margin-right: 13px;
-}
-
-[dir="rtl"] .alert-connection-button {
-    margin-left: 13px;
-}
-
-/* prevent last button in list from too much margin to edge of alert */
+/* The gap above is the only spacing between the trailing controls; the old
+   per-direction margins are gone (flex gap is direction-agnostic). */
 .alert-buttons > :last-child {
     margin-left: 0;
     margin-right: 0;

@@ -5,8 +5,6 @@ import React from 'react';
 import {defineMessages, FormattedMessage, injectIntl, intlShape} from 'react-intl';
 import {connect} from 'react-redux';
 import MediaQuery from 'react-responsive';
-import {Tab, Tabs, TabList, TabPanel} from 'react-tabs';
-import tabStyles from 'react-tabs/style/react-tabs.css';
 import VM from 'scratch-vm';
 
 import Blocks from '../../containers/blocks.jsx';
@@ -41,6 +39,12 @@ import TWInvalidProjectModal from '../../containers/tw-invalid-project-modal.jsx
 import {STAGE_SIZE_MODES, FIXED_WIDTH, UNCONSTRAINED_NON_STAGE_WIDTH} from '../../lib/layout-constants';
 import {resolveStageSize} from '../../lib/screen-utils';
 import {Theme} from '../../lib/themes';
+import {MduiTabs, MduiTab} from '../../lib/mdui';
+import {
+    BLOCKS_TAB_INDEX,
+    COSTUMES_TAB_INDEX,
+    SOUNDS_TAB_INDEX
+} from '../../reducers/editor-tab';
 
 import {isRendererSupported, isBrowserSupported} from '../../lib/tw-environment-support-prober';
 
@@ -65,6 +69,26 @@ const messages = defineMessages({
         defaultMessage: 'Add Extension'
     }
 });
+
+/*
+    Editor tabs (Code / Costumes-Backdrops / Sounds).
+    ------------------------------------------------
+    The tab strip is an MD3 primary tab bar (<mdui-tabs variant="primary" full-width>,
+    see src/lib/mdui/tabs.jsx): 64dp tall (MD3 height for a tab WITH icon + label),
+    title-small labels, 24dp icons and a 3dp rounded active indicator, all owned by
+    the mdui component. Geometry and the label-wrapping constraint are documented in
+    gui.css next to the rules that set them.
+
+    The Redux contract is unchanged: reducers/editor-tab.js keeps the numeric
+    activeTabIndex and the three *_TAB_INDEX constants, so every other caller
+    (target-pane, stage-selector, project-fetcher, costume/sound tabs) still
+    dispatches plain indices. This component is the only place that translates
+    between an index and an <mdui-tab value>.
+*/
+const TAB_VALUES = ['code', 'costumes', 'sounds'];
+// The Code and Sounds glyphs are directional and are mirrored when the shell is
+// RTL; that is a CSS concern (gui.css, [dir="rtl"] mdui-tab:nth-of-type(...)),
+// the icon files themselves are unchanged.
 
 // tw: allow overriding the fullscreen background color via URL parameter.
 // Otherwise the color comes from the themed --fullscreen-background CSS
@@ -174,14 +198,95 @@ const GUIComponent = props => {
         return <Box {...componentProps}>{children}</Box>;
     }
 
-    const tabClassNames = {
-        tabs: styles.tabs,
-        tab: classNames(tabStyles.reactTabsTab, styles.tab),
-        tabList: classNames(tabStyles.reactTabsTabList, styles.tabList),
-        tabPanel: classNames(tabStyles.reactTabsTabPanel, styles.tabPanel),
-        tabPanelSelected: classNames(tabStyles.reactTabsTabPanelSelected, styles.isSelected),
-        tabSelected: classNames(tabStyles.reactTabsTabSelected, styles.isSelected)
-    };
+    // Only the *rendering* of the active tab is resolved here; Redux keeps
+    // owning activeTabIndex.
+    const activeTabValue = TAB_VALUES[activeTabIndex] || TAB_VALUES[BLOCKS_TAB_INDEX];
+
+    // mdui-tabs emits a native 'change' event (bubbling, composed) with no
+    // detail, so the selection is read back from the element's `value` - which
+    // is the exact contract src/lib/mdui/make-component.jsx exposes.
+    const activateTabByIndex = React.useCallback(index => {
+        // Costumes and Sounds go through their own handlers because those
+        // containers run extra logic first (activate the paint editor, stop the
+        // sound editor); Code is a plain dispatch.
+        if (index === COSTUMES_TAB_INDEX) {
+            onActivateCostumesTab();
+        } else if (index === SOUNDS_TAB_INDEX) {
+            onActivateSoundsTab();
+        } else {
+            onActivateTab(index);
+        }
+    }, [onActivateTab, onActivateCostumesTab, onActivateSoundsTab]);
+
+    const handleTabsChange = React.useCallback(e => {
+        if (!e || !e.target) return;
+        const index = TAB_VALUES.indexOf(e.target.value);
+        if (index === -1 || index === activeTabIndex) return;
+        activateTabByIndex(index);
+    }, [activeTabIndex, activateTabByIndex]);
+
+    /*
+        Keyboard support.
+        -----------------
+        The previous react-tabs strip implemented the WAI-ARIA tabs keyboard
+        pattern in UncontrolledTabs.handleKeyDown: Tab moves focus into the tab
+        list, then Left/Right (and Up/Down) move the selection, Home/End jump to
+        the first/last tab, and Enter/Space activate. mdui-tabs implements none of
+        that (components/tabs/{tabs,tab}.js register no key handling and no ARIA
+        roles), so without this handler moving to mdui would have silently dropped
+        a keyboard affordance the app had before - a regression, not a gap.
+        This restores the previous behaviour on top of mdui's click-driven model
+        by driving the same Redux dispatches the pointer path uses.
+    */
+    const handleTabsKeyDown = React.useCallback(e => {
+        /*
+            Scope guard. The <mdui-tabs> host is also the anchor Scratch Addons
+            mount into (data-sa-tab-list), so its light DOM can contain things
+            that are NOT tabs - find-bar's search <input>, for example. Arrow keys
+            and Space typed into such a control must stay in the control, so any
+            event originating from an editable element is ignored.
+        */
+        const target = e.target;
+        if (target && target.closest &&
+            target.closest('input, textarea, select, [contenteditable="true"]')) {
+            return;
+        }
+        // Enter / Space activate the focused tab. mdui renders every tab as a
+        // focusable custom element, so after retargeting the event target IS the
+        // <mdui-tab>, and its value identifies which one.
+        if (e.key === 'Enter' || e.key === ' ') {
+            const focused = target ? TAB_VALUES.indexOf(target.value) : -1;
+            if (focused === -1 || focused === activeTabIndex) return;
+            e.preventDefault();
+            activateTabByIndex(focused);
+            return;
+        }
+        const tabCount = TAB_VALUES.length;
+        const current = activeTabIndex >= 0 && activeTabIndex < tabCount ?
+            activeTabIndex :
+            BLOCKS_TAB_INDEX;
+        let next = null;
+        switch (e.key) {
+        case 'ArrowRight':
+        case 'ArrowDown':
+            next = (current + 1) % tabCount;
+            break;
+        case 'ArrowLeft':
+        case 'ArrowUp':
+            next = (current - 1 + tabCount) % tabCount;
+            break;
+        case 'Home':
+            next = 0;
+            break;
+        case 'End':
+            next = tabCount - 1;
+            break;
+        default:
+            return;
+        }
+        e.preventDefault();
+        activateTabByIndex(next);
+    }, [activeTabIndex, activateTabByIndex]);
 
     const unconstrainedWidth = (
         UNCONSTRAINED_NON_STAGE_WIDTH +
@@ -341,64 +446,82 @@ const GUIComponent = props => {
                 <Box className={styles.bodyWrapper}>
                     <Box className={styles.flexWrapper}>
                         <Box className={styles.editorWrapper}>
-                            <Tabs
-                                forceRenderTabPanel
-                                className={tabClassNames.tabs}
-                                selectedIndex={activeTabIndex}
-                                selectedTabClassName={tabClassNames.tabSelected}
-                                selectedTabPanelClassName={tabClassNames.tabPanelSelected}
-                                onSelect={onActivateTab}
+                            <MduiTabs
+                                fullWidth
+                                variant="primary"
+                                data-sa-tab-list=""
+                                className={styles.tabs}
+                                value={activeTabValue}
+                                onChange={handleTabsChange}
+                                onKeyDown={handleTabsKeyDown}
                             >
-                                <TabList className={tabClassNames.tabList}>
-                                    <Tab className={tabClassNames.tab}>
-                                        <img
-                                            draggable={false}
-                                            src={codeIcon()}
-                                        />
+                                <MduiTab value={TAB_VALUES[BLOCKS_TAB_INDEX]}>
+                                    <img
+                                        slot="icon"
+                                        className={classNames(styles.tabIcon, styles.tabIconCode)}
+                                        draggable={false}
+                                        src={codeIcon()}
+                                    />
+                                    <FormattedMessage
+                                        defaultMessage="Code"
+                                        description="Button to get to the code panel"
+                                        id="gui.gui.codeTab"
+                                    />
+                                </MduiTab>
+                                {/*
+                                    Costumes and Sounds are selected by index, not by
+                                    the generic change handler: their containers have to
+                                    run extra logic first (the paint editor is activated,
+                                    the sound editor is stopped) and that is what
+                                    onActivateCostumesTab / onActivateSoundsTab dispatch.
+                                */}
+                                <MduiTab
+                                    value={TAB_VALUES[COSTUMES_TAB_INDEX]}
+                                    onClick={onActivateCostumesTab}
+                                >
+                                    <img
+                                        slot="icon"
+                                        className={classNames(styles.tabIcon, styles.tabIconCostumes)}
+                                        draggable={false}
+                                        src={costumesIcon()}
+                                    />
+                                    {targetIsStage ? (
                                         <FormattedMessage
-                                            defaultMessage="Code"
-                                            description="Button to get to the code panel"
-                                            id="gui.gui.codeTab"
+                                            defaultMessage="Backdrops"
+                                            description="Button to get to the backdrops panel"
+                                            id="gui.gui.backdropsTab"
                                         />
-                                    </Tab>
-                                    <Tab
-                                        className={tabClassNames.tab}
-                                        onClick={onActivateCostumesTab}
-                                    >
-                                        <img
-                                            draggable={false}
-                                            src={costumesIcon()}
-                                        />
-                                        {targetIsStage ? (
-                                            <FormattedMessage
-                                                defaultMessage="Backdrops"
-                                                description="Button to get to the backdrops panel"
-                                                id="gui.gui.backdropsTab"
-                                            />
-                                        ) : (
-                                            <FormattedMessage
-                                                defaultMessage="Costumes"
-                                                description="Button to get to the costumes panel"
-                                                id="gui.gui.costumesTab"
-                                            />
-                                        )}
-                                    </Tab>
-                                    <Tab
-                                        className={tabClassNames.tab}
-                                        onClick={onActivateSoundsTab}
-                                    >
-                                        <img
-                                            draggable={false}
-                                            src={soundsIcon()}
-                                        />
+                                    ) : (
                                         <FormattedMessage
-                                            defaultMessage="Sounds"
-                                            description="Button to get to the sounds panel"
-                                            id="gui.gui.soundsTab"
+                                            defaultMessage="Costumes"
+                                            description="Button to get to the costumes panel"
+                                            id="gui.gui.costumesTab"
                                         />
-                                    </Tab>
-                                </TabList>
-                                <TabPanel className={tabClassNames.tabPanel}>
+                                    )}
+                                </MduiTab>
+                                <MduiTab
+                                    value={TAB_VALUES[SOUNDS_TAB_INDEX]}
+                                    onClick={onActivateSoundsTab}
+                                >
+                                    <img
+                                        slot="icon"
+                                        className={classNames(styles.tabIcon, styles.tabIconSounds)}
+                                        draggable={false}
+                                        src={soundsIcon()}
+                                    />
+                                    <FormattedMessage
+                                        defaultMessage="Sounds"
+                                        description="Button to get to the sounds panel"
+                                        id="gui.gui.soundsTab"
+                                    />
+                                </MduiTab>
+                                <div
+                                    slot="panel"
+                                    className={classNames(styles.tabPanel, {
+                                        [styles.tabPanelActive]:
+                                            activeTabIndex === BLOCKS_TAB_INDEX
+                                    })}
+                                >
                                     <Box className={styles.blocksWrapper}>
                                         <Blocks
                                             key={`${blocksId}/${theme.id}`}
@@ -430,16 +553,28 @@ const GUIComponent = props => {
                                     <Box className={styles.watermark}>
                                         <Watermark />
                                     </Box>
-                                </TabPanel>
-                                <TabPanel className={tabClassNames.tabPanel}>
+                                </div>
+                                <div
+                                    slot="panel"
+                                    className={classNames(styles.tabPanel, {
+                                        [styles.tabPanelActive]:
+                                            activeTabIndex === COSTUMES_TAB_INDEX
+                                    })}
+                                >
                                     {costumesTabVisible ? <CostumeTab
                                         vm={vm}
                                     /> : null}
-                                </TabPanel>
-                                <TabPanel className={tabClassNames.tabPanel}>
+                                </div>
+                                <div
+                                    slot="panel"
+                                    className={classNames(styles.tabPanel, {
+                                        [styles.tabPanelActive]:
+                                            activeTabIndex === SOUNDS_TAB_INDEX
+                                    })}
+                                >
                                     {soundsTabVisible ? <SoundTab vm={vm} /> : null}
-                                </TabPanel>
-                            </Tabs>
+                                </div>
+                            </MduiTabs>
                             {backpackVisible ? (
                                 <Backpack host={backpackHost} />
                             ) : null}

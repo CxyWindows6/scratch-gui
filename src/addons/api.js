@@ -35,6 +35,58 @@ import reduxInstance from './redux';
 const escapeHTML = str => str.replace(/([<>'"&])/g, (_, l) => `&#${l.charCodeAt(0)};`);
 const kebabCaseToCamelCase = str => str.replace(/-([a-z])/g, g => g[1].toUpperCase());
 
+/* Surge Editor — Scratch Addons selector compatibility layer.
+ *
+ * The editor tab strip used to be react-tabs' <ul class="...gui_tab-list_...">.
+ * It is now an MD3 <mdui-tabs data-sa-tab-list> host (src/components/gui/gui.jsx).
+ * Several built-in addons still look for the old markup, and they live under
+ * src/addons/addons/, which pull.js wipes and re-clones from TurboWarp/addons -
+ * so patching them here would be lost on the next sync. This shim lives in
+ * api.js, which is NOT synced, and translates the old selectors instead.
+ *
+ * Backward compatible by design: a mapping only applies while the new anchor
+ * actually exists in the DOM; otherwise the original selector is used verbatim,
+ * so reverting gui.jsx (or an upstream fix) restores the old behaviour with no
+ * change here.
+ */
+const TAB_STRIP_ANCHOR = 'mdui-tabs[data-sa-tab-list]';
+
+// Exact (whitespace-normalised) selectors that must fall back to the anchor.
+const LEGACY_TAB_STRIP_SELECTORS = [
+    'ul[class*=gui_tab-list_]',
+    "[class^='react-tabs_react-tabs__tab-list']",
+    '[class^="react-tabs_react-tabs__tab-list"]'
+];
+
+const normalizeSelector = selector => String(selector)
+    .trim()
+    .replace(/\s+/g, ' ');
+
+/**
+ * Translate a legacy tab-strip selector to the current anchor when it is
+ * available. Returns the selector unchanged in every other case.
+ * @param {string} selector The selector an addon asked for.
+ * @returns {string} The selector to actually query.
+ */
+const resolveAddonSelector = selector => {
+    if (!selector) return selector;
+    if (LEGACY_TAB_STRIP_SELECTORS.indexOf(normalizeSelector(selector)) === -1) {
+        return selector;
+    }
+    // Only redirect when the MD3 strip is really there.
+    return document.querySelector(TAB_STRIP_ANCHOR) ? TAB_STRIP_ANCHOR : selector;
+};
+
+/**
+ * The tab strip container addons mount into (find-bar, editor-devtools).
+ * @returns {Element|null} The strip element, or null when unavailable.
+ */
+const getTabStrip = () => (
+    document.querySelector(TAB_STRIP_ANCHOR) ||
+    document.querySelector('ul[class*=gui_tab-list_]') ||
+    document.querySelector("[class^='react-tabs_react-tabs__tab-list']")
+);
+
 let _scratchClassNames = null;
 const getScratchClassNames = () => {
     if (_scratchClassNames) {
@@ -249,6 +301,11 @@ class Tab extends EventTargetShim {
     }
 
     waitForElement (selector, {markAsSeen = false, condition, reduxCondition, reduxEvents} = {}) {
+        // Surge Editor: route legacy tab-strip selectors to the MD3 anchor
+        // (see resolveAddonSelector). markAsSeen / _seenElements semantics are
+        // untouched - this only changes WHICH selector is queried, so addons
+        // that re-mount in a while(true) loop behave exactly as before.
+        const resolvedSelector = resolveAddonSelector(selector);
         let externalEventSatisfied = true;
         const evaluateCondition = () => {
             if (!externalEventSatisfied) return false;
@@ -258,7 +315,7 @@ class Tab extends EventTargetShim {
         };
 
         if (evaluateCondition()) {
-            const firstQuery = document.querySelectorAll(selector);
+            const firstQuery = document.querySelectorAll(resolvedSelector);
             for (const element of firstQuery) {
                 if (this._seenElements.has(element)) continue;
                 if (markAsSeen) this._seenElements.add(element);
@@ -286,7 +343,7 @@ class Tab extends EventTargetShim {
                 if (!evaluateCondition()) {
                     return;
                 }
-                const elements = document.querySelectorAll(selector);
+                const elements = document.querySelectorAll(resolvedSelector);
                 for (const element of elements) {
                     if (this._seenElements.has(element)) continue;
                     resolve(element);
@@ -334,8 +391,17 @@ class Tab extends EventTargetShim {
                 until: () => []
             },
             afterSoundTab: {
-                element: () => q("[class^='react-tabs_react-tabs__tab-list']"),
-                from: () => [q("[class^='react-tabs_react-tabs__tab-list']").children[2]],
+                // Append after the third tab (the last one). Under the MD3 strip
+                // the tabs are <mdui-tab> children of the anchor host, so the
+                // index is taken over the tab elements themselves rather than
+                // over every child node (which would also count the panels).
+                element: () => getTabStrip(),
+                from: () => {
+                    const strip = getTabStrip();
+                    if (!strip) return [];
+                    const tabs = strip.querySelectorAll('mdui-tab');
+                    return tabs.length ? [tabs[tabs.length - 1]] : [];
+                },
                 // Element used in find-bar addon
                 until: () => [q('.sa-find-bar')]
             },

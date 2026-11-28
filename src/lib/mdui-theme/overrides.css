@@ -122,3 +122,49 @@ html:root {
     font-variation-settings: 'FILL' 0;
     src: url('~@material-symbols/font-400/material-symbols-outlined.woff2') format('woff2');
 }
+/*
+ * ====================================================================
+ * Section 2 — contract-enforced conflicts (added with the MD3 token
+ * contract, src/lib/mdui-theme/tokens.css).
+ * ====================================================================
+ *
+ * The inventory at the top of this file covers the page-level conflicts that
+ * existed before the contract. Everything below is a conflict the contract itself
+ * creates or resolves, so it lives next to the same reasoning.
+ *
+ * ---------------------------------------------------------------------
+ * 5. Palette precedence: Surge palettes vs mdui's injected scheme
+ *    - mdui:      setColorScheme() appends
+ *                 <style id="mdui-custom-color-scheme-<argb>-<n>"> whose rules
+ *                 use a single class (0,1,0), and the plain :root defaults in
+ *                 mdui.css are also (0,1,0).
+ *    - palettes.css: html:root:not([data-surge-palette]) for the pre-JS default
+ *                 and html[data-surge-palette="<id>"] per palette, both (0,1,1).
+ *    Resolution: the Surge rules win on specificity, so the applied Material You
+ *    palette cannot be flipped back by a later setColorScheme() call or by
+ *    webpack emitting mdui.css after the palette file. Nothing to override here —
+ *    recorded so the next reader does not "fix" it by adding !important.
+ *
+ * 6. data-surge-palette="custom"
+ *    - Deliberately matches no palette rule, so an accent with no palette
+ *      equivalent (a custom seed passed to initSurgeTheme) keeps mdui's own
+ *      generated scheme. Do not add a rule for it.
+ *
+ * 7. label-small line height
+ *    - mdui.css sets --mdui-typescale-label-small-line-height to 0.375rem (6px),
+ *      below MD3's 16px, so the style clips. tokens.css overrides that single
+ *      token with html:root (0,1,1) for the same reason as above.
+ *
+ * 8. Legacy mode variables
+ *    - mdui owns light/dark (the mdui-theme-* class on <html>). For code that
+ *      cannot read an mdui token, md3-theme-sync.js writes --color-scheme and
+ *      --stage-color-scheme alongside data-gui, so global-styles.css and the
+ *      stage follow the mdui mode instead of keeping a second light/dark state.
+ *
+ * ---------------------------------------------------------------------
+ * Self-check before changing anything in this file:
+ *     node src/lib/mdui-theme/check-tokens.mjs
+ * It fails if a --surge-* token is used without being defined, if a --mdui-*
+ * token referenced by the contract does not exist in mdui.css, or if
+ * palettes.css / md3-tokens.js have drifted from their seeds.
+ */

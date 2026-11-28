@@ -151,13 +151,13 @@ class AddCustomFont extends React.Component {
     render () {
         return (
             <React.Fragment>
-                <p>
+                <div className={styles.sectionHelp}>
                     <FormattedMessage
                         defaultMessage="Select a font file from your computer:"
                         description="Part of font management modal."
                         id="tw.fonts.custom.file"
                     />
-                </p>
+                </div>
 
                 <input
                     type="file"
@@ -178,13 +178,13 @@ class AddCustomFont extends React.Component {
 
                 {this.state.file && (
                     <React.Fragment>
-                        <p>
+                        <div className={styles.sectionHelp}>
                             <FormattedMessage
                                 defaultMessage="Give the font a name:"
                                 description="Part of font management modal."
                                 id="tw.fonts.custom.name"
                             />
-                        </p>
+                        </div>
 
                         <FontName
                             name={this.state.name}

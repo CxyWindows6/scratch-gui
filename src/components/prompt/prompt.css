@@ -1,57 +1,60 @@
-@import "../../css/colors.css";
 @import "../../css/units.css";
 
+/*
+    Variable / list prompt — MD3 basic dialog, 360dp tier.
+
+    Anatomy (see components/modal/modal.css for the shared dialog contract):
+        headline  "New variable" / "Rename variable"  (headline-small)
+        body      one text field + scope/cloud options
+        actions   [Cancel: text] [OK: tonal]   (slot="action", right-aligned)
+
+    Panel width: the MD3 alert-dialog tier is 360dp; the shared panel already
+    enforces the 280-560dp spec range, this narrows it and keeps it inside the
+    viewport on small screens.
+*/
 .modal-content::part(panel) {
     width: min(360px, calc(100vw - 2rem));
     max-width: 100%;
 }
 
+/* Body: the mdui panel already provides the 24dp padding, so the previous
+   .body{padding:0} reset is gone. Children are spaced on the 4dp grid. */
 .body {
-    padding: 0;
-}
-
-.label {
-    font-weight: 500;
-    margin: 0 0 0.75rem;
-}
-
-.info-message {
-    font-weight: normal;
-    font-size: .875rem;
-    margin-bottom: 1.5rem;
-    text-align: center;
-}
-
-.options-row {
     display: flex;
-    font-weight: normal;
-    justify-content: space-between;
-    margin-bottom: 1.5rem;
+    flex-direction: column;
+    gap: var(--surge-space-4, 16px);
 }
 
-/* Buttons are mdui-button hosts; Cancel/OK are told apart by their variant
-   (text/filled) set in prompt.jsx, so no background override classes here */
-.button-row {
-    text-align: right;
+/* The field carries the MD3 floating label; there is deliberately no separate
+   heading above it (that used to duplicate the label text). */
+.field {
+    width: 100%;
 }
 
-[dir="ltr"] .button-row mdui-button + mdui-button {
-    margin-left: 0.5rem;
+/* Supporting text: MD3 body-small on on-surface-variant. Pulled closer to the
+   element it describes than the default body gap. */
+.info-message {
+    margin: calc(-1 * var(--surge-space-2, 8px)) 0 0;
+    font-size: var(--surge-typescale-body-small-size, 12px);
+    line-height: var(--surge-typescale-body-small-line-height, 16px);
+    letter-spacing: var(--surge-typescale-body-small-tracking, 0.4px);
+    color: rgb(var(--surge-color-on-surface-variant, 73, 69, 78));
 }
 
-[dir="rtl"] .button-row mdui-button + mdui-button {
-    margin-right: 0.5rem;
+.info-message a {
+    color: rgb(var(--surge-color-primary, 103, 80, 164));
+}
+
+/* Radio group / checkbox stack, aligned with the text field. */
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--surge-space-1, 4px);
 }
 
 .cloud-option {
-    display:flex;
-    overflow: visible;
-    padding: 1rem 0;
-    text-align: center;
-    width: 100%;
-    margin: 0 auto;
-}
-
-.cloud-option-text {
-    opacity: .5;
+    display: flex;
+    flex-direction: column;
+    gap: var(--surge-space-2, 8px);
+    padding-top: var(--surge-space-1, 4px);
 }

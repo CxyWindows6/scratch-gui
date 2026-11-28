@@ -1,0 +1,444 @@
+/* Surge Editor — MD3 token contract (CSS side)
+   ===========================================
+   The single place that defines the app-level Material Design 3 primitives.
+   Everything under src/lib/mdui-theme, and every shell component that wants to
+   look "MD3", reads these --surge-* variables instead of hardcoding px,
+   durations or colours.
+
+   Load order (see src/lib/mdui-bootstrap.js):
+     1. mdui/mdui.css          — MD3 component library + its --mdui-* tokens
+     2. ./tokens.css           — THIS FILE: contract + palette passthrough
+     3. ./palettes.css         — per-palette --surge-color-* values (generated)
+     4. ./overrides.css        — page-level conflict resolution
+
+   Layer model:
+     --mdui-*   physical tokens owned by the mdui library (never redefine them
+                here; a palette switches them through a CSS class).
+     --surge-*  the app contract. Never hold a raw colour literal — values are
+                either primitives (px/ms/cubic-bezier) or references to --mdui-*.
+
+   Why a contract at all, instead of using --mdui-* directly?
+     a. Spacing / shape / layout: mdui ships no spacing scale and no top app bar
+        height token, so the app has to own those numbers.
+     b. Naming stability: --surge-* is the app-facing API. If mdui renames a
+        token, only this file changes.
+     c. One vocabulary for JS and CSS: see ./md3-tokens.js, which exposes the
+        exact same values as JS objects for inline styles.
+   ./check-tokens.mjs asserts this file and md3-tokens.js agree.
+
+   NOT defined here on purpose:
+     - --mdui-state-layer-*  : mdui owns them; --surge-state-layer-* mirror them
+                               because they are part of the MD3 interaction spec.
+     - elevation shadows     : delegate to mdui so the shadow colour follows the
+                               active palette (--mdui-color-shadow).
+*/
+
+:root {
+    /* ---------------------------------------------------------------- *
+     * Spacing — 4dp grid. Step names, not pixel names: --surge-space-2 is
+     * 8dp today and follows the grid if it is ever re-tuned.
+     * ---------------------------------------------------------------- */
+    --surge-space-unit: 4px;
+    --surge-space-0: 0;
+    --surge-space-none: 0;   /* alias of --surge-space-0 */
+    --surge-space-1: 4px;   /*  4dp — icon/label gap inside a chip */
+    --surge-space-2: 8px;   /*  8dp — gap between adjacent controls */
+    --surge-space-3: 12px;  /* 12dp — menu item horizontal padding */
+    --surge-space-4: 16px;  /* 16dp — default container padding */
+    --surge-space-5: 24px;  /* 24dp — section gap */
+    --surge-space-6: 32px;  /* 32dp — dialog body padding */
+    --surge-space-7: 48px;  /* 48dp — large section gap */
+    --surge-space-8: 64px;  /* 64dp — page gutter */
+
+    /* ---------------------------------------------------------------- *
+     * Shape — MD3 corner scale. Mirrors --mdui-shape-corner-* on purpose:
+     * mdui expresses them in rem, the contract in px (root font-size 16px),
+     * so CSS authors do not have to reason about the root font size.
+     * ---------------------------------------------------------------- */
+    --surge-shape-corner-none: 0;
+    --surge-shape-corner-extra-small: 4px;
+    --surge-shape-corner-small: 8px;
+    --surge-shape-corner-medium: 12px;
+    --surge-shape-corner-large: 16px;
+    --surge-shape-corner-extra-large: 28px;
+    --surge-shape-corner-full: 9999px;
+
+    /* ---------------------------------------------------------------- *
+     * Elevation — level0-5. Delegated to mdui so the shadow colour is
+     * palette-derived; Level1-3 map to the MD3 shell roles:
+     *   level0 page | level1 card/sticky | level2 top app bar + menus
+     *   level3 dialogs + FAB | level4 navigation drawer | level5 tooltips
+     * ---------------------------------------------------------------- */
+    --surge-elevation-level0: var(--mdui-elevation-level0, none);
+    --surge-elevation-level1: var(--mdui-elevation-level1, 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15));
+    --surge-elevation-level2: var(--mdui-elevation-level2, 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15));
+    --surge-elevation-level3: var(--mdui-elevation-level3, 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15));
+    --surge-elevation-level4: var(--mdui-elevation-level4, 0 2px 3px rgba(0, 0, 0, 0.3), 0 6px 10px 4px rgba(0, 0, 0, 0.15));
+    --surge-elevation-level5: var(--mdui-elevation-level5, 0 4px 4px rgba(0, 0, 0, 0.3), 0 8px 12px 6px rgba(0, 0, 0, 0.15));
+
+    /* ---------------------------------------------------------------- *
+     * Typescale — 15 MD3 text styles, one variable per property so a
+     * stylesheet composes only what it needs, e.g.
+     *   font-size: var(--surge-typescale-title-large-size);
+     * ---------------------------------------------------------------- */
+    --surge-typescale-display-large-size: 57px;
+    --surge-typescale-display-large-line-height: 64px;
+    --surge-typescale-display-large-tracking: 0px;
+    --surge-typescale-display-large-weight: 400;
+    --surge-typescale-display-medium-size: 45px;
+    --surge-typescale-display-medium-line-height: 52px;
+    --surge-typescale-display-medium-tracking: 0px;
+    --surge-typescale-display-medium-weight: 400;
+    --surge-typescale-display-small-size: 36px;
+    --surge-typescale-display-small-line-height: 44px;
+    --surge-typescale-display-small-tracking: 0px;
+    --surge-typescale-display-small-weight: 400;
+
+    --surge-typescale-headline-large-size: 32px;
+    --surge-typescale-headline-large-line-height: 40px;
+    --surge-typescale-headline-large-tracking: 0px;
+    --surge-typescale-headline-large-weight: 400;
+    --surge-typescale-headline-medium-size: 28px;
+    --surge-typescale-headline-medium-line-height: 36px;
+    --surge-typescale-headline-medium-tracking: 0px;
+    --surge-typescale-headline-medium-weight: 400;
+    --surge-typescale-headline-small-size: 24px;
+    --surge-typescale-headline-small-line-height: 32px;
+    --surge-typescale-headline-small-tracking: 0px;
+    --surge-typescale-headline-small-weight: 400;
+
+    --surge-typescale-title-large-size: 22px;
+    --surge-typescale-title-large-line-height: 28px;
+    --surge-typescale-title-large-tracking: 0px;
+    --surge-typescale-title-large-weight: 400;
+    --surge-typescale-title-medium-size: 16px;
+    --surge-typescale-title-medium-line-height: 24px;
+    --surge-typescale-title-medium-tracking: 0.15px;
+    --surge-typescale-title-medium-weight: 500;
+    --surge-typescale-title-small-size: 14px;
+    --surge-typescale-title-small-line-height: 20px;
+    --surge-typescale-title-small-tracking: 0.1px;
+    --surge-typescale-title-small-weight: 500;
+
+    --surge-typescale-label-large-size: 14px;
+    --surge-typescale-label-large-line-height: 20px;
+    --surge-typescale-label-large-tracking: 0.1px;
+    --surge-typescale-label-large-weight: 500;
+    --surge-typescale-label-medium-size: 12px;
+    --surge-typescale-label-medium-line-height: 16px;
+    --surge-typescale-label-medium-tracking: 0.5px;
+    --surge-typescale-label-medium-weight: 500;
+    --surge-typescale-label-small-size: 11px;
+    --surge-typescale-label-small-line-height: 16px;
+    --surge-typescale-label-small-tracking: 0.5px;
+    --surge-typescale-label-small-weight: 500;
+
+    --surge-typescale-body-large-size: 16px;
+    --surge-typescale-body-large-line-height: 24px;
+    --surge-typescale-body-large-tracking: 0.15px;
+    --surge-typescale-body-large-weight: 400;
+    --surge-typescale-body-medium-size: 14px;
+    --surge-typescale-body-medium-line-height: 20px;
+    --surge-typescale-body-medium-tracking: 0.25px;
+    --surge-typescale-body-medium-weight: 400;
+    --surge-typescale-body-small-size: 12px;
+    --surge-typescale-body-small-line-height: 16px;
+    --surge-typescale-body-small-tracking: 0.4px;
+    --surge-typescale-body-small-weight: 400;
+
+    /* ---------------------------------------------------------------- *
+     * Motion — duration / easing pairs. Prefer the named pairs:
+     *   short2 + standard    = small state changes (hover, ripple-in)
+     *   short4 + emphasized  = expanding a menu
+     *   medium2 + emphasized-decelerate = entering dialog / drawer
+     * ---------------------------------------------------------------- */
+    --surge-motion-duration-short1: 50ms;
+    --surge-motion-duration-short2: 100ms;
+    --surge-motion-duration-short3: 150ms;
+    --surge-motion-duration-short4: 200ms;
+    --surge-motion-duration-medium1: 250ms;
+    --surge-motion-duration-medium2: 300ms;
+    --surge-motion-duration-medium3: 350ms;
+    --surge-motion-duration-medium4: 400ms;
+    --surge-motion-duration-long1: 450ms;
+    --surge-motion-duration-long2: 500ms;
+    --surge-motion-duration-long3: 550ms;
+    --surge-motion-duration-long4: 600ms;
+    --surge-motion-duration-extra-long1: 700ms;
+    --surge-motion-duration-extra-long2: 800ms;
+    --surge-motion-duration-extra-long3: 900ms;
+    --surge-motion-duration-extra-long4: 1000ms;
+
+    --surge-motion-easing-linear: cubic-bezier(0, 0, 1, 1);
+    --surge-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --surge-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+    --surge-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+    --surge-motion-easing-emphasized: var(--mdui-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1));
+    --surge-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --surge-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+
+    /* ---------------------------------------------------------------- *
+     * State layers — overlay opacity per interaction state. Mirror of
+     * --mdui-state-layer-*, exposed so app-owned widgets layer state the
+     * same way mdui components do:
+     *   background-image: linear-gradient(
+     *       rgba(var(--surge-color-on-surface), var(--surge-state-layer-hover)),
+     *       rgba(var(--surge-color-on-surface), var(--surge-state-layer-hover)));
+     * ---------------------------------------------------------------- */
+    --surge-state-layer-hover: var(--mdui-state-layer-hover, 0.08);
+    --surge-state-layer-focus: var(--mdui-state-layer-focus, 0.12);
+    --surge-state-layer-pressed: var(--mdui-state-layer-pressed, 0.12);
+    --surge-state-layer-dragged: var(--mdui-state-layer-dragged, 0.16);
+
+    /* ---------------------------------------------------------------- *
+     * Layout — shell metrics that MD3 specifies but mdui does not tokenise.
+     * ---------------------------------------------------------------- */
+    --surge-top-app-bar-height: 64px;  /* MD3 top app bar */
+    --surge-menu-bar-height: var(--surge-top-app-bar-height);
+    --surge-touch-target-min: 48px;    /* MD3 minimum target size */
+    --surge-icon-size: 24px;
+    --surge-top-app-bar-padding: 4px;  /* leading/trailing inset; icons add 12dp */
+    /* How far an MD3 control's invisible hit area must reach past its visual box on
+       each side to satisfy the 48dp minimum. Expressed against --surge-touch-target-min
+       and the control's own 40dp height (mdui-button / mdui-button-icon are 2.5rem),
+       so it stays correct if either number changes. See src/lib/mdui/hit-area.css. */
+    --surge-hit-area-inset: calc((var(--surge-touch-target-min) - 2.5rem) / 2);
+
+    /* ---------------------------------------------------------------- *
+     * Z-index — mirrors mdui component defaults (custom-elements.json) so
+     * app-owned chrome can be slotted between them instead of guessing.
+     * ---------------------------------------------------------------- */
+    --surge-z-top-app-bar: 2000;
+    --surge-z-bottom-app-bar: 2000;
+    --surge-z-navigation-bar: 2000;
+    --surge-z-navigation-drawer: 2200;
+    --surge-z-dialog: 2300;
+    --surge-z-snackbar: 2400;
+    --surge-z-tooltip: 2500;
+}
+
+/*
+ * MD3 spec corrections to mdui tokens.
+ *
+ * --mdui-typescale-label-small-line-height is 0.375rem (6px) in mdui.css, which
+ * is below the 11px font size and clips the text. The MD3 spec value is 16px.
+ * mdui only consumes this token inside shadow DOM components (it is read via
+ * var() from :root, not hardcoded), so overriding it here is safe and fixes
+ * <mdui-menu dense> / badge counters too. Remove once mdui fixes it upstream.
+ *
+ * html:root (0,1,1) instead of :root (0,1,0) so this wins over mdui.css no
+ * matter which stylesheet the bundler emits first.
+ */
+html:root {
+    --mdui-typescale-label-small-line-height: 16px;
+}
+
+/*
+ * Colour roles — the palette bridge.
+ *
+ * --surge-color-<role> forwards to --mdui-color-<role> so app CSS never has to
+ * know whether a palette is the mdui default or one of the Surge palettes.
+ * Switching palettes only rewrites the --mdui-color-*-light/-dark pair (see
+ * ./palettes.css) and every --surge-color-* consumer follows automatically.
+ *
+ * The fallback in each var() only applies on pages where mdui.css has not been
+ * loaded (for example a component test that renders without the mdui
+ * bootstrap); it is the MD3 baseline (Material purple) scheme, so it must never
+ * be the value you design against. Do not inline these literals anywhere else.
+ */
+:root {
+    --surge-color-primary: var(--mdui-color-primary, 103, 80, 164);
+    --surge-color-primary-container: var(--mdui-color-primary-container, 234, 221, 255);
+    --surge-color-on-primary: var(--mdui-color-on-primary, 255, 255, 255);
+    --surge-color-on-primary-container: var(--mdui-color-on-primary-container, 33, 0, 94);
+    --surge-color-inverse-primary: var(--mdui-color-inverse-primary, 208, 188, 255);
+    --surge-color-secondary: var(--mdui-color-secondary, 98, 91, 113);
+    --surge-color-secondary-container: var(--mdui-color-secondary-container, 232, 222, 248);
+    --surge-color-on-secondary: var(--mdui-color-on-secondary, 255, 255, 255);
+    --surge-color-on-secondary-container: var(--mdui-color-on-secondary-container, 30, 25, 43);
+    --surge-color-tertiary: var(--mdui-color-tertiary, 125, 82, 96);
+    --surge-color-tertiary-container: var(--mdui-color-tertiary-container, 255, 216, 228);
+    --surge-color-on-tertiary: var(--mdui-color-on-tertiary, 255, 255, 255);
+    --surge-color-on-tertiary-container: var(--mdui-color-on-tertiary-container, 55, 11, 30);
+    --surge-color-surface: var(--mdui-color-surface, 254, 247, 255);
+    --surge-color-surface-dim: var(--mdui-color-surface-dim, 222, 216, 225);
+    --surge-color-surface-bright: var(--mdui-color-surface-bright, 254, 247, 255);
+    --surge-color-surface-container-lowest: var(--mdui-color-surface-container-lowest, 255, 255, 255);
+    --surge-color-surface-container-low: var(--mdui-color-surface-container-low, 247, 242, 250);
+    --surge-color-surface-container: var(--mdui-color-surface-container, 243, 237, 247);
+    --surge-color-surface-container-high: var(--mdui-color-surface-container-high, 236, 230, 240);
+    --surge-color-surface-container-highest: var(--mdui-color-surface-container-highest, 230, 224, 233);
+    --surge-color-surface-variant: var(--mdui-color-surface-variant, 231, 224, 236);
+    --surge-color-on-surface: var(--mdui-color-on-surface, 28, 27, 31);
+    --surge-color-on-surface-variant: var(--mdui-color-on-surface-variant, 73, 69, 78);
+    --surge-color-inverse-surface: var(--mdui-color-inverse-surface, 49, 48, 51);
+    --surge-color-inverse-on-surface: var(--mdui-color-inverse-on-surface, 244, 239, 244);
+    --surge-color-background: var(--mdui-color-background, 254, 247, 255);
+    --surge-color-on-background: var(--mdui-color-on-background, 28, 27, 31);
+    --surge-color-error: var(--mdui-color-error, 179, 38, 30);
+    --surge-color-error-container: var(--mdui-color-error-container, 249, 222, 220);
+    --surge-color-on-error: var(--mdui-color-on-error, 255, 255, 255);
+    --surge-color-on-error-container: var(--mdui-color-on-error-container, 65, 14, 11);
+    --surge-color-outline: var(--mdui-color-outline, 121, 116, 126);
+    --surge-color-outline-variant: var(--mdui-color-outline-variant, 196, 199, 197);
+    --surge-color-shadow: var(--mdui-color-shadow, 0, 0, 0);
+    --surge-color-surface-tint-color: var(--mdui-color-surface-tint-color, 103, 80, 164);
+    --surge-color-scrim: var(--mdui-color-scrim, 0, 0, 0);
+}
+
+/*
+ * Surface role ladder — "which surface do I paint this container with?".
+ * Keep this table in sync with SURFACE_ROLE in ./md3-tokens.js.
+ */
+:root {
+    --surge-surface-page: var(--surge-color-surface);
+    --surge-surface-chrome: var(--surge-color-surface-container);
+    --surge-surface-panel: var(--surge-color-surface-container-low);
+    --surge-surface-menu: var(--surge-color-surface-container);
+    --surge-surface-dialog: var(--surge-color-surface-container-high);
+    --surge-surface-row-hover: var(--surge-color-surface-container-high);
+    --surge-surface-card: var(--surge-color-surface-container-highest);
+    --surge-on-page: var(--surge-color-on-surface);
+    --surge-on-surface-variant: var(--surge-color-on-surface-variant);
+    --surge-divider: var(--surge-color-outline-variant);
+    --surge-on-chrome: var(--surge-color-on-surface);
+}
+
+/*
+ * ====================================================================
+ * Reduced motion
+ * ====================================================================
+ *
+ * When the user asks their OS for reduced motion, MD3 requires that animation be
+ * removed rather than merely shortened. This project had zero
+ * `prefers-reduced-motion` handling before this section.
+ *
+ * Strategy, in three layers:
+ *
+ *   1. Neutralise the tokens. Every --surge-motion-duration-* is collapsed to
+ *      0.01ms. Because app CSS and mdui's own components both animate through
+ *      duration tokens, this single edit reaches both without touching either.
+ *      The value is 0.01ms rather than 0s on purpose: a zero duration still fires
+ *      `transitionend`/`animationend` in most engines, but some code paths treat a
+ *      literal 0s as "no transition declared". 0.01ms is the conventional safe
+ *      minimum and is imperceptible.
+ *
+ *   2. Neutralise the easings to `linear`, so a transition that is somehow still
+ *      running cannot produce a visible curve.
+ *
+ *   3. Catch-all for transitions this project does not own: the
+ *      `*` rule below. It has to be `!important` because component stylesheets
+ *      (CSS Modules, and mdui's shadow DOM) legitimately declare their own
+ *      transitions at higher specificity, and there is no other way to reach them
+ *      from `html`. This is one of the few justified uses of `!important` in this
+ *      codebase — it implements a user preference, not a design choice.
+ *
+ * NOT disabled here: the animations that carry meaning or state, namely mdui's
+ * progress indicators and spinners. A frozen loading spinner reads as "the app has
+ * hung", which is worse than the motion it avoids. They are excluded explicitly
+ * rather than left to chance.
+ *
+ * The scroll-behaviour reset at the end prevents a smooth-scrolling container from
+ * animating a jump the user asked to be instant.
+ */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --surge-motion-duration-short1: 0.01ms;
+        --surge-motion-duration-short2: 0.01ms;
+        --surge-motion-duration-short3: 0.01ms;
+        --surge-motion-duration-short4: 0.01ms;
+        --surge-motion-duration-medium1: 0.01ms;
+        --surge-motion-duration-medium2: 0.01ms;
+        --surge-motion-duration-medium3: 0.01ms;
+        --surge-motion-duration-medium4: 0.01ms;
+        --surge-motion-duration-long1: 0.01ms;
+        --surge-motion-duration-long2: 0.01ms;
+        --surge-motion-duration-long3: 0.01ms;
+        --surge-motion-duration-long4: 0.01ms;
+        --surge-motion-duration-extra-long1: 0.01ms;
+        --surge-motion-duration-extra-long2: 0.01ms;
+        --surge-motion-duration-extra-long3: 0.01ms;
+        --surge-motion-duration-extra-long4: 0.01ms;
+
+        --surge-motion-easing-linear: linear;
+        --surge-motion-easing-standard: linear;
+        --surge-motion-easing-standard-accelerate: linear;
+        --surge-motion-easing-standard-decelerate: linear;
+        --surge-motion-easing-emphasized: linear;
+        --surge-motion-easing-emphasized-accelerate: linear;
+        --surge-motion-easing-emphasized-decelerate: linear;
+    }
+
+    /*
+     * mdui's own duration tokens, so mdui components (which read these directly and
+     * do not go through --surge-*) collapse too. Same reasoning as above.
+     */
+    :root {
+        --mdui-motion-duration-short1: 0.01ms;
+        --mdui-motion-duration-short2: 0.01ms;
+        --mdui-motion-duration-short3: 0.01ms;
+        --mdui-motion-duration-short4: 0.01ms;
+        --mdui-motion-duration-medium1: 0.01ms;
+        --mdui-motion-duration-medium2: 0.01ms;
+        --mdui-motion-duration-medium3: 0.01ms;
+        --mdui-motion-duration-medium4: 0.01ms;
+        --mdui-motion-duration-long1: 0.01ms;
+        --mdui-motion-duration-long2: 0.01ms;
+        --mdui-motion-duration-long3: 0.01ms;
+        --mdui-motion-duration-long4: 0.01ms;
+        --mdui-motion-duration-extra-long1: 0.01ms;
+        --mdui-motion-duration-extra-long2: 0.01ms;
+        --mdui-motion-duration-extra-long3: 0.01ms;
+        --mdui-motion-duration-extra-long4: 0.01ms;
+
+        --mdui-motion-easing-linear: linear;
+        --mdui-motion-easing-standard: linear;
+        --mdui-motion-easing-standard-accelerate: linear;
+        --mdui-motion-easing-standard-decelerate: linear;
+        --mdui-motion-easing-emphasized: linear;
+        --mdui-motion-easing-emphasized-accelerate: linear;
+        --mdui-motion-easing-emphasized-decelerate: linear;
+    }
+
+    /*
+     * Indeterminate progress must keep moving, or a busy app looks like a hung one.
+     * mdui drives these from inside its shadow roots; the class selectors below are
+     * the documented host names for the spinner-bearing components.
+     */
+    mdui-circular-progress,
+    mdui-linear-progress,
+    [role='progressbar'] {
+        transition-duration: revert !important;
+        animation-duration: revert !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        /* Long transitions are what actually cause discomfort; a transform that
+           snaps is fine, but a 400ms slide is not. */
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/*
+ * Conventional aliases. scratch-gui historically used --ui-* / --looks-* names
+ * (see src/lib/themes/guiHelpers.js, which still writes them for addons). The
+ * shell should consume --surge-*; these aliases exist so a component can adopt
+ * the contract without renaming every rule at once.
+ */
+:root {
+    --surge-elevation-flat: var(--surge-elevation-level0);
+    --surge-elevation-raised: var(--surge-elevation-level2);
+    --surge-elevation-overlay: var(--surge-elevation-level3);
+    --surge-elevation-drawer: var(--surge-elevation-level4);
+    --surge-radius-control: var(--surge-shape-corner-full);  /* buttons, chips */
+    --surge-radius-menu: var(--surge-shape-corner-extra-small); /* mdui menu default */
+    --surge-radius-menu-md3: var(--surge-shape-corner-small);    /* MD3 menu spec */
+    --surge-radius-dialog: var(--surge-shape-corner-extra-large);
+    --surge-radius-card: var(--surge-shape-corner-medium);
+    --surge-radius-panel: var(--surge-shape-corner-large);
+}

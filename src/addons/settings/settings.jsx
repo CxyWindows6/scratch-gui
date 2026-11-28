@@ -60,8 +60,10 @@ if (locale !== 'en') {
 }
 
 document.title = `${settingsTranslations.title} - ${APP_NAME}`;
+// Page boot: the theme is read from storage, so an accent here is not a fresh
+// user action. See applyGuiColors().
 const theme = detectTheme();
-applyGuiColors(theme);
+applyGuiColors(theme, {userInitiated: false});
 
 let _throttleTimeout;
 const postThrottledSettingsChange = store => {

@@ -7,8 +7,9 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    background: $ui-tertiary;
-    background: rgb(var(--mdui-color-surface-container-low, 247, 242, 250));
+    /* Same role as asset-panel.css .wrapper -- they are one panel, not two
+       nested tones. See the surface-role note there. */
+    background: rgb(var(--surge-surface-panel));
 }
 
 .new-buttons {
@@ -20,17 +21,18 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-around;
-    padding: 0.75rem 0;
-    color: $looks-secondary;
-    color: rgb(var(--mdui-color-on-surface-variant, 73, 69, 78));
+    padding: var(--surge-space-3) 0;
+    color: rgb(var(--surge-color-on-surface-variant));
     text-align: center;
     background: none;
 }
 
 $fade-out-distance: 100px;
 
+/* The scroll fade is the same surface tone as the list behind it, so it must
+   follow the palette rather than a literal -- hence the token reference. */
 .new-buttons:before {
-    background: linear-gradient(to top, rgb(var(--mdui-color-surface-container-low, 247, 242, 250)), transparent);
+    background: linear-gradient(to top, rgb(var(--surge-surface-panel)), transparent);
     content: "";
     height: $fade-out-distance;
     position: absolute;
@@ -42,7 +44,7 @@ $fade-out-distance: 100px;
 }
 
 .new-buttons > button + button {
-    margin-top: 0.75rem;
+    margin-top: var(--surge-space-3);
 }
 
 .list-area {
@@ -68,7 +70,7 @@ $fade-out-distance: 100px;
 .list-item {
     width: 5rem;
     height: 5rem;
-    margin: 0.5rem auto;
+    margin: var(--surge-space-2) auto;
 }
 
 @media only screen and (max-width: $full-size-paint) {
@@ -82,8 +84,9 @@ $fade-out-distance: 100px;
 }
 
 
+/* The drag-reorder placeholder: a dimmed slot tinted with the list surface
+   rather than a bright white that breaks in dark mode. */
 .list-item.placeholder {
-    background: $ui-white;
-    background: rgb(var(--mdui-color-surface-container-high, 236, 230, 240));
+    background: rgb(var(--surge-color-surface-container-highest));
     filter: opacity(15%) brightness(0%);
 }

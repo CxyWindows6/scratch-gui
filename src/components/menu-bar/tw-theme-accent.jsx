@@ -5,6 +5,8 @@ import {connect} from 'react-redux';
 import bindAll from 'lodash.bindall';
 
 import {MduiMenu, MduiMenuItem} from '../../lib/mdui';
+import CustomColorDialog from './tw-custom-color-dialog.jsx';
+import {getCustomSeedColor, getSurgePalette} from '../../lib/mdui-theme';
 
 import {ACCENT_BLUE, ACCENT_GRAY, ACCENT_MAP, ACCENT_ORANGE, ACCENT_PURPLE,
     ACCENT_RED, ACCENT_RAINBOW, Theme} from '../../lib/themes/index.js';
@@ -44,6 +46,14 @@ const options = defineMessages({
         defaultMessage: 'Rainbow',
         description: 'Name of color scheme that uses a rainbow.',
         id: 'tw.accent.rainbow'
+    }
+});
+
+const customColorMessages = defineMessages({
+    custom: {
+        defaultMessage: 'Custom…',
+        description: 'Menu item that opens the dialog for choosing a custom theme colour',
+        id: 'tw.accent.custom'
     }
 });
 
@@ -105,14 +115,26 @@ class AccentThemeMenu extends React.Component {
         super(props);
         bindAll(this, [
             'handleSubmenuOpened',
-            'handleSubmenuClosed'
+            'handleSubmenuClosed',
+            'handleOpenCustomColor',
+            'handleCloseCustomColor'
         ]);
+        this.state = {customDialogOpen: false};
     }
     handleSubmenuOpened () {
         if (!this.props.isOpen) this.props.onOpenMenu();
     }
     handleSubmenuClosed () {
         if (this.props.isOpen) this.props.onCloseMenu();
+    }
+    handleOpenCustomColor () {
+        // The dialog is opened from the actions area ABOVE the submenu row, so the
+        // submenu should close first or it stays layered over the dialog.
+        if (this.props.isOpen) this.props.onCloseMenu();
+        this.setState({customDialogOpen: true});
+    }
+    handleCloseCustomColor () {
+        this.setState({customDialogOpen: false});
     }
     render () {
         const {
@@ -147,7 +169,38 @@ class AccentThemeMenu extends React.Component {
                             onClick={() => onChangeTheme(theme.set('accent', item))}
                         />
                     ))}
+                    {/*
+                      * Deliberately has NO `value` attribute.
+                      *
+                      * mdui-menu with selects="single" marks an item selected in its click
+                      * handler via `if (this.isSelectable && item.value) selectOne(item)`
+                      * (menu.js). Without a value the item can never join selectedKeys, so
+                      * it behaves as a pure action row and cannot enter the accent value
+                      * domain — which only contains the six ACCENT_MAP keys. Giving it a
+                      * value such as 'custom' would make Theme#set() receive an unknown
+                      * accent and pollute the legacy theme semantics.
+                      *
+                      * mdui propagates `selects` to every child (onSlotChange), so a missing
+                      * value is the only reliable way to opt out of selection.
+                      */}
+                    <MduiMenuItem
+                        icon="palette"
+                        onClick={this.handleOpenCustomColor}
+                    >
+                        <FormattedMessage {...customColorMessages.custom} />
+                        {getSurgePalette() === 'custom' ? (
+                            <span
+                                slot="end-text"
+                                className={styles.customColorSwatch}
+                                style={{backgroundColor: getCustomSeedColor()}}
+                            />
+                        ) : null}
+                    </MduiMenuItem>
                 </MduiMenu>
+                <CustomColorDialog
+                    open={this.state.customDialogOpen}
+                    onRequestClose={this.handleCloseCustomColor}
+                />
             </MduiMenuItem>
         );
     }

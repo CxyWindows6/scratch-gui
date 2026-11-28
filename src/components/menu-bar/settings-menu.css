@@ -1,21 +1,28 @@
 @import "../../css/colors.css";
 
+/*
+ * Settings submenu rows.
+ *
+ * MD3 menu rows are label-large; mdui already renders them at that typescale,
+ * so the rows must not pin their own line-height (the mdui default 3rem row
+ * comfortably fits label-large's 20px line box, and anything tighter clips it).
+ */
 .dropdown-label {
-    margin: 0 0.5rem 0 0.25rem;
+    margin: 0 var(--surge-space-2) 0 var(--surge-space-1);
 }
 
 [dir="rtl"] .dropdown-label {
-    margin: 0 0.25rem 0 0.5rem;
+    margin: 0 var(--surge-space-1) 0 var(--surge-space-2);
 }
 
 /* Extra padding to deal with scrollbar overlapping options in Firefox */
 
 [dir="ltr"] .language-menu-item {
-    padding-right: 1rem;
+    padding-right: var(--surge-space-4);
 }
 
 [dir="rtl"] .language-menu-item {
-    padding-left: 1rem;
+    padding-left: var(--surge-space-4);
 }
 
 @media only screen and (max-width: 1124px) {
@@ -35,12 +42,30 @@
     }
 }
 
+/*
+ * 24dp accent swatch in a menu item's icon slot. mdui gives that slot
+ * font-size 1.5rem (24px), so sizing the swatch in em locks it to the MD3 menu
+ * icon column instead of guessing a pixel value (the old 22px swatch sat 2px
+ * narrow and produced a half-pixel border, see C2).
+ */
 .accent-icon-outer {
-    /* 22px swatch, no transform: scale(90%) caused a 1.2px column offset
-       vs the 24px icon column and a half-pixel border (see C2). */
-    width: 22px;
-    height: 22px;
-    border: 1px solid rgb(var(--mdui-color-outline-variant, 196, 199, 197));
-    border-radius: 100%;
+    width: 1em;
+    height: 1em;
+    font-size: inherit;
+    border: 1px solid rgb(var(--surge-color-outline-variant));
+    border-radius: var(--surge-shape-corner-full);
     box-sizing: border-box;
+}
+/*
+ * Swatch shown as the end-text of the "Custom…" menu row, so the row reports the
+ * colour currently in effect. Sized to match an mdui icon (24dp) and given the
+ * contract's corner radius; the border keeps a light custom colour visible against
+ * a light menu surface.
+ */
+.custom-color-swatch {
+    display: inline-block;
+    width: var(--surge-icon-size);
+    height: var(--surge-icon-size);
+    border: 1px solid rgb(var(--surge-color-outline-variant));
+    border-radius: var(--surge-shape-corner-extra-small);
 }

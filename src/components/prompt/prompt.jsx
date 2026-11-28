@@ -1,4 +1,3 @@
-import classNames from 'classnames';
 import {defineMessages, FormattedMessage} from 'react-intl';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -53,7 +52,20 @@ const Packager = () => (
     </a>
 );
 
+/*
+    MD3 basic dialog: the title is the dialog headline (rendered by <Modal>),
+    the body is one text field plus the variable options, and the actions live
+    in the dialog's action bar via slot="action" - the same anatomy as
+    slider-prompt and fonts-modal. Dismissive actions are text buttons, the
+    confirming action is tonal (MD3 dialog actions); both are right-aligned by
+    mdui and share the action bar's 8dp baseline gap.
+*/
 const PromptComponent = props => (
+    // The slot="action" buttons are DIRECT children of <Modal> (i.e. of
+    // <mdui-dialog>): mdui resolves a named slot with
+    // querySelector(':scope > [slot=...]'), so an action button nested inside
+    // the body <Box> would fall into the default slot and lose the MD3 action
+    // bar (right alignment, 24dp top padding, 8dp baseline gap).
     <Modal
         className={styles.modalContent}
         contentLabel={props.title}
@@ -61,30 +73,26 @@ const PromptComponent = props => (
         id="promptModal"
     >
         <Box className={styles.body}>
-            <Box className={styles.label}>
-                {props.label}
-            </Box>
-            <Box>
-                <MduiTextField
-                    variant="outlined"
-                    label={props.label}
-                    defaultValue={props.defaultValue}
-                    name={props.label}
-                    onInput={props.onChange}
-                    onFocus={props.onFocus}
-                    onKeyPress={props.onKeyPress}
-                    ref={el => {
-                        // The wrapper forwards the mdui-text-field host element.
-                        // defaultValue is a JS-only property on mdui-text-field,
-                        // so set it directly on the element.
-                        if (el && props.defaultValue && !el.value) {
-                            el.value = props.defaultValue;
-                        }
-                    }}
-                />
-            </Box>
+            <MduiTextField
+                variant="outlined"
+                className={styles.field}
+                label={props.label}
+                defaultValue={props.defaultValue}
+                name={props.label}
+                onInput={props.onChange}
+                onFocus={props.onFocus}
+                onKeyPress={props.onKeyPress}
+                ref={el => {
+                    // The wrapper forwards the mdui-text-field host element.
+                    // defaultValue is a JS-only property on mdui-text-field,
+                    // so set it directly on the element.
+                    if (el && props.defaultValue && !el.value) {
+                        el.value = props.defaultValue;
+                    }
+                }}
+            />
             {props.showVariableOptions ?
-                <div>
+                <div className={styles.options}>
                     {props.isStage ?
                         <div className={styles.infoMessage}>
                             {props.showListMessage ? (
@@ -97,32 +105,30 @@ const PromptComponent = props => (
                                 />
                             )}
                         </div> :
-                        <Box className={styles.optionsRow}>
-                            <MduiRadioGroup
-                                value={props.globalSelected ? 'global' : 'local'}
-                                onChange={props.onScopeOptionSelection}
+                        <MduiRadioGroup
+                            value={props.globalSelected ? 'global' : 'local'}
+                            onChange={props.onScopeOptionSelection}
+                        >
+                            <MduiRadio
+                                value="global"
+                                checked={props.globalSelected}
                             >
-                                <MduiRadio
-                                    value="global"
-                                    checked={props.globalSelected}
-                                >
-                                    <FormattedMessage
-                                        {...messages.forAllSpritesMessage}
-                                    />
-                                </MduiRadio>
-                                <MduiRadio
-                                    value="local"
-                                    checked={!props.globalSelected}
-                                    disabled={props.cloudSelected}
-                                >
-                                    <FormattedMessage
-                                        {...messages.forThisSpriteMessage}
-                                    />
-                                </MduiRadio>
-                            </MduiRadioGroup>
-                        </Box>}
+                                <FormattedMessage
+                                    {...messages.forAllSpritesMessage}
+                                />
+                            </MduiRadio>
+                            <MduiRadio
+                                value="local"
+                                checked={!props.globalSelected}
+                                disabled={props.cloudSelected}
+                            >
+                                <FormattedMessage
+                                    {...messages.forThisSpriteMessage}
+                                />
+                            </MduiRadio>
+                        </MduiRadioGroup>}
                     {props.showCloudOption ?
-                        <Box className={classNames(styles.cloudOption)}>
+                        <Box className={styles.cloudOption}>
                             <MduiCheckbox
                                 checked={props.cloudSelected && props.canAddCloudVariable}
                                 disabled={!props.canAddCloudVariable}
@@ -176,30 +182,29 @@ const PromptComponent = props => (
                     )}
                 </Box>
             )}
-
-            <Box className={styles.buttonRow}>
-                <MduiButton
-                    variant="text"
-                    onClick={props.onCancel}
-                >
-                    <FormattedMessage
-                        defaultMessage="Cancel"
-                        description="Button in prompt for cancelling the dialog"
-                        id="gui.prompt.cancel"
-                    />
-                </MduiButton>
-                <MduiButton
-                    variant="filled"
-                    onClick={props.onOk}
-                >
-                    <FormattedMessage
-                        defaultMessage="OK"
-                        description="Button in prompt for confirming the dialog"
-                        id="gui.prompt.ok"
-                    />
-                </MduiButton>
-            </Box>
         </Box>
+        <MduiButton
+            slot="action"
+            variant="text"
+            onClick={props.onCancel}
+        >
+            <FormattedMessage
+                defaultMessage="Cancel"
+                description="Button in prompt for cancelling the dialog"
+                id="gui.prompt.cancel"
+            />
+        </MduiButton>
+        <MduiButton
+            slot="action"
+            variant="tonal"
+            onClick={props.onOk}
+        >
+            <FormattedMessage
+                defaultMessage="OK"
+                description="Button in prompt for confirming the dialog"
+                id="gui.prompt.ok"
+            />
+        </MduiButton>
     </Modal>
 );
 

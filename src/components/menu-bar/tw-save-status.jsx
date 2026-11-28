@@ -10,6 +10,12 @@ import {MduiButton} from '../../lib/mdui';
 
 import styles from './save-status.css';
 
+// MD3: this is the top app bar's primary action, so it uses the filled button
+// variant. mdui wraps the slotted string in its own label element, which would
+// override the button's label-large typography with the global font, so the
+// translated text is wrapped explicitly and styled through .save-now-label.
+const saveLabel = node => <span className={styles.saveNowLabel}>{node}</span>;
+
 // D5: the dirty-project "save now" control used to be a bare <div role="button">
 // with hand-rolled Enter/Space handling. It is now a real mdui button, which
 // provides button semantics, state layer, press feedback and focus-visible
@@ -32,7 +38,7 @@ const TWSaveStatus = ({
                     className={styles.saveNow}
                     onClick={smartSave}
                 >
-                    {fileHandle ? (
+                    {fileHandle ? saveLabel(
                         <FormattedMessage
                             defaultMessage="Save as {file}"
                             description="Menu bar item to save project to an existing file on the user's computer"
@@ -41,7 +47,7 @@ const TWSaveStatus = ({
                                 file: fileHandle.name
                             }}
                         />
-                    ) : (
+                    ) : saveLabel(
                         <FormattedMessage
                             defaultMessage="Save to your computer"
                             description="Menu bar item for downloading a project to your computer"

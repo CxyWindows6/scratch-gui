@@ -1,9 +1,13 @@
 @import "../../css/colors.css";
 
+/* mdui-text-button already supplies the MD3 outlined container and state
+   layer; the legacy scratch button shadow must not come back. */
 .community-button {
     box-shadow: none;
 }
 
+/* The icon is a 20px SVG in the mdui button's icon slot, so its size has to be
+   stated here (mdui sizes slotted icons from its own 1.286em icon font). */
 .community-button-icon {
     height: 1.25rem;
 }

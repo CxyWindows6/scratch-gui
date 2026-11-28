@@ -14,18 +14,26 @@ const TWThemeManagerHOC = function (WrappedComponent) {
             bindAll(this, [
                 'handleSystemThemeChange'
             ]);
-            applyGuiColors(props.reduxTheme);
+            // Startup synchronization, not a user action: the accent here is whatever
+            // is in the store, which on a fresh profile is the out-of-the-box default.
+            // Passing userInitiated would let that default masquerade as a choice and
+            // drag the Surge brand palette to red. See applyGuiColors().
+            applyGuiColors(props.reduxTheme, {userInitiated: false});
         }
         componentDidMount () {
             this.removeListeners = onSystemPreferenceChange(this.handleSystemThemeChange);
+            // Fired by the mdui bridge when the light/dark mode or palette changed.
+            // That is a re-derivation of an existing choice, not a new one.
             this.handleSurgeThemeChanged = () => {
-                applyGuiColors(this.props.reduxTheme);
+                applyGuiColors(this.props.reduxTheme, {userInitiated: false});
             };
             window.addEventListener('surge-theme-changed', this.handleSurgeThemeChanged);
         }
         componentDidUpdate (prevProps) {
             if (prevProps.reduxTheme !== this.props.reduxTheme) {
-                applyGuiColors(this.props.reduxTheme);
+                // The only path that represents a deliberate choice: the theme in the
+                // store changed, which happens when a menu dispatches setTheme.
+                applyGuiColors(this.props.reduxTheme, {userInitiated: true});
             }
         }
         componentWillUnmount () {
@@ -39,7 +47,9 @@ const TWThemeManagerHOC = function (WrappedComponent) {
         // legacy --ui-* variables track the mdui light/dark mode, and only
         // update the scratch theme when the contrast preference changed.
         handleSystemThemeChange () {
-            applyGuiColors(this.props.reduxTheme);
+            // A system light/dark switch. It is not an accent selection, so the
+            // palette must not be re-derived from it.
+            applyGuiColors(this.props.reduxTheme, {userInitiated: false});
             let newTheme = detectTheme();
             if (this.props.reduxTheme.blocks === BLOCKS_CUSTOM) {
                 newTheme = newTheme.set('blocks', BLOCKS_CUSTOM);

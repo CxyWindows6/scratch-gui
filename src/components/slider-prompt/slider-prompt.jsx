@@ -33,6 +33,14 @@ const messages = defineMessages({
     }
 });
 
+/*
+    Note on events: mdui-text-field emits 'input' from the host element, so
+    event.target is the <mdui-text-field> and event.target.value is its value
+    property (mdui mirrors the inner <input>). The container's handlers keep the
+    plain (e) => setState({value: e.target.value, ...}) contract they had with
+    the native <input>; the only extra is that the dialog-local error state is
+    cleared on every edit.
+*/
 class SliderPromptComponent extends React.Component {
     constructor (props) {
         super(props);
@@ -54,6 +62,11 @@ class SliderPromptComponent extends React.Component {
         }
     }
     render () {
+        // NOTE: the slot="action" buttons below are DIRECT children of <Modal>
+        // (i.e. of <mdui-dialog>). mdui resolves a named slot with
+        // querySelector(':scope > [slot=...]'), so wrapping an action button in
+        // the body <Box> would silently drop it into the dialog body and lose
+        // the MD3 action bar (right alignment, 24dp top padding, 8dp gap).
         return (
             <Modal
                 className={styles.modalContent}
@@ -62,75 +75,65 @@ class SliderPromptComponent extends React.Component {
                 onRequestClose={this.props.onCancel}
             >
                 <Box className={styles.body}>
-                    <Box className={styles.label}>
-                        {this.props.intl.formatMessage(messages.minValue)}
-                    </Box>
-                    <Box>
-                        <MduiTextField
-                            variant="outlined"
-                            className={classNames({
-                                [styles.fieldError]: this.props.minError
-                            })}
-                            label={this.props.intl.formatMessage(messages.minValue)}
-                            name={this.props.intl.formatMessage(messages.minValue)}
-                            pattern="-?[0-9]*(\.[0-9]+)?"
-                            value={this.props.minValue}
-                            onInput={this.props.onChangeMin}
-                            onKeyPress={this.props.onKeyPress}
-                            ref={this.minFieldRef}
-                        />
-                        {this.props.minError ? (
-                            <Box className={styles.errorMessage}>
-                                {this.props.intl.formatMessage(messages.invalidNumber)}
-                            </Box>
-                        ) : null}
-                    </Box>
-                    <Box className={styles.label}>
-                        {this.props.intl.formatMessage(messages.maxValue)}
-                    </Box>
-                    <Box>
-                        <MduiTextField
-                            variant="outlined"
-                            className={classNames({
-                                [styles.fieldError]: this.props.maxError
-                            })}
-                            label={this.props.intl.formatMessage(messages.maxValue)}
-                            name={this.props.intl.formatMessage(messages.maxValue)}
-                            pattern="-?[0-9]*(\.[0-9]+)?"
-                            value={this.props.maxValue}
-                            onInput={this.props.onChangeMax}
-                            onKeyPress={this.props.onKeyPress}
-                            ref={this.maxFieldRef}
-                        />
-                        {this.props.maxError ? (
-                            <Box className={styles.errorMessage}>
-                                {this.props.intl.formatMessage(messages.invalidNumber)}
-                            </Box>
-                        ) : null}
-                    </Box>
-                    <Box className={styles.buttonRow}>
-                        <MduiButton
-                            variant="text"
-                            onClick={this.props.onCancel}
-                        >
-                            <FormattedMessage
-                                defaultMessage="Cancel"
-                                description="Button in prompt for cancelling the dialog"
-                                id="gui.sliderPrompt.cancel"
-                            />
-                        </MduiButton>
-                        <MduiButton
-                            variant="filled"
-                            onClick={this.props.onOk}
-                        >
-                            <FormattedMessage
-                                defaultMessage="OK"
-                                description="Button in prompt for confirming the dialog"
-                                id="gui.sliderPrompt.ok"
-                            />
-                        </MduiButton>
-                    </Box>
+                    <MduiTextField
+                        variant="outlined"
+                        className={classNames(styles.field, {
+                            [styles.fieldError]: this.props.minError
+                        })}
+                        label={this.props.intl.formatMessage(messages.minValue)}
+                        name={this.props.intl.formatMessage(messages.minValue)}
+                        pattern="-?[0-9]*(\.[0-9]+)?"
+                        value={this.props.minValue}
+                        onInput={this.props.onChangeMin}
+                        onKeyPress={this.props.onKeyPress}
+                        ref={this.minFieldRef}
+                    />
+                    {this.props.minError ? (
+                        <Box className={styles.errorMessage}>
+                            {this.props.intl.formatMessage(messages.invalidNumber)}
+                        </Box>
+                    ) : null}
+                    <MduiTextField
+                        variant="outlined"
+                        className={classNames(styles.field, {
+                            [styles.fieldError]: this.props.maxError
+                        })}
+                        label={this.props.intl.formatMessage(messages.maxValue)}
+                        name={this.props.intl.formatMessage(messages.maxValue)}
+                        pattern="-?[0-9]*(\.[0-9]+)?"
+                        value={this.props.maxValue}
+                        onInput={this.props.onChangeMax}
+                        onKeyPress={this.props.onKeyPress}
+                        ref={this.maxFieldRef}
+                    />
+                    {this.props.maxError ? (
+                        <Box className={styles.errorMessage}>
+                            {this.props.intl.formatMessage(messages.invalidNumber)}
+                        </Box>
+                    ) : null}
                 </Box>
+                <MduiButton
+                    slot="action"
+                    variant="text"
+                    onClick={this.props.onCancel}
+                >
+                    <FormattedMessage
+                        defaultMessage="Cancel"
+                        description="Button in prompt for cancelling the dialog"
+                        id="gui.sliderPrompt.cancel"
+                    />
+                </MduiButton>
+                <MduiButton
+                    slot="action"
+                    variant="tonal"
+                    onClick={this.props.onOk}
+                >
+                    <FormattedMessage
+                        defaultMessage="OK"
+                        description="Button in prompt for confirming the dialog"
+                        id="gui.sliderPrompt.ok"
+                    />
+                </MduiButton>
             </Modal>
         );
     }

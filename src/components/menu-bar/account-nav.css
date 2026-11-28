@@ -9,7 +9,14 @@
     align-content: center;
     padding: 0 0.95rem;
     max-width: 260px;
-    height: $menu-bar-height;
+    /* Surge Editor (mdui): consume the MD3 contract instead of the legacy
+       $menu-bar-height (3rem/48px). md3-foundation added
+       --surge-menu-bar-height = 64px (the MD3 top app bar height) to
+       src/lib/mdui-theme/tokens.css; the fallback keeps this rule working on
+       pages that never load the mdui bootstrap. It is the only declaration in
+       the project that sized itself off the menu bar, so it is also the only
+       place that has to change when the bar height does. */
+    height: var(--surge-menu-bar-height, 4rem);
     overflow: hidden;
     text-decoration: none;
     text-overflow: ellipsis;

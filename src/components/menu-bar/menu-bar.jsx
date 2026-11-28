@@ -419,6 +419,16 @@ class MenuBar extends React.Component {
             }
         }
     }
+    // MD3 single-select mode menu: the active row is driven by the menu's
+    // `value` (mdui paints it with the primary state layer plus a trailing
+    // check). Time travel has five possible modes and this menu only offers
+    // two of them, so "neither row is active" is a real state and must stay
+    // unselected instead of defaulting to one of the rows.
+    getActiveMode () {
+        if (this.props.modeNow) return 'NOW';
+        if (this.props.mode2020) return '2020';
+        return '';
+    }
     handleSetMode (mode) {
         return () => {
             // Turn on/off filters for modes.
@@ -974,23 +984,30 @@ class MenuBar extends React.Component {
                                             id="gui.menuBar.modeMenu"
                                         />
                                     </MduiButton>
-                                    <MduiMenu>
-                                        <MduiMenuItem onClick={this.handleSetMode('NOW')}>
-                                            <span className={classNames({[styles.inactive]: !this.props.modeNow})}>
-                                                {'✓'}
-                                            </span>
-                                            {' '}
+                                    {/* MD3 menu selection: a single-select menu paints the
+                                        selected row with the primary state layer and a trailing check
+                                        icon, replacing the hand-rolled inline tick + opacity hack. */}
+                                    <MduiMenu
+                                        submenuTrigger="click"
+                                        selects="single"
+                                        value={this.getActiveMode()}
+                                    >
+                                        <MduiMenuItem
+                                            value="NOW"
+                                            selectedIcon="check"
+                                            onClick={this.handleSetMode('NOW')}
+                                        >
                                             <FormattedMessage
                                                 defaultMessage="普通模式"
                                                 description="April fools: resets editor to not have any pranks"
                                                 id="gui.menuBar.normalMode"
                                             />
                                         </MduiMenuItem>
-                                        <MduiMenuItem onClick={this.handleSetMode('2020')}>
-                                            <span className={classNames({[styles.inactive]: !this.props.mode2020})}>
-                                                {'✓'}
-                                            </span>
-                                            {' '}
+                                        <MduiMenuItem
+                                            value="2020"
+                                            selectedIcon="check"
+                                            onClick={this.handleSetMode('2020')}
+                                        >
                                             <FormattedMessage
                                                 defaultMessage="猫咪模式"
                                                 description="April fools: Cat blocks mode"

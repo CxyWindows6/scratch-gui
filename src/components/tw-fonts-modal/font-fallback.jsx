@@ -4,7 +4,6 @@ import {FormattedMessage} from 'react-intl';
 import styles from './fonts-modal.css';
 import VanillaFonts from 'scratch-paint/src/lib/fonts';
 import bindAll from 'lodash.bindall';
-import classNames from 'classnames';
 import {MduiButton} from '../../lib/mdui';
 
 class FontFallbackButton extends React.Component {
@@ -38,7 +37,7 @@ class FontFallbackButton extends React.Component {
         return (
             <MduiButton
                 variant={this.props.selected ? 'filled' : 'tonal'}
-                className={classNames(styles.fallbackButton, {[styles.fallbackButtonSelected]: this.props.selected})}
+                className={styles.fallbackButton}
                 onClick={this.handleClick}
                 style={{
                     fontFamily: this.props.family
