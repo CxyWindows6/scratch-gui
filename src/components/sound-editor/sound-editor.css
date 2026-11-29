@@ -94,7 +94,7 @@ $border-radius: 0.25rem;
     right: -1px;
     bottom: -1px;
     left: -1px;
-    border: 1px solid rgb(var(--mdui-color-primary, 103, 80, 164));
+    border: 1px solid $looks-secondary;
     z-index: 1;
 }
 

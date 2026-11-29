@@ -1,12 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 
-import {MduiButton} from '../../lib/mdui';
-
-// Surge Editor: the project-wide button base is now an mdui (MD3) outlined
-// button. The public props contract is unchanged so all callers automatically
-// get the Material 3 look. `iconSrc` remains an SVG image (not an mdui icon
-// name), rendered before the children.
 const ButtonComponent = ({
     className,
     disabled,
@@ -16,36 +10,36 @@ const ButtonComponent = ({
     iconHeight,
     onClick,
     children,
+    style,
     ...props
-}) => {
-    if (disabled) {
-        onClick = function () {};
-    }
-
-    const icon = iconSrc && (
-        <img
-            slot="icon"
-            className={iconClassName}
-            draggable={false}
-            src={iconSrc}
-            height={iconHeight}
-            width={iconWidth}
-        />
-    );
-
-    return (
-        <MduiButton
-            variant="outlined"
-            className={className}
-            disabled={disabled}
-            onClick={onClick}
-            {...props}
-        >
-            {icon}
-            {children}
-        </MduiButton>
-    );
-};
+}) => (
+    <button
+        type="button"
+        className={className}
+        style={className ? style : {
+            alignItems: 'center',
+            borderRadius: '0.25rem',
+            display: 'inline-flex',
+            gap: '0.5rem',
+            ...style
+        }}
+        disabled={disabled}
+        onClick={onClick}
+        {...props}
+    >
+        {iconSrc && (
+            <img
+                alt=""
+                className={iconClassName}
+                draggable={false}
+                src={iconSrc}
+                height={iconHeight || 24}
+                width={iconWidth}
+            />
+        )}
+        {children}
+    </button>
+);
 
 ButtonComponent.propTypes = {
     children: PropTypes.node,
@@ -55,7 +49,8 @@ ButtonComponent.propTypes = {
     iconSrc: PropTypes.string,
     iconHeight: PropTypes.number,
     iconWidth: PropTypes.number,
-    onClick: PropTypes.func
+    onClick: PropTypes.func,
+    style: PropTypes.object
 };
 
 export default ButtonComponent;

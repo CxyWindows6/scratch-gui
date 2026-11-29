@@ -5,10 +5,8 @@ import bindAll from 'lodash.bindall';
 import classNames from 'classnames';
 import {formatBytes} from '../../lib/tw-bytes-utils';
 import downloadBlob from '../../lib/download-blob';
-import {MduiIconButton} from '../../lib/mdui';
+import Button from '../button/button.jsx';
 import styles from './fonts-modal.css';
-import deleteIcon from './delete.svg';
-import exportIcon from './export.svg';
 
 const messages = defineMessages({
     delete: {
@@ -74,36 +72,32 @@ class ManageFont extends React.Component {
 
                 <div className={styles.manageFontButtons}>
                     {!this.props.system && (
-                        <MduiIconButton
+                        <Button
+                            type="button"
                             className={classNames(
                                 styles.manageFontButton,
                                 styles.manageFontButtonExport
                             )}
                             onClick={this.handleExport}
                             title="Export"
+                            aria-label="Export"
                         >
-                            <img
-                                src={exportIcon}
-                                alt="Export"
-                                draggable={false}
-                            />
-                        </MduiIconButton>
+                            <span aria-hidden="true" />
+                        </Button>
                     )}
 
-                    <MduiIconButton
+                    <Button
+                        type="button"
                         className={classNames(
                             styles.manageFontButton,
                             styles.manageFontButtonDelete
                         )}
                         onClick={this.handleDelete}
                         title="Delete"
+                        aria-label="Delete"
                     >
-                        <img
-                            src={deleteIcon}
-                            alt="Delete"
-                            draggable={false}
-                        />
-                    </MduiIconButton>
+                        <span aria-hidden="true" />
+                    </Button>
                 </div>
             </div>
         );

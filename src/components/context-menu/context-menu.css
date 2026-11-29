@@ -1,47 +1,48 @@
+@import "../../css/colors.css";
 @import "../../css/units.css";
 @import "../../css/z-index.css";
 
 .context-menu {
-    min-width: 140px;
-    padding: 6px 0;
+    min-width: 130px;
+    padding: 5px 0;
     margin: 2px 0 0;
-    font-size: 0.875rem;
+    font-size: 0.85rem;
     text-align: left;
-    background-color: rgb(var(--mdui-color-surface-container, 243, 237, 247));
-    color: rgb(var(--mdui-color-on-surface, 28, 27, 31));
-    border: 1px solid rgb(var(--mdui-color-outline-variant, 202, 196, 208));
-    border-radius: 0.5rem;
-    box-shadow: 0 2px 6px 2px rgba(0, 0, 0, 0.15), 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    background-color: $ui-white;
+    color: $text-primary;
+    border: 1px solid $ui-black-transparent;
+    border-radius: calc($space / 2);
+    box-shadow: 0px 0px 5px 1px $shadow;
     pointer-events: none;
-    transition: opacity 0.15s ease;
+    transition: opacity 0.2s ease;
     z-index: $z-index-context-menu;
 }
 
 .menu-item {
-    padding: 8px 16px;
+    padding: 8px 12px;
     white-space: nowrap;
     cursor: pointer;
-    color: rgb(var(--mdui-color-on-surface, 28, 27, 31));
+    color: $text-primary;
     transition: background-color 0.15s ease, color 0.15s ease;
     outline: none;
 }
 
 .menu-item:hover,
 .menu-item:focus {
-    background-color: rgb(var(--mdui-color-surface-container-high, 236, 230, 240));
-    color: rgb(var(--mdui-color-on-surface, 28, 27, 31));
+    background: $looks-secondary;
+    color: white;
     outline: none;
 }
 
 .menu-item-bordered {
-    border-top: 1px solid rgb(var(--mdui-color-outline-variant, 202, 196, 208));
+    border-top: 1px solid $ui-black-transparent;
     margin-top: 4px;
     padding-top: 8px;
 }
 
 .menu-item-danger:hover,
 .menu-item-danger:focus {
-    background-color: rgb(var(--mdui-color-error-container, 255, 218, 214));
-    color: rgb(var(--mdui-color-on-error-container, 65, 0, 2));
+    background: $error-primary;
+    color: white;
     outline: none;
 }

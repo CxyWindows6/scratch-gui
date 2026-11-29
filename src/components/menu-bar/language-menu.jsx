@@ -2,90 +2,55 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {FormattedMessage} from 'react-intl';
 import {connect} from 'react-redux';
-import bindAll from 'lodash.bindall';
 import locales from '@turbowarp/scratch-l10n';
 
-import {MduiMenu, MduiMenuItem} from '../../lib/mdui';
+import {MenuItem, SubmenuItem} from './menu-bar-menu.jsx';
 
 import {openLanguageMenu, closeLanguageMenu, languageMenuOpen} from '../../reducers/menus.js';
 import {selectLocale} from '../../reducers/locales.js';
 
 import styles from './settings-menu.css';
 
-class LanguageMenu extends React.Component {
-    constructor (props) {
-        super(props);
-        bindAll(this, [
-            'handleChangeLanguage',
-            'handleSubmenuOpened',
-            'handleSubmenuClosed'
-        ]);
-    }
-    handleChangeLanguage (locale) {
-        this.props.onChangeLanguage(locale);
-        this.props.onRequestCloseSettings();
-    }
-    handleSubmenuOpened () {
-        if (!this.props.menuOpen) this.props.onRequestOpen();
-    }
-    handleSubmenuClosed () {
-        if (this.props.menuOpen) this.props.onRequestClose();
-    }
-    render () {
-        const {
-            currentLocale
-        } = this.props;
-        return (
-            <MduiMenuItem
-                icon="language"
-                onSubmenuOpened={this.handleSubmenuOpened}
-                onSubmenuClosed={this.handleSubmenuClosed}
-            >
-                <FormattedMessage
-                    defaultMessage="Language"
-                    description="Language sub-menu"
-                    id="gui.menuBar.language"
-                />
-                <MduiMenu
-                    slot="submenu"
-                    submenuTrigger="click"
-                    selects="single"
-                    value={currentLocale}
+const LanguageMenu = ({currentLocale, isRtl, menuOpen, onChangeLanguage, onRequestClose, onRequestOpen}) => (
+    <SubmenuItem
+        isRtl={isRtl}
+        open={menuOpen}
+        onOpen={onRequestOpen}
+        onClose={onRequestClose}
+        label={<FormattedMessage
+            defaultMessage="Language"
+            description="Language sub-menu"
+            id="gui.menuBar.language"
+        />}
+    >
+        {Object.keys(locales).filter(locale => ['en', 'zh-cn', 'zh-tw'].includes(locale))
+            .map(locale => (
+                <MenuItem
+                    key={locale}
+                    selected={currentLocale === locale}
+                    className={styles.languageMenuItem}
+                    // eslint-disable-next-line react/jsx-no-bind
+                    onClick={() => onChangeLanguage(locale)}
                 >
-                    {
-                        Object.keys(locales)
-                            .filter(l => ['en', 'zh-cn', 'zh-tw'].includes(l))
-                            .map(locale => (
-                                <MduiMenuItem
-                                    key={locale}
-                                    value={locale}
-                                    selectedIcon="check"
-                                    className={styles.languageMenuItem}
-                                    // eslint-disable-next-line react/jsx-no-bind
-                                    onClick={() => this.handleChangeLanguage(locale)}
-                                >
-                                    {locales[locale].name}
-                                </MduiMenuItem>
-                            ))
-                    }
-                </MduiMenu>
-            </MduiMenuItem>
-        );
-    }
-}
+                    {locales[locale].name}
+                </MenuItem>
+            ))}
+    </SubmenuItem>
+);
 
 LanguageMenu.propTypes = {
     currentLocale: PropTypes.string,
+    isRtl: PropTypes.bool,
     menuOpen: PropTypes.bool,
     onChangeLanguage: PropTypes.func,
     onRequestClose: PropTypes.func,
-    onRequestCloseSettings: PropTypes.func,
     onRequestOpen: PropTypes.func
 };
 
 const mapStateToProps = state => ({
     currentLocale: state.locales.locale,
     menuOpen: languageMenuOpen(state),
+    isRtl: state.locales.isRtl,
     messagesByLocale: state.locales.messagesByLocale
 });
 

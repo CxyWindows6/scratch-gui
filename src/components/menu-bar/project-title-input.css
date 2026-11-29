@@ -1,72 +1,26 @@
 @import "../../css/colors.css";
 @import "../../css/units.css";
-@import "../../css/z-index.css";
-@import "../../css/default-colors.css";
 
-/*
-If project-title-input.jsx is part of a menu bar say menu-bar.jsx, it can have additional css classes that
-can set a width for example or what it should do in a flex box (eg. grow).
-*/
-
-/*
- * MD3 inline title field inside the top app bar.
- *
- * Material 3 puts the centred title on the title-large typescale, but a
- * scratch-gui project title is arbitrary user text on a 64dp row that also has
- * to hold a dozen controls, so the field keeps the bar's own label-large size
- * and weight and only adopts the MD3 pieces that do not fight the layout:
- *   - a tinted surface instead of a permanent outline (the MD3 inline-field
- *     idiom: no state border until hover/focus)
- *   - a 1dp outline on hover, the 2dp primary outline on focus
- *   - a 32dp row inside the 64dp container
- * All values come from src/lib/mdui-theme/tokens.css.
- */
+/* Keep the buffered native title input growable inside the menu bar. */
 .title-field {
-    border-radius: var(--surge-shape-corner-small);
-    height: 2rem;
-    padding: 0;
-    margin: 0;
-    width: 100%;
-}
-
-.title-field::part(container) {
-    height: 2rem;
-    min-height: 2rem;
     box-sizing: border-box;
-    /* mdui's text field reserves a 2px inset for its focused outline; the
-       inline title drops it and paints the outline with an inset ring so the
-       text keeps its 12dp padding. */
-    padding: 0;
-    border-radius: var(--surge-shape-corner-small);
-    background-color: rgba(var(--surge-color-on-surface), 0.06);
-    box-shadow: inset 0 0 0 1px transparent;
-    transition:
-        background-color var(--surge-motion-duration-short4) var(--surge-motion-easing-standard),
-        box-shadow var(--surge-motion-duration-short4) var(--surge-motion-easing-standard);
+    width: 100%;
+    height: 2rem;
+    margin: 0;
+    padding: 0 0.75rem;
+    border: 1px solid transparent;
+    border-radius: $form-radius;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: $menu-bar-foreground;
+    font-family: inherit;
+    font-size: $menu-bar-standard-font-size;
+    font-weight: 500;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
-
-.title-field:hover::part(container) {
-    background-color: rgba(var(--surge-color-on-surface), 0.08);
-    box-shadow: inset 0 0 0 1px rgb(var(--surge-color-outline));
+.title-field:hover { background-color: rgba(255, 255, 255, 0.2); }
+.title-field:focus {
+    background-color: $ui-primary;
+    color: $text-primary;
+    box-shadow: inset 0 0 0 2px $looks-secondary;
 }
-
-.title-field:focus-within::part(container) {
-    background-color: rgb(var(--surge-surface-page));
-    box-shadow: inset 0 0 0 2px rgb(var(--surge-color-primary));
-}
-
-.title-field::part(input) {
-    font-family: Roboto, system-ui, "Noto Sans", sans-serif;
-    font-weight: var(--surge-typescale-label-large-weight);
-    font-size: var(--surge-typescale-label-large-size);
-    letter-spacing: var(--surge-typescale-label-large-tracking);
-    color: rgb(var(--surge-color-on-surface));
-    padding: 0 var(--surge-space-3);
-    line-height: 2rem;
-}
-
-.title-field::part(input)::placeholder {
-    color: rgba(var(--surge-color-on-surface), 0.6);
-    font-weight: normal;
-    font-style: normal;
-}
+.title-field::placeholder { color: inherit; opacity: 0.6; }

@@ -1,156 +1,206 @@
+@import "../../css/colors.css";
 @import "../../css/units.css";
 @import "../../css/z-index.css";
 
-/*
-    Surge Editor — MD3 dialog contract
-    ==================================
-    Every dialog in the app goes through <Modal> (src/containers/modal.jsx ->
-    src/components/modal/modal.jsx), which renders one <mdui-dialog>. The dialog
-    ANATOMY therefore lives here once; each modal stylesheet describes only its
-    own CONTENT and, if needed, its panel width tier.
-*/
-
-/* What mdui already gives us (do NOT redeclare it here)
-      ::part(panel)   surface-container-high background, 28dp corner
-                      (shape corner-extra-large), elevation level3, 24dp padding,
-                      min-width 17.5rem (280dp), max-width 35rem (560dp)
-      motion          open: 400ms + emphasized-decelerate, close: 200ms +
-                      emphasized-accelerate (mdui --mdui-motion-duration-medium4)
-*/
-
-/*    Structure produced by modal.jsx
-    -------------------------------
-      <mdui-dialog headline? -> slot="headline" row: [leading][text][actions]
-        <img slot="icon">?              panel-top icon (MD3 optional icon slot)
-        {children}                      dialog body (default slot)
-        <MduiButton slot="action">?     action bar, provided by the modal content
-      </mdui-dialog>
-
-    HARD CONSTRAINT - slotted children must be DIRECT children of <mdui-dialog>.
-    mdui resolves a named slot with `host.querySelector(':scope > [slot=...]')`
-    (node_modules/@mdui/shared/controllers/has-slot.js:43-45); when nothing
-    matches, that part is not rendered at all. An action button must therefore
-    NOT be wrapped in a layout <div>/<Box>: wrap the BODY instead and keep the
-    slot="action" buttons as siblings of it:
-
-        <Modal>
-            <Box className={styles.body}> ...content... </Box>
-            <MduiButton slot="action">Cancel</MduiButton>
-            <MduiButton slot="action">OK</MduiButton>
-        </Modal>
-
-    Wrapping them costs the action bar's right alignment, its 24dp top padding
-    and its 8dp baseline gap, and drops the buttons into the body flow.
-*/
-
-/*    Panel width tiers
-    -----------------
-    MD3 dialogs live inside a 280-560dp range. The shared panel uses that whole
-    range; a modal picks a narrower tier by overriding ::part(panel) with a
-    viewport-safe clamp, e.g.
-        .modal-content::part(panel) { width: min(360px, calc(100vw - 2rem)); }
-    Never put position/margin/transform on the host: mdui owns centring.
-*/
-
-/*    Container vs content
-    --------------------
-    Only ::part() rules and content layout belong in a modal stylesheet. Element
-    rules are scoped under .modal-content so a modal cannot leak layout into the
-    next dialog.
-*/
-
-.modal-content {
-    font-family: Roboto, system-ui, sans-serif;
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: $z-index-modal;
+    background-color: $ui-modal-overlay;
+    color: $ui-modal-foreground;
+    overflow-y: auto;
 }
 
 .modal-content * {
     box-sizing: border-box;
 }
 
-/* MD3 dialog scrim: the scrim role at 32% opacity, replacing mdui's 40%.
-   Sources: Material Web dialog (_dialog.scss: .scrim { background: scrim;
-   opacity: 32% }) and the MD3 dialog spec. The scrim ROLE (not on-surface) is
-   what keeps it darkening in dark mode - on-surface is near-white there.
-   Kept on ::part(overlay) so the change is one line and never touches the host. */
-.modal-content::part(overlay) {
-    background-color: rgba(var(--surge-color-scrim, 0, 0, 0), 0.32);
+.modal-content {
+    margin: min(100px, 5vh) auto;
+    max-width: calc(100vw - 2rem);
+    background: $ui-modal-background;
+    outline: none;
+    padding: 0;
+    border-radius: 4px;
+    user-select: none;
+
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    overflow: hidden;
 }
 
-/* Dialog supporting text / body: body-medium (MD3 dialog body). */
-.modal-content::part(body) {
-    color: rgb(var(--surge-color-on-surface, 28, 27, 31));
-    font-size: var(--surge-typescale-body-medium-size, 14px);
-    line-height: var(--surge-typescale-body-medium-line-height, 20px);
-    letter-spacing: var(--surge-typescale-body-medium-tracking, 0.25px);
-    font-weight: var(--surge-typescale-body-medium-weight, 400);
-}
+.modal-content.full-screen {
+    position: absolute;
 
-/* Fullscreen (MD3 full-screen dialog): the panel covers the viewport and loses
-   its corner radius and elevation. mdui already zeroes the host padding for
-   [fullscreen]; listing the panel rules here documents the contract. */
-
-.modal-content.full-screen::part(panel) {
-    width: 100%;
+    display: flex;
     height: 100%;
+    width: 100%;
     max-width: 100%;
-    max-height: 100%;
+
+    overflow-y: auto;
+    -webkit-overflow-scrolling: 'touch';
+    user-select: none;
+
+    background-color: $ui-secondary;
+
+    /* Default modal resets */
+    margin: 0;
+    border: none;
     border-radius: 0;
 }
 
-/* ---------------------------------------------------------------- *
- * Headline row (slot="headline")
- * Left-aligned per MD3 for a basic dialog; centred when the dialog
- * carries an icon above the title (MD3 icon + headline variant).
- * ---------------------------------------------------------------- */
-.headline {
+
+/*
+    Modal header has 3 items:
+    |filter     title       x|
+
+    Use the same width for both side item containers,
+    so that title remains centered
+*/
+$sides: 20rem;
+
+.header {
     display: flex;
     flex-direction: row;
-    align-items: center;
-    gap: var(--surge-space-2, 8px);
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    height: $library-header-height;
+
+    box-sizing: border-box;
     width: 100%;
-    min-width: 0;
+    background-color: $ui-modal-header-background;
+    color: $ui-modal-header-foreground;
+
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: normal;
 }
 
-.headline-text {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-/* Full-screen dialogs put the dismiss affordance first (MD3 full-screen dialog:
-   close/back icon at the leading edge), so the title starts after it. */
-.headline-leading {
-    flex: 0 0 auto;
-    margin-inline-start: calc(-1 * var(--surge-space-3, 12px));
-}
-
-.headline-with-icon .headline-text {
-    text-align: center;
-}
-
-.headline-actions {
+.header-item {
     display: flex;
-    flex-direction: row;
     align-items: center;
-    gap: var(--surge-space-1, 4px);
-    flex: 0 0 auto;
-    margin-inline-start: auto;
+    padding: 1rem;
+    text-decoration: none;
+    user-select: none;
 }
 
-/* The dialog icon slot is a 24dp Material Icons box in mdui; a bitmap
-   peripheral icon (connection modal) needs its own size and centring. */
-.header-image {
-    display: block;
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-    margin: 0 auto;
+[dir="ltr"] .header-image {
+    margin-right: 0.5rem;
 }
 
-/* mdui spaces slotted action buttons with a physical margin-left; mirror it when
-   the dialog itself is right-to-left. The host carries dir="rtl" (set by
-   modal.jsx from the isRtl prop), so the rule does not depend on any ancestor. */
-.modal-content[dir="rtl"] > mdui-button + mdui-button {
-    margin-right: var(--surge-space-2, 8px);
-    margin-left: 0;
+[dir="rtl"] .header-image {
+    margin-left: 0.5rem;
+}
+
+.header-item-filter {
+    display: flex;
+    flex-basis: $sides;
+    justify-content: flex-start;
+}
+
+.header-item-title {
+    flex-grow: 1;
+    flex-shrink: 0;
+    justify-content: center;
+    user-select: none;
+    letter-spacing: 0.4px;
+    cursor: default;
+}
+
+[dir="ltr"] .header-item-title {
+    margin: 0 -$sides 0 0;
+}
+
+[dir="rtl"] .header-item-title {
+    margin: 0 0 0 -$sides;
+}
+
+.full-screen [dir="ltr"] .header-item-title {
+    margin: 0 0 0 -$sides;
+}
+
+.full-screen [dir="rtl"] .header-item-title {
+    margin: 0 -$sides 0 0;
+}
+
+.header-item-close {
+    flex-basis: $sides;
+    justify-content: flex-end;
+    z-index: 1;
+}
+
+.full-screen .header-item-close {
+    order: -1;
+    justify-content: flex-start;
+}
+
+.back-button {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-weight: normal;
+    padding-right: 0;
+    padding-left: 0;
+}
+
+[dir="rtl"] .back-button img {
+    transform: scaleX(-1);
+}
+
+.header-item-help {
+    padding: 0;
+    z-index: 1;
+}
+
+[dir="ltr"] .header-item-help {
+    margin-right: -4.75rem;
+}
+
+[dir="rtl"] .header-item-help {
+    margin-left: -4.75rem;
+}
+
+.help-button {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-weight: normal;
+    font-size: 0.75rem;
+}
+
+[dir="ltr"] .help-button {
+    padding-right: 0;
+}
+
+[dir="rtl"] .help-button {
+    padding-left: 0;
+}
+
+.close-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: $ui-black-transparent;
+    cursor: pointer;
+}
+
+.close-button img {
+    width: .75rem;
+    height: .75rem;
+    transform: rotate(45deg);
 }

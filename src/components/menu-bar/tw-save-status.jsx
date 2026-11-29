@@ -6,20 +6,13 @@ import InlineMessages from '../../containers/inline-messages.jsx';
 import SB3Downloader from '../../containers/sb3-downloader.jsx';
 import {filterInlineAlerts} from '../../reducers/alerts';
 
-import {MduiButton} from '../../lib/mdui';
+import Button from '../button/button.jsx';
 
 import styles from './save-status.css';
 
-// MD3: this is the top app bar's primary action, so it uses the filled button
-// variant. mdui wraps the slotted string in its own label element, which would
-// override the button's label-large typography with the global font, so the
-// translated text is wrapped explicitly and styled through .save-now-label.
+// Keep the smart-save action a native keyboard-accessible button.
 const saveLabel = node => <span className={styles.saveNowLabel}>{node}</span>;
 
-// D5: the dirty-project "save now" control used to be a bare <div role="button">
-// with hand-rolled Enter/Space handling. It is now a real mdui button, which
-// provides button semantics, state layer, press feedback and focus-visible
-// for free; the visible text is its accessible name.
 const TWSaveStatus = ({
     alertsList,
     fileHandle,
@@ -33,8 +26,7 @@ const TWSaveStatus = ({
             showSaveFilePicker={showSaveFilePicker}
         >
             {(_className, _downloadProjectCallback, {smartSave}) => (
-                <MduiButton
-                    variant="filled"
+                <Button
                     className={styles.saveNow}
                     onClick={smartSave}
                 >
@@ -54,7 +46,7 @@ const TWSaveStatus = ({
                             id="tw.menuBar.saveToComputer"
                         />
                     )}
-                </MduiButton>
+                </Button>
             )}
         </SB3Downloader>
     ));

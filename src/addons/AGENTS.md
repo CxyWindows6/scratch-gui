@@ -5,7 +5,7 @@
 ## 同步边界（这里唯一的硬约束）
 - `scratch-gui/src/addons/pull.js` 从 `TurboWarp/addons`（分支 `tw`，`git clone --depth=1`）取回上游，然后 rimraf 重建 `scratch-gui/src/addons/addons/`、`scratch-gui/src/addons/addons-l10n/`、`scratch-gui/src/addons/addons-l10n-settings/`、`scratch-gui/src/addons/libraries/`、`scratch-gui/src/addons/generated/`，并做正则自动改写：`addon.self.dir` / `addon.self.lib` → `getResource()`、补 `EventTarget` polyfill、拷贝被 import 的 libraries、按 `normalizeManifest` 裁剪 manifest（tags 白名单、动态启用恒开、userscripts 只留 projects 匹配）。
 - 所以本地适配写在同步范围之外：`scratch-gui/src/addons/api.js`（内核 + 兼容层）、`scratch-gui/src/addons/settings/`、`scratch-gui/src/addons/conditional-style.js`。重跑 `scratch-gui/src/addons/pull.js` 会把上述生成目录整体换成上游版本（这些目录在 git 里是跟踪状态，重跑后会出现大片改动）。
-- 兼容层范例：标签条锚点 `resolveAddonSelector` / `getTabStrip()`（`scratch-gui/src/addons/api.js`）把 addon 的旧类名选择器映射到 `<mdui-tabs data-sa-tab-list>`，且仅在新锚点存在时替换；来历与风险评估见 `scratch-gui/docs/addons-tablist-selector-proposal.md`。
+- 当前标签条锚点是 react-tabs 的原生 `ul`（沿用 tab-list 类名）；addon 直接匹配原生锚点，MDUI 选择器兼容层已移除。旧方案与风险评估保留在 `scratch-gui/docs/addons-tablist-selector-proposal.md`，仅作历史参考。
 - `scratch-gui/src/addons/addons.js` 只是 `pull.js` 的输入清单（`addons` / `newAddons`），运行时读生成目录。
 
 ## generated/ 产物清单

@@ -7,7 +7,7 @@
 
 - 本仓库是 Surge Editor 的编辑器应用本体：基于 Scratch 3.0 GUI 的 TurboWarp fork。库入口 `src/index.js`，站点入口 `src/playground/*.jsx`（editor / player / fullscreen / embed / addon-settings / credits）。
 - 品牌以 `src/lib/brand.js` 为真源：`APP_NAME: 'Surge Editor'`。webpack 用这个值生成所有 html 的标题，改品牌名只改这一处（文件头的 CommonJS 注释是历史遗留，构建脚本按 CJS 读它）。
-- 文件前缀的来历：`tw-*` 是 TurboWarp 上游引入的命名，`scratch-*` 来自 MIT 原生，`surge-*` 与 `mdui-*` 是本 fork 自留层。同步上游时按前缀判断冲突归属——`tw-*` 的冲突多来自 TurboWarp 自身演进，`surge-*` 的冲突是本 fork 决策。
+- 文件前缀的来历：`tw-*` 是 TurboWarp 上游引入的命名，`scratch-*` 来自 MIT 原生，`surge-*` 是本 fork 自留层（历史 `mdui-*` 包装层已移除）。同步上游时按前缀判断冲突归属——`tw-*` 的冲突多来自 TurboWarp 自身演进，`surge-*` 的冲突是本 fork 决策。
 - 依赖走 fork：`package.json` 里 `scratch-vm`、`scratch-blocks`、`scratch-paint`、`scratch-render`、`scratch-audio` 指向 `github:CxyWindows6/*#<分支>`，`@turbowarp/scratch-l10n` 指向 l10n fork。同步与推送策略见根层 `docs/Repositories.md`。
 
 ## Redux 项目状态机是加载流程的真源
@@ -20,14 +20,15 @@
 - `src/addons/` 是内置的 Scratch Addons 内核。`src/addons/pull.js` 从 `TurboWarp/addons`（分支 `tw`，`git clone --depth=1`）取回上游后，rimraf 重建 `addons/`、`addons-l10n/`、`addons-l10n-settings/`、`libraries/`、`generated/`，并用正则做自动改写（`addon.self.dir` → `getResource()`、补 `EventTarget` polyfill、拷贝被引用的 libraries、裁剪 manifest）。所以本地适配写在同步范围之外：`src/addons/api.js`、`src/addons/settings/`、`src/addons/conditional-style.js`。细节见 `scratch-gui/src/addons/AGENTS.md`。
 - 运行时 addon 是懒加载的：`src/addons/generated/addon-entries.js` 按 manifest 的 `enabledByDefault` / `editorOnly` 决定进默认 bundle 还是独立 chunk；`src/addons/addons.js` 只作为 `pull.js` 的输入清单存在（文件头自己写明了「运行时不用」）。
 
-## UI 方向：mdui v2 / MD3
+## 当前 UI：React 原生控件与 themes
 
-- UI 的方向是 mdui v2（Web Components + Material Design 3）+ `src/lib/mdui` 包装层，替换 scratch 原生 DOM 与 react-tabs 一类的旧组件。跨仓 UI 契约见根层 `docs/MaterialDesign.md`；本仓库的令牌契约正文是 `scratch-gui/src/lib/mdui-theme/README.md`。
-- 改造记录（正文文件，按需读）：`scratch-gui/docs/md3-*` 是「弹窗体系 / 标签页 / 菜单栏 / 面板」四块改造的逐条对照与终稿，索引在 `scratch-gui/docs/AGENTS.md`。审计里的覆盖率与缺陷计数是当时快照，复核方法写在各文件开头。
+- 当前 UI 使用现有 React 原生控件、react-tabs 标签页和 react-modal 弹窗；MDUI 包装层、bootstrap 与专属主题桥已移除。
+- 主题继续由 `scratch-gui/src/lib/themes/` 管理：light / dark / midnight / ember 四种 GUI 主题、预设及自定义 accent、积木主题与偏好持久化均保留。
+- `scratch-gui/docs/md3-*` 保留「弹窗体系 / 标签页 / 菜单栏 / 面板」改造的历史审计正文，索引在 `scratch-gui/docs/AGENTS.md`。这些审计与根层 `docs/MaterialDesign.md` 的 MDUI 约束仅作历史参考，其中的旧令牌脚本、覆盖率与缺陷计数均非现行门禁。
 
 ## 测试栈事实
 
-- 2026-11 同步上游后测试栈是 Node 内置 `node:test`：`test/register-hooks.mjs` 加载钩子，`npm run test:unit` 跑 `test/**/*.test.mjs`，断言用 `node:assert`。目前只有 `test/addons-settings.test.mjs`。
+- 2026-11 同步上游后测试栈是 Node 内置 `node:test`：`test/register-hooks.mjs` 加载钩子，`npm run test:unit` 跑 `test/**/*.test.mjs`，断言用 `node:assert`。用例包括 `test/addons-settings.test.mjs`，以及原生菜单、自定义颜色和主题持久化的 `test/native-ui-regressions.test.mjs`。
 - 上游同一批提交删除了 Jest/Enzyme/Selenium 整套测试基础设施与 97 个旧测试文件（含 `test/helpers/intl-helpers.jsx`、`test/__mocks__`、`test/fixtures` 里的旧资源）。依赖里不再有 `jest`、`enzyme`、`enzyme-adapter-react-16`、`react-test-renderer`、`react-test-renderer`、`selenium-webdriver`、`chromedriver`。
 - 组件级测试若要恢复，需要按新栈重新引入依赖并重写，不要再假设 enzyme 的 `shallow`/`mount` 约定存在。
 - 门禁细节见 `scratch-gui/test/AGENTS.md` 与根层 `docs/BuildAndVerify.md`。

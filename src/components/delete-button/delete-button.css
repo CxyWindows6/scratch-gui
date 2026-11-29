@@ -18,11 +18,10 @@
   overflow: hidden;  /* Mask the icon animation */
   width: 1.75rem;
   height: 1.75rem;
-  box-shadow: 0px 0px 0px 2px rgba(var(--mdui-color-primary, 103, 80, 164), 0.2);
+  box-shadow: 0px 0px 0px 2px $looks-transparent;
   background-color: $looks-secondary;
-  background-color: rgb(var(--mdui-color-primary-container, 222, 216, 255));
   border-radius: 50%;
-  font-family: Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   user-select: none;
   cursor: pointer;
   transition: all 0.15s ease-out;

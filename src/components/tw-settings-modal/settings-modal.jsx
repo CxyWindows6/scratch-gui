@@ -9,21 +9,12 @@ import DocumentationLink from '../tw-documentation-link/documentation-link.jsx';
 import styles from './settings-modal.css';
 import {APP_NAME} from '../../lib/brand.js';
 import BufferedInputHOC from '../forms/buffered-input-hoc.jsx';
-import {
-    MduiButton,
-    MduiDivider,
-    MduiIconButton,
-    MduiSwitch,
-    MduiTextField
-} from '../../lib/mdui';
+import Button from '../button/button.jsx';
+import FancyCheckbox from '../tw-fancy-checkbox/checkbox.jsx';
+import Input from '../forms/input.jsx';
+import helpIcon from './help-icon.svg';
 
-// The buffered-input HOC (commit on blur / Enter) drives the MD3 text field
-// directly. mdui-text-field emits 'change' from the host element on every
-// keystroke, and focusin/focusout/keypress are rebound natively across the
-// shadow boundary by src/lib/mdui/make-component.jsx, so the HOC contract
-// (value, onChange, onBlur, onKeyPress, onSubmit) is unchanged - and the stage
-// size fields keep committing only once per edit instead of once per keystroke.
-const BufferedInput = BufferedInputHOC(MduiTextField);
+const BufferedInput = BufferedInputHOC(Input);
 
 /* eslint-disable react/no-multi-comp */
 
@@ -76,10 +67,6 @@ class UnwrappedSetting extends React.Component {
         }));
     }
     render () {
-        // MD3 list row: one primary line (control + label, 48dp tall) plus
-        // optional supporting text. The row chrome (padding, radius, state
-        // layer, typography) is owned by settings-modal.css, so every setting
-        // - boolean or not - renders identically.
         return (
             <div
                 className={classNames(styles.setting, {
@@ -90,12 +77,20 @@ class UnwrappedSetting extends React.Component {
                     <div className={styles.settingLabel}>
                         {this.props.primary}
                     </div>
-                    <MduiIconButton
-                        icon="help"
+                    <button
+                        type="button"
                         className={styles.helpIcon}
                         aria-label={this.props.intl.formatMessage(messages.help)}
+                        aria-expanded={this.state.helpVisible}
+                        title={this.props.intl.formatMessage(messages.help)}
                         onClick={this.handleClickHelp}
-                    />
+                    >
+                        <img
+                            alt=""
+                            draggable={false}
+                            src={helpIcon}
+                        />
+                    </button>
                 </div>
                 {this.state.helpVisible && (
                     <div className={styles.settingDetail}>
@@ -118,44 +113,24 @@ UnwrappedSetting.propTypes = {
 };
 const Setting = injectIntl(UnwrappedSetting);
 
-/*
-   Boolean setting: an MD3 switch (the MD3 settings control) plus its label.
-   mdui-switch exposes no label slot - its inner <input> lives in the shadow
-   root - so the text is a sibling element that the row lays out on one line.
-   The (checked, onChange) contract is unchanged, so no container handler moved.
-*/
-const BooleanSetting = ({value, onChange, label, slug, ...props}) => {
-    // mdui-switch's inner <input> lives in its shadow root, so the visible text
-    // cannot be wrapped around it. The label is linked back with
-    // aria-labelledby instead - the slug every setting already carries is a
-    // stable, unique id source.
-    const labelId = slug ? `settingsModalLabel-${slug}` : null;
-    return (
-        <Setting
-            {...props}
-            slug={slug}
-            active={value}
-            primary={(
-                <React.Fragment>
-                    {/* null (not undefined) is what the mdui wrapper treats as
-                        "attribute absent". */}
-                    <span
-                        id={labelId}
-                        className={styles.settingLabelText}
-                    >
-                        {label}
-                    </span>
-                    <MduiSwitch
-                        className={styles.switch}
-                        checked={value}
-                        aria-labelledby={labelId}
-                        onChange={onChange}
-                    />
-                </React.Fragment>
-            )}
-        />
-    );
-};
+const BooleanSetting = ({value, onChange, label, ...props}) => (
+    <Setting
+        {...props}
+        active={value}
+        primary={(
+            <label className={styles.booleanLabel}>
+                <span className={styles.settingLabelText}>
+                    {label}
+                </span>
+                <FancyCheckbox
+                    className={styles.checkbox}
+                    checked={value}
+                    onChange={onChange}
+                />
+            </label>
+        )}
+    />
+);
 BooleanSetting.propTypes = {
     onChange: PropTypes.func.isRequired,
     value: PropTypes.bool.isRequired,
@@ -434,7 +409,7 @@ const CustomStageSize = ({
                     />
                 </span>
                 <BufferedInput
-                    variant="outlined"
+                    aria-labelledby="settingsModalStageSizeLabel"
                     className={styles.numberField}
                     value={stageWidth}
                     onSubmit={onStageWidthChange}
@@ -443,9 +418,9 @@ const CustomStageSize = ({
                     max="1024"
                     step="1"
                 />
-                <span className={styles.customStageSizeSeparator}>{'×'}</span>
+                <span>{'×'}</span>
                 <BufferedInput
-                    variant="outlined"
+                    aria-labelledby="settingsModalStageSizeLabel"
                     className={styles.numberField}
                     value={stageHeight}
                     onSubmit={onStageHeightChange}
@@ -488,12 +463,9 @@ CustomStageSize.propTypes = {
     onStageHeightChange: PropTypes.func
 };
 
-/* Body action: a tonal button (MD3 medium emphasis) aligned with the end of the
-   row, with its supporting text underneath at body-medium. */
 const StoreProjectOptions = ({onStoreProjectOptions}) => (
     <div className={styles.setting}>
-        <MduiButton
-            variant="tonal"
+        <Button
             onClick={onStoreProjectOptions}
             className={styles.button}
         >
@@ -502,7 +474,7 @@ const StoreProjectOptions = ({onStoreProjectOptions}) => (
                 description="Button in settings modal"
                 id="tw.settingsModal.storeProjectOptions"
             />
-        </MduiButton>
+        </Button>
         <p className={styles.buttonHelp}>
             <FormattedMessage
                 // eslint-disable-next-line max-len
@@ -517,14 +489,12 @@ StoreProjectOptions.propTypes = {
     onStoreProjectOptions: PropTypes.func
 };
 
-/* MD3 list section header: title-small label followed by a divider rule that
-   fills the remaining width. */
 const Header = props => (
     <div className={styles.sectionHeader}>
         <span className={styles.sectionTitle}>
             {props.children}
         </span>
-        <MduiDivider className={styles.sectionDivider} />
+        <hr className={styles.sectionDivider} />
     </div>
 );
 Header.propTypes = {

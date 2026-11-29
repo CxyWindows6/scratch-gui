@@ -37,24 +37,11 @@
 
 .blocks :global(.blocklyMainBackground) {
     stroke: none;
-    fill: rgb(var(--mdui-color-surface, 254, 247, 255));
-}
-
-.blocks :global(.blocklySvg),
-.blocks :global(.injectionDiv) {
-    background-color: rgb(var(--mdui-color-surface, 254, 247, 255)) !important;
-}
-
-.blocks :global(pattern[id*="GridPattern"] line),
-.blocks :global(pattern[id*="gridPattern"] line) {
-    stroke: rgba(var(--mdui-color-outline-variant, 196, 199, 197), 0.5) !important;
 }
 
 .blocks :global(.blocklyToolboxDiv) {
     box-sizing: content-box;
     height: calc(100% - 3.25rem) !important;
-    background-color: rgb(var(--mdui-color-surface-container-low, 247, 242, 250)) !important;
-    color: rgb(var(--mdui-color-on-surface, 29, 27, 32));
 
     /*
         For now, the layout cannot support scrollbars in the category menu.
@@ -63,36 +50,6 @@
         same for Firefox, so a different solution may be needed for them.
     */
     -ms-overflow-style: none;
-}
-
-.blocks :global(.scratchCategoryMenu),
-.blocks :global(.scratchCategoryMenuHorizontal) {
-    background: transparent !important;
-    color: rgb(var(--mdui-color-on-surface, 29, 27, 32)) !important;
-}
-
-.blocks :global(.scratchCategoryMenuRow) {
-    background: transparent !important;
-}
-
-.blocks :global(.scratchCategoryMenuItem) {
-    color: rgb(var(--mdui-color-on-surface-variant, 73, 69, 79)) !important;
-    border-radius: 4px;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.blocks :global(.scratchCategoryMenuItem:hover) {
-    background-color: rgb(var(--mdui-color-surface-container-high, 230, 224, 233)) !important;
-    color: rgb(var(--mdui-color-on-surface, 29, 27, 32)) !important;
-}
-
-.blocks :global(.scratchCategoryMenuItem.categorySelected) {
-    background: rgb(var(--mdui-color-primary-container, 234, 221, 255)) !important;
-    color: rgb(var(--mdui-color-on-primary-container, 33, 0, 93)) !important;
-}
-
-.blocks :global(.scratchCategoryMenuItem.categorySelected .scratchCategoryMenuItemLabel) {
-    color: rgb(var(--mdui-color-on-primary-container, 33, 0, 93)) !important;
 }
 
 [dir="rtl"] .blocks :global(.blocklyToolboxDiv) {
@@ -105,37 +62,6 @@
 
 .blocks :global(.blocklyFlyout) {
     box-sizing: content-box;
-}
-
-.blocks :global(.blocklyFlyoutBackground) {
-    fill: rgb(var(--mdui-color-surface-container-low, 247, 242, 250)) !important;
-    fill-opacity: 1;
-}
-
-.blocks :global(.blocklyFlyoutLabelText) {
-    fill: rgb(var(--mdui-color-on-surface, 29, 27, 32)) !important;
-    font-family: Roboto, system-ui, "Noto Sans", sans-serif;
-}
-
-/* Material Design 3 Scrollbar Styling */
-.blocks :global(.blocklyScrollbarHandle) {
-    fill: rgba(var(--mdui-color-outline, 121, 116, 126), 0.35) !important;
-    rx: 4;
-    ry: 4;
-    transition: fill 0.2s ease, opacity 0.2s ease;
-}
-
-.blocks :global(.blocklyFlyout .blocklyScrollbarHandle),
-.blocks :global(.blocklyFlyoutScrollbar .blocklyScrollbarHandle) {
-    fill: rgba(var(--mdui-color-outline, 121, 116, 126), 0.25) !important;
-    opacity: 0.8;
-}
-
-.blocks :global(.blocklyScrollbarBackground:hover + .blocklyScrollbarHandle),
-.blocks :global(.blocklyScrollbarHandle:hover),
-.blocks :global(.blocklyFlyout .blocklyScrollbarHandle:hover) {
-    fill: rgba(var(--mdui-color-outline, 121, 116, 126), 0.6) !important;
-    opacity: 1;
 }
 
 [dir="rtl"] .blocks :global(.blocklyFlyout) {

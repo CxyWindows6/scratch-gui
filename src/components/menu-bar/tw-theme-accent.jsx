@@ -4,12 +4,11 @@ import {FormattedMessage, defineMessages} from 'react-intl';
 import {connect} from 'react-redux';
 import bindAll from 'lodash.bindall';
 
-import {MduiMenu, MduiMenuItem} from '../../lib/mdui';
+import {MenuItem, SubmenuItem} from './menu-bar-menu.jsx';
 import CustomColorDialog from './tw-custom-color-dialog.jsx';
-import {getCustomSeedColor, getSurgePalette} from '../../lib/mdui-theme';
 
-import {ACCENT_BLUE, ACCENT_GRAY, ACCENT_MAP, ACCENT_ORANGE, ACCENT_PURPLE,
-    ACCENT_RED, ACCENT_RAINBOW, Theme} from '../../lib/themes/index.js';
+import {ACCENT_CUSTOM, ACCENT_BLUE, ACCENT_GRAY, ACCENT_MAP, ACCENT_ORANGE, ACCENT_PURPLE,
+    ACCENT_RED, ACCENT_RAINBOW, DEFAULT_CUSTOM_ACCENT_COLOR, Theme} from '../../lib/themes/index.js';
 import {openAccentMenu, closeAccentMenu, accentMenuOpen, closeSettingsMenu} from '../../reducers/menus.js';
 import {setTheme} from '../../reducers/theme.js';
 import {persistTheme} from '../../lib/themes/themePersistance.js';
@@ -61,153 +60,103 @@ const icons = {
     [ACCENT_RAINBOW]: rainbowIcon
 };
 
-// A 24px color swatch. Rendered into a menu item's `icon` slot (the `slot`
-// prop is forwarded to the DOM element so mdui assigns it).
-const ColorIcon = props => (
-    icons[props.id] ? (
-        <img
-            slot={props.slot}
-            className={styles.accentIconOuter}
-            src={icons[props.id]}
-            draggable={false}
-            // Image is decorative
-            alt=""
-        />
-    ) : (
-        <div
-            slot={props.slot}
-            className={styles.accentIconOuter}
-            style={{
-                // menu-bar-background is var(...), don't want to evaluate with the current values
-                backgroundColor: ACCENT_MAP[props.id].guiColors['looks-secondary'],
-                backgroundImage: ACCENT_MAP[props.id].guiColors['menu-bar-background-image']
-            }}
-        />
-    )
-);
-
-ColorIcon.propTypes = {
-    id: PropTypes.string,
-    slot: PropTypes.string
-};
-
-const AccentMenuItem = props => (
-    <MduiMenuItem
-        value={props.id}
-        selectedIcon="check"
-        onClick={props.onClick}
-    >
-        <ColorIcon
-            id={props.id}
-            slot="icon"
-        />
-        <FormattedMessage {...options[props.id]} />
-    </MduiMenuItem>
-);
-
-AccentMenuItem.propTypes = {
-    id: PropTypes.string,
-    onClick: PropTypes.func
-};
+const ColorIcon = ({id, color}) => (icons[id] ? (
+    <img
+        className={styles.accentIconOuter}
+        src={icons[id]}
+        draggable={false}
+        alt=""
+    />
+) : (
+    <span
+        className={styles.accentIconOuter}
+        style={{
+            backgroundColor: id === ACCENT_CUSTOM ? color : ACCENT_MAP[id].guiColors['looks-secondary'],
+            backgroundImage: id === ACCENT_CUSTOM ? 'none' : ACCENT_MAP[id].guiColors['menu-bar-background-image']
+        }}
+    />
+));
+ColorIcon.propTypes = {id: PropTypes.string, color: PropTypes.string};
 
 class AccentThemeMenu extends React.Component {
     constructor (props) {
         super(props);
-        bindAll(this, [
-            'handleSubmenuOpened',
-            'handleSubmenuClosed',
-            'handleOpenCustomColor',
-            'handleCloseCustomColor'
-        ]);
+        bindAll(this, ['handleOpenCustomColor', 'handleCloseCustomColor', 'handleApplyCustomColor', 'handleReset']);
         this.state = {customDialogOpen: false};
     }
-    handleSubmenuOpened () {
-        if (!this.props.isOpen) this.props.onOpenMenu();
-    }
-    handleSubmenuClosed () {
-        if (this.props.isOpen) this.props.onCloseMenu();
-    }
     handleOpenCustomColor () {
-        // The dialog is opened from the actions area ABOVE the submenu row, so the
-        // submenu should close first or it stays layered over the dialog.
-        if (this.props.isOpen) this.props.onCloseMenu();
+        this.props.onCloseMenu();
         this.setState({customDialogOpen: true});
     }
     handleCloseCustomColor () {
         this.setState({customDialogOpen: false});
     }
+    handleApplyCustomColor (color) {
+        this.handleCloseCustomColor();
+        this.props.onChangeTheme(this.props.theme.set('customAccent', color));
+    }
+    handleReset () {
+        this.handleCloseCustomColor();
+        const {gui, blocks} = this.props.theme;
+        this.props.onChangeTheme(new Theme(ACCENT_ORANGE, gui, blocks, DEFAULT_CUSTOM_ACCENT_COLOR));
+    }
     render () {
-        const {
-            onChangeTheme,
-            theme
-        } = this.props;
+        const {isOpen, isRtl, onChangeTheme, onCloseMenu, onOpenMenu, theme} = this.props;
         return (
-            <MduiMenuItem
-                onSubmenuOpened={this.handleSubmenuOpened}
-                onSubmenuClosed={this.handleSubmenuClosed}
-            >
-                <ColorIcon
-                    id={theme.accent}
-                    slot="icon"
-                />
-                <FormattedMessage
-                    defaultMessage="Accent"
-                    description="Label for menu to choose accent color (eg. TurboWarp's red, Scratch's purple)"
-                    id="tw.menuBar.accent"
-                />
-                <MduiMenu
-                    slot="submenu"
-                    submenuTrigger="click"
-                    selects="single"
-                    value={theme.accent}
+            <React.Fragment>
+                <SubmenuItem
+                    isRtl={isRtl}
+                    open={isOpen}
+                    onOpen={onOpenMenu}
+                    onClose={onCloseMenu}
+                    icon={<ColorIcon
+                        id={theme.accent}
+                        color={theme.customAccent}
+                    />}
+                    label={<FormattedMessage
+                        defaultMessage="Accent"
+                        description="Label for menu to choose accent color (eg. TurboWarp's red, Scratch's purple)"
+                        id="tw.menuBar.accent"
+                    />}
                 >
-                    {Object.keys(options).map(item => (
-                        <AccentMenuItem
-                            key={item}
-                            id={item}
+                    {Object.keys(options).map(id => (
+                        <MenuItem
+                            key={id}
+                            selected={theme.accent === id}
                             // eslint-disable-next-line react/jsx-no-bind
-                            onClick={() => onChangeTheme(theme.set('accent', item))}
-                        />
+                            onClick={() => onChangeTheme(theme.set('accent', id))}
+                        >
+                            <ColorIcon id={id} />
+                            <FormattedMessage {...options[id]} />
+                        </MenuItem>
                     ))}
-                    {/*
-                      * Deliberately has NO `value` attribute.
-                      *
-                      * mdui-menu with selects="single" marks an item selected in its click
-                      * handler via `if (this.isSelectable && item.value) selectOne(item)`
-                      * (menu.js). Without a value the item can never join selectedKeys, so
-                      * it behaves as a pure action row and cannot enter the accent value
-                      * domain — which only contains the six ACCENT_MAP keys. Giving it a
-                      * value such as 'custom' would make Theme#set() receive an unknown
-                      * accent and pollute the legacy theme semantics.
-                      *
-                      * mdui propagates `selects` to every child (onSlotChange), so a missing
-                      * value is the only reliable way to opt out of selection.
-                      */}
-                    <MduiMenuItem
-                        icon="palette"
+                    <MenuItem
+                        selected={theme.accent === ACCENT_CUSTOM}
                         onClick={this.handleOpenCustomColor}
                     >
+                        <ColorIcon
+                            id={ACCENT_CUSTOM}
+                            color={theme.customAccent}
+                        />
                         <FormattedMessage {...customColorMessages.custom} />
-                        {getSurgePalette() === 'custom' ? (
-                            <span
-                                slot="end-text"
-                                className={styles.customColorSwatch}
-                                style={{backgroundColor: getCustomSeedColor()}}
-                            />
-                        ) : null}
-                    </MduiMenuItem>
-                </MduiMenu>
-                <CustomColorDialog
-                    open={this.state.customDialogOpen}
+                    </MenuItem>
+                </SubmenuItem>
+                {this.state.customDialogOpen && <CustomColorDialog
+                    open
+                    color={theme.customAccent}
+                    isCustomActive={theme.accent === ACCENT_CUSTOM}
+                    onApply={this.handleApplyCustomColor}
+                    onReset={this.handleReset}
                     onRequestClose={this.handleCloseCustomColor}
-                />
-            </MduiMenuItem>
+                />}
+            </React.Fragment>
         );
     }
 }
 
 AccentThemeMenu.propTypes = {
     isOpen: PropTypes.bool,
+    isRtl: PropTypes.bool,
     onChangeTheme: PropTypes.func,
     onCloseMenu: PropTypes.func,
     onOpenMenu: PropTypes.func,
@@ -216,6 +165,7 @@ AccentThemeMenu.propTypes = {
 
 const mapStateToProps = state => ({
     isOpen: accentMenuOpen(state),
+    isRtl: state.locales.isRtl,
     theme: state.scratchGui.theme.theme
 });
 

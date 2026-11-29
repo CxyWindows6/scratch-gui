@@ -1,108 +1,81 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import {FormattedMessage, defineMessages} from 'react-intl';
-import bindAll from 'lodash.bindall';
+import {connect} from 'react-redux';
 
-import {MduiMenu, MduiMenuItem} from '../../lib/mdui';
-
-import {
-    getSurgeThemeMode,
-    setSurgeThemeMode
-} from '../../lib/mdui-theme/index.js';
+import {MenuItem, SubmenuItem} from './menu-bar-menu.jsx';
+import {GUI_LIGHT, GUI_DARK, GUI_MIDNIGHT, GUI_EMBER, Theme} from '../../lib/themes';
+import {closeSettingsMenu, guiThemeMenuOpen, openGuiThemeMenu, closeGuiThemeMenu} from '../../reducers/menus';
+import {setTheme} from '../../reducers/theme';
+import {persistTheme} from '../../lib/themes/themePersistance';
+import lightIcon from './tw-sun.svg';
+import darkIcon from './tw-moon.svg';
+import midnightIcon from './tw-midnight.svg';
+import eveningIcon from './tw-evening.svg';
 
 const messages = defineMessages({
-    light: {
-        defaultMessage: 'Light',
-        description: 'Label for the light theme mode option',
-        id: 'tw.menuBar.themeMode.light'
+    [GUI_LIGHT]: {defaultMessage: 'Light', description: 'Name of the light GUI theme.', id: 'tw.guiTheme.light'},
+    [GUI_DARK]: {defaultMessage: 'Dark', description: 'Name of the dark GUI theme.', id: 'tw.guiTheme.dark'},
+    [GUI_MIDNIGHT]: {
+        defaultMessage: 'Midnight', description: 'Name of the midnight GUI theme.', id: 'tw.guiTheme.midnight'
     },
-    dark: {
-        defaultMessage: 'Dark',
-        description: 'Label for the dark theme mode option',
-        id: 'tw.menuBar.themeMode.dark'
-    },
-    auto: {
-        defaultMessage: 'Auto (follow system)',
-        description: 'Label for the auto theme mode option that follows the system setting',
-        id: 'tw.menuBar.themeMode.auto'
-    }
+    [GUI_EMBER]: {defaultMessage: 'Evening', description: 'Name of the evening GUI theme.', id: 'tw.guiTheme.ember'}
 });
+const icons = {[GUI_LIGHT]: lightIcon, [GUI_DARK]: darkIcon, [GUI_MIDNIGHT]: midnightIcon, [GUI_EMBER]: eveningIcon};
+const ThemeIcon = ({id}) => (<img
+    src={icons[id]}
+    width={24}
+    height={24}
+    alt=""
+    draggable={false}
+/>);
+ThemeIcon.propTypes = {id: PropTypes.string};
 
-const MODE_ICONS = {
-    light: 'light_mode',
-    dark: 'dark_mode',
-    auto: 'brightness_auto'
-};
-
-const MODES = ['light', 'dark', 'auto'];
-
-const ThemeModeMenuItem = props => (
-    <MduiMenuItem
-        icon={MODE_ICONS[props.mode]}
-        value={props.mode}
-        selectedIcon="check"
-        // eslint-disable-next-line react/jsx-no-bind
-        onClick={() => props.onSelect(props.mode)}
+const SurgeThemeMenu = ({isOpen, isRtl, onChangeTheme, onCloseMenu, onOpenMenu, theme}) => (
+    <SubmenuItem
+        open={isOpen}
+        isRtl={isRtl}
+        onOpen={onOpenMenu}
+        onClose={onCloseMenu}
+        icon={<ThemeIcon id={theme.gui} />}
+        label={<FormattedMessage
+            defaultMessage="Theme"
+            description="Label for menu to choose GUI theme, eg. light, dark, or midnight."
+            id="tw.menuBar.guiTheme"
+        />}
     >
-        <FormattedMessage {...messages[props.mode]} />
-    </MduiMenuItem>
+        {[GUI_LIGHT, GUI_DARK, GUI_MIDNIGHT, GUI_EMBER].map(id => (
+            <MenuItem
+                key={id}
+                selected={theme.gui === id}
+                // eslint-disable-next-line react/jsx-no-bind
+                onClick={() => onChangeTheme(theme.set('gui', id))}
+            >
+                <ThemeIcon id={id} />
+                <FormattedMessage {...messages[id]} />
+            </MenuItem>
+        ))}
+    </SubmenuItem>
 );
-
-ThemeModeMenuItem.propTypes = {
-    mode: PropTypes.oneOf(MODES).isRequired,
-    onSelect: PropTypes.func.isRequired
-};
-
-class SurgeThemeMenu extends React.Component {
-    constructor (props) {
-        super(props);
-        bindAll(this, [
-            'handleSelectMode'
-        ]);
-        this.state = {
-            current: getSurgeThemeMode()
-        };
-    }
-    handleSelectMode (mode) {
-        setSurgeThemeMode(mode);
-        this.setState({current: getSurgeThemeMode()});
-        if (this.props.onRequestCloseSettings) this.props.onRequestCloseSettings();
-    }
-    render () {
-        return (
-            <MduiMenuItem icon={MODE_ICONS[this.state.current]}>
-                <FormattedMessage
-                    defaultMessage="Interface theme"
-                    description="Label for menu to choose UI theme mode (light / dark / auto)"
-                    id="tw.menuBar.themeMode"
-                />
-                {/* D4: current value as secondary end-text instead of hardcoded
-                    parentheses in the label. mdui styles the end-text slot as
-                    on-surface-variant secondary text. */}
-                <span slot="end-text">
-                    <FormattedMessage {...messages[this.state.current]} />
-                </span>
-                <MduiMenu
-                    slot="submenu"
-                    submenuTrigger="click"
-                    selects="single"
-                    value={this.state.current}
-                >
-                    {MODES.map(mode => (
-                        <ThemeModeMenuItem
-                            key={mode}
-                            mode={mode}
-                            onSelect={this.handleSelectMode}
-                        />
-                    ))}
-                </MduiMenu>
-            </MduiMenuItem>
-        );
-    }
-}
-
 SurgeThemeMenu.propTypes = {
-    onRequestCloseSettings: PropTypes.func
+    isOpen: PropTypes.bool,
+    isRtl: PropTypes.bool,
+    onChangeTheme: PropTypes.func,
+    onCloseMenu: PropTypes.func,
+    onOpenMenu: PropTypes.func,
+    theme: PropTypes.instanceOf(Theme)
 };
 
-export default SurgeThemeMenu;
+export default connect(state => ({
+    isOpen: guiThemeMenuOpen(state),
+    isRtl: state.locales.isRtl,
+    theme: state.scratchGui.theme.theme
+}), dispatch => ({
+    onChangeTheme: theme => {
+        dispatch(setTheme(theme));
+        dispatch(closeSettingsMenu());
+        persistTheme(theme);
+    },
+    onOpenMenu: () => dispatch(openGuiThemeMenu()),
+    onCloseMenu: () => dispatch(closeGuiThemeMenu())
+}))(SurgeThemeMenu);

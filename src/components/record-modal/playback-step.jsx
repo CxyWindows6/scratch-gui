@@ -6,7 +6,6 @@ import Meter from '../meter/meter.jsx';
 import AudioTrimmer from '../../containers/audio-trimmer.jsx';
 import TWRenderRecoloredImage from '../../lib/tw-recolor/render.jsx';
 import {defineMessages, injectIntl, intlShape} from 'react-intl';
-import {MduiButton} from '../../lib/mdui';
 
 import styles from './record-modal.css';
 import backIcon from '!../../lib/tw-recolor/build!./icon--back.svg';
@@ -69,8 +68,7 @@ const PlaybackStep = props => (
             </Box>
         </Box>
         <Box className={styles.mainButtonRow}>
-            <MduiButton
-                variant="text"
+            <button
                 className={styles.mainButton}
                 onClick={props.playing ? props.onStopPlaying : props.onPlay}
             >
@@ -86,11 +84,10 @@ const PlaybackStep = props => (
                         }
                     </span>
                 </div>
-            </MduiButton>
+            </button>
         </Box>
         <Box className={styles.buttonRow}>
-            <MduiButton
-                variant="outlined"
+            <button
                 className={styles.rerecordButton}
                 onClick={props.onBack}
             >
@@ -99,9 +96,8 @@ const PlaybackStep = props => (
                     src={backIcon}
                 />
                 {props.intl.formatMessage(messages.reRecordMsg)}
-            </MduiButton>
-            <MduiButton
-                variant="filled"
+            </button>
+            <button
                 className={styles.okButton}
                 disabled={props.encoding}
                 onClick={props.onSubmit}
@@ -110,7 +106,7 @@ const PlaybackStep = props => (
                     props.intl.formatMessage(messages.loadingMsg) :
                     props.intl.formatMessage(messages.saveMsg)
                 }
-            </MduiButton>
+            </button>
         </Box>
     </Box>
 );

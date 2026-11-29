@@ -13,7 +13,7 @@ import {isMicroBitUpdateSupported, selectAndUpdateMicroBit} from '../lib/microbi
 
 /**
  * Normalize an extension name into a plain string so it can be used as the
- * dialog headline (mdui element attributes accept strings only).
+ * dialog title and its accessible label.
  * Plain strings pass through unchanged; FormattedMessage elements are
  * formatted with the current intl context.
  * @param {object} intl the react-intl intl object

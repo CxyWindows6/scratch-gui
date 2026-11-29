@@ -31,10 +31,16 @@
     padding-left: 2rem;
 }
 
-/* Host-level layout: stretch the mdui-text-field host across the row
-   (the old `.question-input > input` rules no longer match anything) */
-.question-input mdui-text-field {
+/* Input overrides for the native answer field. */
+.question-input > input {
     width: 100%;
+    font-weight: normal;
+    background-color: $input-background;
+    color: $text-primary;
+}
+
+.question-input > input:focus {
+    box-shadow: 0px 0px 0px 3px $looks-transparent;
 }
 
 .question-submit-button {

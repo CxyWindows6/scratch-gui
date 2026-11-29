@@ -118,12 +118,12 @@ $hover-scale: 1.25;
 }
 
 .selector .trim-handle {
-    color: rgb(var(--mdui-color-primary, 103, 80, 164));
+    color: $looks-secondary;
 }
 
 .trimmer .trim-handle {
     /* Matches the red-toned trim region stripes instead of hue-rotating the icon */
-    color: rgb(var(--mdui-color-error, 179, 38, 30));
+    color: $red-tertiary;
 }
 
 .trim-handle svg {

@@ -1,51 +1,41 @@
-@import "../../css/units.css";
+@import "../../css/colors.css";
+@import "../../css/filters.css";
+@import "../../css/default-colors.css";
 
-/*
-    Advanced settings — MD3 dialog.
-    ==============================
-    Anatomy is the shared one (see components/modal/modal.css): the headline comes
-    from <Modal contentLabel>, every row lives in the dialog body, and the only
-    action ("Store settings in project") is a tonal button inside the body because
-    it acts on the form rather than dismissing the dialog. Closing is the dialog's
-    own trailing close button / ESC / scrim.
-
-    Panel tier: 560dp, the MD3 basic-dialog maximum (Material Web dialog:
-    max-width: min(560px, calc(100% - 48px))). A settings surface this long could
-    also be escalated to a full-screen dialog, but staying at the 560dp cap keeps
-    it inside the spec without changing the editor's interaction model. The
-    shared panel still enforces the 280dp MD3 minimum. Under 600px of height (the
-    embed) the width collapses so the panel still fits.
-*/
-.modal-content::part(panel) {
+.modal-content {
     width: min(560px, calc(100vw - 2rem));
-    max-width: min(560px, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
 }
 
-@media (max-height: 600px) {
-    .modal-content::part(panel) {
-        width: calc(100vw - 1rem);
-        max-width: calc(100vw - 1rem);
-    }
-}
-
-/* The mdui panel owns the 24dp padding; the body only spaces its rows. */
 .body {
     display: flex;
     flex-direction: column;
-    gap: var(--surge-space-2, 8px);
+    gap: 8px;
+    padding: 1.5rem;
     min-height: 150px;
+    max-height: calc(100vh - 250px);
+    overflow-y: auto;
+    background: $ui-modal-background;
+    color: $ui-modal-foreground;
 }
 
-/* ---------------------------------------------------------------- *
- * Section header: title-small + outline-variant rule (MD3 list
- * section header), 24dp above the group it introduces.
- * ---------------------------------------------------------------- */
+/* For small screens, such as in the embed. */
+@media (max-height: 600px) {
+    .modal-content {
+        margin: 50px auto;
+    }
+
+    .body {
+        max-height: calc(100vh - 150px);
+    }
+}
+
 .section-header {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: var(--surge-space-3, 12px);
-    margin: var(--surge-space-5, 24px) 0 var(--surge-space-1, 4px);
+    gap: 12px;
+    margin: 24px 0 4px;
 }
 
 .section-header:first-child {
@@ -53,165 +43,155 @@
 }
 
 .section-title {
-    color: rgb(var(--surge-color-on-surface-variant, 73, 69, 78));
-    font-size: var(--surge-typescale-title-small-size, 14px);
-    line-height: var(--surge-typescale-title-small-line-height, 20px);
-    letter-spacing: var(--surge-typescale-title-small-tracking, 0.1px);
-    font-weight: var(--surge-typescale-title-small-weight, 500);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: bold;
     text-transform: uppercase;
 }
 
 .section-divider {
     flex: 1 1 auto;
+    margin: 0;
+    border: 0;
+    border-top: 1px dashed $ui-tertiary;
 }
 
-/* ---------------------------------------------------------------- *
- * Setting row: full-bleed MD3 list item with a state layer instead of
- * a borders/background swap. 8dp row padding keeps the 48dp touch
- * target while the state layer stays inside the list shape.
- * ---------------------------------------------------------------- */
 .setting {
     display: flex;
     flex-direction: column;
-    padding: var(--surge-space-2, 8px) var(--surge-space-3, 12px);
-    border-radius: var(--surge-radius-panel, var(--surge-shape-corner-large, 16px));
-    /* State layer: the row tints with the MD3 hover/focus opacity instead of
-       changing colour, so the surface role stays surface-container-high. */
-    background-image: linear-gradient(
-        rgba(var(--surge-color-on-surface, 28, 27, 31), 0),
-        rgba(var(--surge-color-on-surface, 28, 27, 31), 0)
-    );
-    transition: background-image var(--surge-motion-duration-short2, 100ms) var(--surge-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+    padding: 8px 12px;
+    border-radius: 4px;
 }
 
-.setting:hover {
-    background-image: linear-gradient(
-        rgba(var(--surge-color-on-surface, 28, 27, 31), var(--surge-state-layer-hover, 0.08)),
-        rgba(var(--surge-color-on-surface, 28, 27, 31), var(--surge-state-layer-hover, 0.08))
-    );
-}
-
-.setting:focus-within {
-    background-image: linear-gradient(
-        rgba(var(--surge-color-on-surface, 28, 27, 31), var(--surge-state-layer-focus, 0.12)),
-        rgba(var(--surge-color-on-surface, 28, 27, 31), var(--surge-state-layer-focus, 0.12))
-    );
-}
-
-/* Rows that are currently "on" carry a primary-container tint so a long list can
-   be scanned without reading every switch (MD3 uses container roles, not
-   elevation, to express selection). */
 .setting.active {
-    background-color: rgba(var(--surge-color-primary-container, 234, 221, 255), 0.45);
+    background: $badge-background;
+}
+
+.setting:hover,
+.setting:focus-within {
+    background: $badge-border;
 }
 
 .setting-primary {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: var(--surge-space-2, 8px);
-    min-height: var(--surge-space-7, 48px);
+    gap: 8px;
+    min-height: 48px;
 }
 
-/* MD3 list-item row: the label owns the leading space and the trailing controls
-   (switch, fields) sit at the end of the line. */
 .setting-label {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: var(--surge-space-2, 8px);
+    gap: 8px;
     flex: 1 1 auto;
     min-width: 0;
 }
 
-.setting-label-text {
-    color: rgb(var(--surge-color-on-surface, 28, 27, 31));
-    font-size: var(--surge-typescale-body-large-size, 16px);
-    line-height: var(--surge-typescale-body-large-line-height, 24px);
-    letter-spacing: var(--surge-typescale-body-large-tracking, 0.15px);
-    font-weight: var(--surge-typescale-body-large-weight, 400);
+.boolean-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    cursor: pointer;
 }
 
-/* The MD3 switch is the row's control, trailing the label; mdui already gives
-   it a 48dp touch target. */
-.switch {
+.setting-label-text {
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.checkbox {
     flex: 0 0 auto;
     margin-inline-start: auto;
 }
 
-/* Help button: an icon button that sits at the very end of the label line. */
 .help-icon {
     flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 14px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
 }
 
-/* Supporting text, MD3 body-medium on on-surface-variant. */
+.help-icon:focus-visible {
+    outline: 2px solid $looks-secondary;
+}
+
+.help-icon img {
+    width: 20px;
+    height: 20px;
+    filter: $filter-icon-black;
+}
+
 .setting-detail {
-    color: rgb(var(--surge-color-on-surface-variant, 73, 69, 78));
-    font-size: var(--surge-typescale-body-medium-size, 14px);
-    line-height: var(--surge-typescale-body-medium-line-height, 20px);
-    letter-spacing: var(--surge-typescale-body-medium-tracking, 0.25px);
-    padding: var(--surge-space-1, 4px) 0 0;
+    font-size: 14px;
+    line-height: 20px;
+    padding: 4px 0 0;
 }
 
 .warning {
     display: block;
-    padding: var(--surge-space-3, 12px) var(--surge-space-4, 16px);
-    margin-top: var(--surge-space-2, 8px);
-    border-radius: var(--surge-radius-card, var(--surge-shape-corner-medium, 12px));
-    /* MD3 error container + on-error-container. */
-    background-color: rgb(var(--surge-color-error-container, 249, 222, 220));
-    color: rgb(var(--surge-color-on-error-container, 65, 14, 11));
-    font-size: var(--surge-typescale-body-medium-size, 14px);
-    line-height: var(--surge-typescale-body-medium-line-height, 20px);
+    padding: 12px 16px;
+    margin-top: 8px;
+    border-radius: 4px;
+    background: rgb(233, 233, 53);
+    color: $text-primary-default;
+    font-size: 14px;
+    line-height: 20px;
 }
 
-/* Custom stage size: two 80dp number fields separated by a multiplication sign,
-   all on the row baseline. */
 .custom-stage-size {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: var(--surge-space-2, 8px);
+    gap: 8px;
     flex-wrap: wrap;
 }
 
 .custom-stage-size-label {
-    color: rgb(var(--surge-color-on-surface, 28, 27, 31));
-    font-size: var(--surge-typescale-body-large-size, 16px);
-    line-height: var(--surge-typescale-body-large-line-height, 24px);
+    font-size: 16px;
+    line-height: 24px;
 }
 
 .number-field {
     width: 88px;
+    border: 1px solid $ui-border;
 }
 
-.custom-stage-size-separator {
-    color: rgb(var(--surge-color-on-surface-variant, 73, 69, 78));
+.number-field:focus {
+    border-color: $looks-secondary;
+    box-shadow: 0 0 0 2px $looks-transparent;
 }
 
-/* "Store settings in project" — a body action, so it is a tonal button aligned
-   with the end of the row (MD3 buttons are end-aligned in dialogs). */
 .button {
     align-self: flex-end;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 4px;
+    background: $looks-secondary;
+    color: $ui-white;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.button:focus-visible {
+    outline: 2px solid $looks-secondary;
+    outline-offset: 2px;
 }
 
 .button-help {
-    color: rgb(var(--surge-color-on-surface-variant, 73, 69, 78));
-    font-size: var(--surge-typescale-body-medium-size, 14px);
-    line-height: var(--surge-typescale-body-medium-line-height, 20px);
-    margin: var(--surge-space-2, 8px) 0 0;
-}
-
-/* The old markup relied on a table for layout; MD3 lists are flow-based and
-   leave no table elements behind. */
-.setting table {
-    border-collapse: collapse;
-}
-
-.setting tr,
-.setting td,
-.setting th {
-    padding: 0;
-    margin: 0;
-    border: none;
+    font-size: 14px;
+    line-height: 20px;
+    margin: 8px 0 0;
 }

@@ -2,14 +2,13 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {injectIntl, intlShape, defineMessages, FormattedMessage} from 'react-intl';
 import bindAll from 'lodash.bindall';
-import {alert as mduiAlert} from 'mdui';
 import styles from './fonts-modal.css';
 import LoadTemporaryFont from './load-temporary-font.jsx';
 import FontName from './font-name.jsx';
 import FontPlayground from './font-playground.jsx';
 import FontFallback from './font-fallback.jsx';
 import AddButton from './add-button.jsx';
-import {MduiButton} from '../../lib/mdui';
+import Button from '../button/button.jsx';
 
 const messages = defineMessages({
     error: {
@@ -127,11 +126,10 @@ class AddCustomFont extends React.Component {
         };
         fr.onerror = () => {
             const errorDetail = fr.error && fr.error.message ? fr.error.message : String(fr.error);
-            mduiAlert(this.props.intl.formatMessage(messages.error, {
+            // eslint-disable-next-line no-alert
+            alert(this.props.intl.formatMessage(messages.error, {
                 error: errorDetail
-            })).catch(() => {
-                // Alert was dismissed without pressing the confirm button; nothing to do.
-            });
+            }));
 
             this.setState({
                 loading: false
@@ -168,13 +166,14 @@ class AddCustomFont extends React.Component {
                     ref={this.fileInputRef}
                 />
 
-                <MduiButton
-                    variant="outlined"
+                <Button
+                    type="button"
+                    className={styles.fileButton}
                     onClick={this.handleChooseFile}
                     disabled={this.state.loading}
                 >
                     {this.state.file ? this.state.file.name : this.props.intl.formatMessage(messages.chooseFile)}
-                </MduiButton>
+                </Button>
 
                 {this.state.file && (
                     <React.Fragment>

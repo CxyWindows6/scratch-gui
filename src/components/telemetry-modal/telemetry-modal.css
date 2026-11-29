@@ -20,12 +20,15 @@ $ui-gray: hsla(0, 0%, 95%, 1);
 }
 
 .modal-content {
-    color: $text-primary;
-}
-
-.modal-content::part(panel) {
+    margin: min(100px, 5vh) auto;
+    outline: none;
+    border: none;
+    padding: 0;
+    border-radius: $space;
+    user-select: none;
     width: min(640px, calc(100vw - 2rem));
-    max-width: min(640px, calc(100vw - 2rem));
+    color: $text-primary;
+    overflow: hidden;
 }
 
 .illustration {
@@ -36,7 +39,10 @@ $ui-gray: hsla(0, 0%, 95%, 1);
     background-size: cover;
 }
 
-.body {}
+.body {
+    background: $ui-white;
+    padding: 1.5rem 2.25rem;
+}
 
 .privacy-policy-link {
     color: $looks-secondary;
@@ -143,7 +149,8 @@ $ui-gray: hsla(0, 0%, 95%, 1);
 }
 
 @media screen and (max-height: 660px) {
-    .modal-content::part(panel) {
+    .modal-content {
+        margin: 5vh auto;
         width: min(90%, calc(100vw - 2rem));
         max-width: min(90%, calc(100vw - 2rem));
     }

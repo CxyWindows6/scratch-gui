@@ -1,45 +1,62 @@
+@import "../../css/colors.css";
 @import "../../css/units.css";
 
-/*
-    Slider range prompt — MD3 basic dialog, 360dp tier.
-    Same anatomy as prompt: headline from <Modal> (contentLabel), a body of two
-    outlined number fields, actions in the dialog action bar (slot="action"):
-    [Cancel: text] [OK: tonal] - both right-aligned by mdui and spaced 8dp.
-    The action buttons are direct children of <Modal>, never nested in .body.
-*/
-.modal-content::part(panel) {
-    width: min(360px, calc(100vw - 2rem));
-    max-width: 100%;
+.modal-content {
+    width: 360px;
+    max-width: calc(100vw - 2rem);
 }
 
-/* The mdui panel already applies the 24dp padding. */
 .body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--surge-space-4, 16px);
+    background: $ui-modal-background;
+    padding: 1.5rem 2.25rem;
+}
+
+.label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: .75rem;
 }
 
 .field {
+    margin-bottom: 1rem;
     width: 100%;
+    height: 3rem;
+    border-radius: 5px;
+    padding: 0 1rem;
+    color: $text-primary;
+    background: $input-background;
+    font-size: .875rem;
 }
 
-/* mdui's own invalid state: the outlined container turns error-coloured and the
-   inline error text below the field uses the error role. The border is
-   thickness-adjusted to 2dp so an invalid field reads as invalid without
-   relying on colour alone (MD3 text field, error state). */
-.field-error::part(container) {
-    box-shadow: inset 0 0 0 0.125rem rgb(var(--surge-color-error, 179, 38, 30));
+.field-error {
+    box-shadow: inset 0 0 0 2px $error-primary;
 }
 
-.field-error::part(label) {
-    color: rgb(var(--surge-color-error, 179, 38, 30));
-}
-
-/* Supporting text under the field: MD3 body-small in the error role. */
 .error-message {
-    margin-top: var(--surge-space-1, 4px);
-    color: rgb(var(--surge-color-error, 179, 38, 30));
-    font-size: var(--surge-typescale-body-small-size, 12px);
-    line-height: var(--surge-typescale-body-small-line-height, 16px);
-    letter-spacing: var(--surge-typescale-body-small-tracking, 0.4px);
+    margin: -.5rem 0 1rem;
+    color: $error-primary;
+    font-size: .75rem;
+}
+
+.button-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    padding: 0 2.25rem 1.5rem;
+}
+
+.button-row button {
+    padding: .75rem 1rem;
+    border-radius: .25rem;
+    background: $ui-white;
+    border: 1px solid $ui-border;
+    color: $text-primary;
+    font-weight: 600;
+    font-size: .85rem;
+}
+
+.button-row .ok-button {
+    background: $looks-secondary;
+    border-color: $looks-secondary;
+    color: white;
 }

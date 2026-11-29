@@ -21,10 +21,7 @@ const QuestionComponent = props => {
                 ) : null}
                 <div className={styles.questionInput}>
                     <Input
-                        /* mdui's attribute is the single word `autofocus`;
-                           the wrapper kebab-cases props, so camelCase
-                           `autoFocus` would become a dead `auto-focus`. */
-                        autofocus
+                        autoFocus
                         value={answer}
                         onChange={onChange}
                         onKeyPress={onKeyPress}

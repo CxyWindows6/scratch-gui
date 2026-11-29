@@ -5,7 +5,7 @@ import React from 'react';
 
 import Box from '../box/box.jsx';
 import Modal from '../../containers/modal.jsx';
-import {MduiTextField, MduiButton} from '../../lib/mdui';
+import Input from '../forms/input.jsx';
 
 import styles from './slider-prompt.css';
 
@@ -33,20 +33,9 @@ const messages = defineMessages({
     }
 });
 
-/*
-    Note on events: mdui-text-field emits 'input' from the host element, so
-    event.target is the <mdui-text-field> and event.target.value is its value
-    property (mdui mirrors the inner <input>). The container's handlers keep the
-    plain (e) => setState({value: e.target.value, ...}) contract they had with
-    the native <input>; the only extra is that the dialog-local error state is
-    cleared on every edit.
-*/
 class SliderPromptComponent extends React.Component {
     constructor (props) {
         super(props);
-        // Refs reach the mdui-text-field host elements (the wrapper forwards
-        // them); the hosts implement focus() and delegate it to the inner
-        // input, which we use to focus the first invalid field.
         this.minFieldRef = React.createRef();
         this.maxFieldRef = React.createRef();
     }
@@ -62,11 +51,6 @@ class SliderPromptComponent extends React.Component {
         }
     }
     render () {
-        // NOTE: the slot="action" buttons below are DIRECT children of <Modal>
-        // (i.e. of <mdui-dialog>). mdui resolves a named slot with
-        // querySelector(':scope > [slot=...]'), so wrapping an action button in
-        // the body <Box> would silently drop it into the dialog body and lose
-        // the MD3 action bar (right alignment, 24dp top padding, 8dp gap).
         return (
             <Modal
                 className={styles.modalContent}
@@ -75,65 +59,90 @@ class SliderPromptComponent extends React.Component {
                 onRequestClose={this.props.onCancel}
             >
                 <Box className={styles.body}>
-                    <MduiTextField
-                        variant="outlined"
+                    <label
+                        className={styles.label}
+                        htmlFor="slider-min"
+                    >
+                        {this.props.intl.formatMessage(messages.minValue)}
+                    </label>
+                    <Input
+                        id="slider-min"
+                        type="text"
+                        aria-invalid={this.props.minError}
+                        aria-describedby={this.props.minError ? 'slider-min-error' : null}
                         className={classNames(styles.field, {
                             [styles.fieldError]: this.props.minError
                         })}
-                        label={this.props.intl.formatMessage(messages.minValue)}
                         name={this.props.intl.formatMessage(messages.minValue)}
                         pattern="-?[0-9]*(\.[0-9]+)?"
                         value={this.props.minValue}
-                        onInput={this.props.onChangeMin}
+                        onChange={this.props.onChangeMin}
                         onKeyPress={this.props.onKeyPress}
-                        ref={this.minFieldRef}
+                        inputRef={this.minFieldRef}
                     />
                     {this.props.minError ? (
-                        <Box className={styles.errorMessage}>
+                        <Box
+                            id="slider-min-error"
+                            className={styles.errorMessage}
+                            role="alert"
+                        >
                             {this.props.intl.formatMessage(messages.invalidNumber)}
                         </Box>
                     ) : null}
-                    <MduiTextField
-                        variant="outlined"
+                    <label
+                        className={styles.label}
+                        htmlFor="slider-max"
+                    >
+                        {this.props.intl.formatMessage(messages.maxValue)}
+                    </label>
+                    <Input
+                        id="slider-max"
+                        type="text"
+                        aria-invalid={this.props.maxError}
+                        aria-describedby={this.props.maxError ? 'slider-max-error' : null}
                         className={classNames(styles.field, {
                             [styles.fieldError]: this.props.maxError
                         })}
-                        label={this.props.intl.formatMessage(messages.maxValue)}
                         name={this.props.intl.formatMessage(messages.maxValue)}
                         pattern="-?[0-9]*(\.[0-9]+)?"
                         value={this.props.maxValue}
-                        onInput={this.props.onChangeMax}
+                        onChange={this.props.onChangeMax}
                         onKeyPress={this.props.onKeyPress}
-                        ref={this.maxFieldRef}
+                        inputRef={this.maxFieldRef}
                     />
                     {this.props.maxError ? (
-                        <Box className={styles.errorMessage}>
+                        <Box
+                            id="slider-max-error"
+                            className={styles.errorMessage}
+                            role="alert"
+                        >
                             {this.props.intl.formatMessage(messages.invalidNumber)}
                         </Box>
                     ) : null}
                 </Box>
-                <MduiButton
-                    slot="action"
-                    variant="text"
-                    onClick={this.props.onCancel}
-                >
-                    <FormattedMessage
-                        defaultMessage="Cancel"
-                        description="Button in prompt for cancelling the dialog"
-                        id="gui.sliderPrompt.cancel"
-                    />
-                </MduiButton>
-                <MduiButton
-                    slot="action"
-                    variant="tonal"
-                    onClick={this.props.onOk}
-                >
-                    <FormattedMessage
-                        defaultMessage="OK"
-                        description="Button in prompt for confirming the dialog"
-                        id="gui.sliderPrompt.ok"
-                    />
-                </MduiButton>
+                <Box className={styles.buttonRow}>
+                    <button
+                        type="button"
+                        onClick={this.props.onCancel}
+                    >
+                        <FormattedMessage
+                            defaultMessage="Cancel"
+                            description="Button in prompt for cancelling the dialog"
+                            id="gui.sliderPrompt.cancel"
+                        />
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.okButton}
+                        onClick={this.props.onOk}
+                    >
+                        <FormattedMessage
+                            defaultMessage="OK"
+                            description="Button in prompt for confirming the dialog"
+                            id="gui.sliderPrompt.ok"
+                        />
+                    </button>
+                </Box>
             </Modal>
         );
     }

@@ -3,17 +3,14 @@
 > 本文件只做指针：改组件前按顺序读下面的正文。
 
 ## 阅读顺序
-1. 根层 `docs/MaterialDesign.md` — mdui 行为事实（具名 slot、文案投影、tabs 无键盘/ARIA、遮罩用 scrim）、令牌契约入口、CSS Modules `:global`、addon 样式注入顺序、「写了但没生效」缺陷类与护栏。
-2. `scratch-gui/src/lib/mdui-theme/README.md` — 令牌契约正文：`--surge-*` 是应用 API、`--mdui-*` 属于库、色板/明暗双轴、bridge 设计、品牌色事故复盘。
-3. 对应组件的 md3 审计正文（索引在 `scratch-gui/docs/AGENTS.md`）：modal / prompt / alerts / 设置与字体弹窗 → `scratch-gui/docs/md3-dialogs-audit.md`；顶部标签页 → `scratch-gui/docs/md3-tabs-audit.md`；菜单栏 → `scratch-gui/docs/md3-task-2-menu-bar.md`；sprite-info / stage-selector / asset-panel / stage-header → `scratch-gui/docs/md3-task-6-panels.md`。
-4. 具体 mdui 组件 API（属性/事件/slot/CSS part）：`scratch-gui/.dsh/skills/mdui/SKILL.md` 是索引，细节 webfetch 官方 `.md` 页面，以抓到的官方文档为准。
+1. `scratch-gui/docs/ProjectOverview.md` — 当前 UI 使用 React 原生控件、react-tabs 与 react-modal；MDUI 包装层与专属主题桥已移除。
+2. `scratch-gui/src/lib/themes/` — 保留 light / dark / midnight / ember 四种 GUI 主题、预设及自定义 accent、积木主题与偏好持久化。
+3. `scratch-gui/docs/AGENTS.md` — 对应组件的 md3 审计索引；这些审计、根层 `docs/MaterialDesign.md` 的 MDUI 规则仅供回溯历史，非现行组件契约或门禁。
 
-## 令牌门禁（纯 node，无浏览器）
-- 改 `--surge-*`、`tokens.css`、`palettes.css`、`overrides.css` 任一处后，在 `scratch-gui` 下跑 `node src/lib/mdui-theme/check-tokens.mjs`。
-- 它编排契约断言并调用 `scratch-gui/src/lib/mdui-theme/check-cascade.mjs`（真实级联解析，含 `setColorScheme()` 注入样式的对照）与 `scratch-gui/src/lib/mdui-theme/check-a11y.mjs`（48dp 命中区算术、reduced-motion 收敛）。值写对但输给更晚/更具体的规则，属于它专门抓的一类。
-- 改品牌色走 one-seed：改 `check-tokens.mjs` 里的 `SEEDS` → `--write` 重新生成 → 再跑校验；完整步骤在令牌契约正文里。
+## 验证
+- 构建与测试按 `scratch-gui/test/AGENTS.md` 的现行命令；根层 `docs/BuildAndVerify.md` 中的旧 MDUI 令牌检查指向已删除脚本，仅属历史门禁。
 - 改完界面怎么证明生效（CDP 探针 / 截图 / 像素复核）：根层 `docs/VerificationPlaybook.md`。
 
 ## addon 与组件的接缝
-- 顶部标签条的 addon 挂载锚点是 `<mdui-tabs data-sa-tab-list>`，兼容层在 `scratch-gui/src/addons/api.js`（`resolveAddonSelector` / `getTabStrip()`）；来历见 `scratch-gui/docs/addons-tablist-selector-proposal.md`。
-- 对话框解剖与具名 slot 的硬约束写在 `scratch-gui/src/components/modal/modal.css` 文件头，逐条对照见 `scratch-gui/docs/md3-dialogs-audit.md`。
+- 顶部标签条使用 react-tabs 的原生 `ul` / `li`，addon 直接匹配现有 tab-list 类名；旧 MDUI 锚点兼容方案保留在 `scratch-gui/docs/addons-tablist-selector-proposal.md`，仅作历史参考。
+- 当前对话框由 `scratch-gui/src/components/modal/modal.jsx` 的 react-modal 与 `scratch-gui/src/components/modal/modal.css` 实现；旧具名 slot 规则见历史 `scratch-gui/docs/md3-dialogs-audit.md`。

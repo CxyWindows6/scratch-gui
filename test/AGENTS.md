@@ -4,7 +4,7 @@
 
 ## 测试栈事实
 - 测试跑在 Node 内置的 `node:test` 上：`register-hooks.mjs` 预加载钩子，`npm run test:unit` = `node --import ./test/register-hooks.mjs --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test "test/**/*.test.mjs"`。
-- 现存用例文件：`addons-settings.test.mjs`（覆盖 `scratch-gui/src/addons/settings-store.js` 与 addon 清单的行为）。
+- 现存用例文件：`addons-settings.test.mjs`（覆盖 `scratch-gui/src/addons/settings-store.js` 与 addon 清单的行为）、`native-ui-regressions.test.mjs`（覆盖原生菜单、自定义颜色与主题持久化的行为）。
 - 断言用 `node:assert`（`assert.strictEqual`、`assert.deepStrictEqual`、`assert.throws`）。
 - 2026-11 同步上游时，测试栈从 Jest 29 + Enzyme 3 迁到 `node:test`；旧快照与浏览器集成测试随上游提交退场。写组件级测试时按 `node:test` + `node:assert` 组织。
 

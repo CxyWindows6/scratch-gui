@@ -3,44 +3,19 @@
 
 /* @todo: refactor this class name, and component: `sprite-selector` to `sprite` */
 
-/*
- * Sprite / costume / sound card. ONE component serves all three call sites
- * (sprite-list.jsx:80, asset-panel/selector.jsx:66, backpack.jsx:127), so a fix
- * here lands on the sprite grid and on the costume + sound lists at once.
- *
- * Outer corner: 16dp, the MD3 "large" corner, via the panel alias.
- *
- * IMPORTANT -- nested corner geometry (the bug this block documents):
- * this card declares NO padding, so its children are flush with the card box.
- * MD3 requires `inner radius = outer radius - inset`; with inset = 0 the inner
- * radius must EQUAL the outer one. .sprite-info below is the bottom plate and it
- * paints a filled background when the card is selected, so its bottom corners
- * must be 16dp as well. They were 4dp -- the value that would be right only if
- * the plate were inset by 12dp. Being flush, its nearly square corners cut
- * across the card's 16dp arc, which is the "sharp inner rectangle" in the report.
- *
- * Scope note: this task fixes the radius geometry only. The plate's text is
- * still on legacy sizes (0.625rem / 0.5rem, the latter below the 11px MD3
- * floor) and was deliberately left alone here -- raising it grows the plate by
- * ~6-10px and would shrink the thumbnail row, so it needs its own change with a
- * layout check rather than a drive-by edit.
- *
- * Note we deliberately do NOT fix this with `overflow: hidden` on the card:
- * .delete-button is positioned at -.625rem OUTSIDE the top-right corner and
- * would be clipped away. Matching the radius is both the MD3-correct fix and the
- * one that keeps the floating delete button visible.
- */
+/* Keep the flush name plate corners aligned with the card without clipping
+   the delete button that protrudes outside its top corner. */
 .sprite-selector-item {
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     position: relative;
 
-    font-family: Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-size: 0.8rem;
-    color: rgb(var(--surge-color-on-surface));
+    color: $text-primary;
     border: none;
-    border-radius: var(--surge-radius-panel);
+    border-radius: $space;
 
     text-align: center;
     cursor: pointer;
@@ -49,12 +24,12 @@
 }
 
 .sprite-selector-item.is-selected {
-    box-shadow: 0px 0px 0px 4px rgba(var(--surge-color-primary), 0.2);
-    background: rgb(var(--surge-color-surface-container-high));
+    box-shadow: 0px 0px 0px 4px $looks-transparent;
+    background: $ui-white;
 }
 
 .sprite-selector-item:hover {
-    background: rgb(var(--surge-color-surface-container-high));
+    background: $ui-white;
 }
 
 .sprite-selector-item:hover .sprite-image, .is-selected .sprite-image {
@@ -85,21 +60,14 @@
     max-height: 32px;
 }
 
-/*
- * Bottom name plate. Flush with the card's bottom edge (the card has no
- * padding), so its bottom corners must match the card's outer radius exactly:
- * inner = outer - inset = 16dp - 0 = 16dp. See the geometry note above.
- *
- * Only the BOTTOM corners are rounded -- this plate's top edge is an interior
- * seam, and MD3 keeps interior corners square.
- */
+/* The name plate is flush with the card, so their bottom corners must match. */
 .sprite-info {
-    padding: var(--surge-space-1);
-    border-bottom-left-radius: var(--surge-radius-panel);
-    border-bottom-right-radius: var(--surge-radius-panel);
+    padding: 0.25rem;
+    border-bottom-left-radius: $space;
+    border-bottom-right-radius: $space;
 
     font-size: 0.625rem;
-    color: rgb(var(--surge-color-on-surface));
+    color: $text-primary;
     user-select: none;
 }
 
@@ -117,12 +85,11 @@
 .sprite-details {
     margin-top: 0.125rem;
     font-size: 0.5rem;
-    color: rgb(var(--surge-color-on-surface-variant));
 }
 
 .is-selected .sprite-info {
-    background: rgb(var(--surge-color-primary-container));
-    color: rgb(var(--surge-color-on-primary-container));
+    background: $looks-secondary;
+    color: #ffffff;
 }
 
 .delete-button {

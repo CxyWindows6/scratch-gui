@@ -2,7 +2,6 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import styles from './fonts-modal.css';
 import bindAll from 'lodash.bindall';
-import {MduiTextField} from '../../lib/mdui';
 
 // TODO: is this something to localize?
 const QUICK_BROWN_FOX = 'The quick brown fox jumps over the lazy dog.';
@@ -26,12 +25,11 @@ class FontPlayground extends React.Component {
 
     render () {
         return (
-            <MduiTextField
-                variant="outlined"
+            <textarea
                 rows={4}
                 className={styles.fontPlayground}
                 value={this.state.value}
-                onInput={this.handleChange}
+                onChange={this.handleChange}
                 placeholder={QUICK_BROWN_FOX}
                 style={{
                     fontFamily: this.props.family

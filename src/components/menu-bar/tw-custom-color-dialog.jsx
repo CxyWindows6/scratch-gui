@@ -3,13 +3,7 @@ import React from 'react';
 import {defineMessages, FormattedMessage, injectIntl, intlShape} from 'react-intl';
 import bindAll from 'lodash.bindall';
 
-import {MduiButton, MduiDialog, MduiTextField} from '../../lib/mdui';
-import {
-    clearSurgeCustomColor,
-    getCustomSeedColor,
-    getSurgePalette,
-    setSurgeCustomColor
-} from '../../lib/mdui-theme';
+import Button from '../button/button.jsx';
 import styles from './tw-custom-color-dialog.css';
 
 const messages = defineMessages({
@@ -85,52 +79,27 @@ const toPickerValue = value => {
     return `#${full.toLowerCase()}`;
 };
 
-/**
- * The custom theme colour picker.
- *
- * Design note: the colour control is a NATIVE <input type="color">. mdui ships no
- * colour picker, and Material Design 3 does not specify one, so there is no
- * in-house component to follow. The native control brings its own eyedropper,
- * gamut surface and hex entry, and behaves consistently across platforms. A
- * hand-drawn HSV panel would have to re-implement keyboard accessibility, contrast
- * feedback and gamut clamping to match it. If an MD3-styled panel is wanted later
- * it can be built from mdui-slider without disturbing this component's contract.
- *
- * The dialog renders its own <mdui-dialog> rather than reusing components/modal,
- * because that component owns project-level modal chrome (header image, help
- * button, fullscreen handling) that a colour picker has no use for; it does reuse
- * the same MD3 metrics (extra-large corner, level-3 elevation, scrim overlay).
- */
+// A native dialog preserves the independent custom accent setting without a UI library.
 class CustomColorDialog extends React.Component {
     constructor (props) {
         super(props);
         bindAll(this, [
             'handleApply',
+            'handleBackdropClick',
             'handleCancel',
             'handleHexChange',
-            'handleOpen',
             'handlePickerChange',
             'handleReset'
         ]);
-        const initial = getCustomSeedColor() || FALLBACK_COLOR;
+        const initial = props.color || FALLBACK_COLOR;
         this.state = {
             color: toPickerValue(initial),
             hexInput: toPickerValue(initial),
             invalid: false
         };
     }
-    /**
-     * Reset the controls each time the dialog opens.
-     *
-     * Driven by mdui-dialog's own `open` event rather than by componentDidUpdate:
-     * the event marks the exact moment the user is about to see the controls, and
-     * writing state there is an ordinary event handler rather than a derived-state
-     * write during an update. Reopening must show the colour currently in effect,
-     * not whatever was typed and then cancelled last time.
-     */
-    handleOpen () {
-        const current = toPickerValue(getCustomSeedColor() || FALLBACK_COLOR);
-        this.setState({color: current, hexInput: current, invalid: false});
+    componentDidMount () {
+        if (this.dialog && this.props.open) this.dialog.showModal();
     }
     handlePickerChange (event) {
         const value = event.target.value;
@@ -146,38 +115,44 @@ class CustomColorDialog extends React.Component {
     }
     handleApply () {
         if (this.state.invalid) return;
-        setSurgeCustomColor(this.state.hexInput || this.state.color);
-        this.props.onRequestClose();
+        this.props.onApply(toPickerValue(this.state.hexInput || this.state.color));
     }
     handleReset () {
-        clearSurgeCustomColor();
-        this.props.onRequestClose();
+        this.props.onReset();
+    }
+    handleBackdropClick (event) {
+        if (event.target !== event.currentTarget) return;
+        const {left, right, top, bottom} = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+            this.handleCancel();
+        }
     }
     handleCancel () {
         this.props.onRequestClose();
     }
     render () {
-        const {intl, open} = this.props;
+        const {intl, isCustomActive} = this.props;
         const {color, hexInput, invalid} = this.state;
-        const isCustomActive = getSurgePalette() === 'custom';
         return (
-            <MduiDialog
+            <dialog
+                // eslint-disable-next-line react/jsx-no-bind
+                ref={element => {
+                    this.dialog = element;
+                }}
                 dir={intl.locale.indexOf('ar') === 0 || intl.locale.indexOf('he') === 0 ? 'rtl' : 'ltr'}
-                open={open}
-                closeOnEsc
-                closeOnOverlayClick
-                onOpen={this.handleOpen}
-                onClosed={this.handleCancel}
+                aria-labelledby="custom-color-title"
+                onCancel={this.handleCancel}
+                onClick={this.handleBackdropClick}
+                onClose={this.handleCancel}
                 className={styles.dialog}
             >
                 <div
-                    slot="headline"
+                    id="custom-color-title"
                     className={styles.headline}
                 >
                     <FormattedMessage {...messages.headline} />
                 </div>
                 <div
-                    slot="description"
                     className={styles.description}
                 >
                     <FormattedMessage {...messages.description} />
@@ -198,15 +173,23 @@ class CustomColorDialog extends React.Component {
                             onChange={this.handlePickerChange}
                         />
                     </div>
-                    <MduiTextField
-                        className={styles.hexField}
-                        label={intl.formatMessage(messages.hexLabel)}
-                        placeholder={intl.formatMessage(messages.hexPlaceholder)}
-                        value={hexInput}
-                        error={invalid}
-                        helper={invalid ? intl.formatMessage(messages.invalidColor) : ''}
-                        onInput={this.handleHexChange}
-                    />
+                    <label className={styles.hexField}>
+                        <FormattedMessage {...messages.hexLabel} />
+                        <input
+                            type="text"
+                            placeholder={intl.formatMessage(messages.hexPlaceholder)}
+                            value={hexInput}
+                            aria-invalid={invalid}
+                            {...(invalid ? {'aria-describedby': 'custom-color-error'} : {})}
+                            onChange={this.handleHexChange}
+                        />
+                    </label>
+                    {invalid && <div
+                        id="custom-color-error"
+                        role="alert"
+                    >
+                        <FormattedMessage {...messages.invalidColor} />
+                    </div>}
                     <div className={styles.previewRow}>
                         <span className={styles.previewLabel}>
                             <FormattedMessage {...messages.preview} />
@@ -217,36 +200,34 @@ class CustomColorDialog extends React.Component {
                         />
                     </div>
                 </div>
-                <MduiButton
-                    slot="action"
-                    variant="text"
+                <Button
                     disabled={!isCustomActive}
                     onClick={this.handleReset}
                 >
                     <FormattedMessage {...messages.reset} />
-                </MduiButton>
-                <MduiButton
-                    slot="action"
-                    variant="text"
+                </Button>
+                <Button
                     onClick={this.handleCancel}
                 >
                     <FormattedMessage {...messages.cancel} />
-                </MduiButton>
-                <MduiButton
-                    slot="action"
-                    variant="filled"
+                </Button>
+                <Button
                     disabled={invalid}
                     onClick={this.handleApply}
                 >
                     <FormattedMessage {...messages.apply} />
-                </MduiButton>
-            </MduiDialog>
+                </Button>
+            </dialog>
         );
     }
 }
 
 CustomColorDialog.propTypes = {
     intl: intlShape.isRequired,
+    color: PropTypes.string,
+    isCustomActive: PropTypes.bool,
+    onApply: PropTypes.func.isRequired,
+    onReset: PropTypes.func.isRequired,
     onRequestClose: PropTypes.func.isRequired,
     open: PropTypes.bool
 };

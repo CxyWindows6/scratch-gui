@@ -1,9 +1,20 @@
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
+import {defineMessages, injectIntl, intlShape} from 'react-intl';
 
-import {MduiTextField} from '../../lib/mdui';
+import TWRenderRecoloredImage from '../../lib/tw-recolor/render.jsx';
+import filterIcon from '!../../lib/tw-recolor/build!./icon--filter.svg';
+import xIcon from '!../../lib/tw-recolor/build!./icon--x.svg';
 import styles from './filter.css';
+
+const messages = defineMessages({
+    close: {
+        defaultMessage: 'Close',
+        description: 'Accessible label for the close button',
+        id: 'gui.closeButton.close'
+    }
+});
 
 const FilterComponent = props => {
     const {
@@ -20,17 +31,30 @@ const FilterComponent = props => {
                 [styles.isActive]: filterQuery.length > 0
             })}
         >
-            <MduiTextField
-                variant="outlined"
-                icon="search"
+            <TWRenderRecoloredImage
+                className={styles.filterIcon}
+                src={filterIcon}
+            />
+            <input
                 className={classNames(styles.filterInput, inputClassName)}
                 placeholder={placeholderText}
+                aria-label={placeholderText}
                 type="text"
                 value={filterQuery}
-                onInput={onChange}
-                clearable
-                onClear={onClear}
+                onChange={onChange}
             />
+            <button
+                type="button"
+                aria-label={props.intl.formatMessage(messages.close)}
+                tabIndex={filterQuery.length > 0 ? 0 : -1}
+                className={styles.xIconWrapper}
+                onClick={onClear}
+            >
+                <TWRenderRecoloredImage
+                    className={styles.xIcon}
+                    src={xIcon}
+                />
+            </button>
         </div>
     );
 };
@@ -39,6 +63,7 @@ FilterComponent.propTypes = {
     className: PropTypes.string,
     filterQuery: PropTypes.string,
     inputClassName: PropTypes.string,
+    intl: intlShape.isRequired,
     onChange: PropTypes.func,
     onClear: PropTypes.func,
     placeholderText: PropTypes.string
@@ -46,4 +71,4 @@ FilterComponent.propTypes = {
 FilterComponent.defaultProps = {
     placeholderText: 'Search'
 };
-export default FilterComponent;
+export default injectIntl(FilterComponent);

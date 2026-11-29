@@ -85,15 +85,7 @@ import SeeInsideButton from './tw-see-inside.jsx';
 import {notScratchDesktop} from '../../lib/isScratchDesktop.js';
 import {APP_NAME} from '../../lib/brand.js';
 
-import {
-    MduiButton,
-    MduiDivider,
-    MduiDropdown,
-    MduiIcon,
-    MduiIconButton,
-    MduiMenu,
-    MduiMenuItem
-} from '../../lib/mdui';
+import MenuBarMenu, {Dropdown, MenuButton, MenuDivider, MenuItem} from './menu-bar-menu.jsx';
 
 
 const twMessages = defineMessages({
@@ -152,7 +144,7 @@ MenuBarItemTooltip.propTypes = {
 };
 
 const AboutButton = props => (
-    <MduiIconButton
+    <MenuButton
         icon="help"
         aria-label={props.ariaLabel}
         onClick={props.onClick}
@@ -164,16 +156,19 @@ AboutButton.propTypes = {
     onClick: PropTypes.func.isRequired
 };
 
-// Unlike <MenuItem href="">, this uses an actual <a> (rendered by mdui-menu-item's href support)
+// External links retain normal browser new-tab and modifier-key behavior.
 const MenuItemLink = props => (
-    <MduiMenuItem
-        href={props.href}
-        rel="noreferrer"
-        target="_blank"
-        onClick={props.onClick}
-    >
-        {props.children}
-    </MduiMenuItem>
+    <li className={styles.actionItem}>
+        <a
+            className={styles.menuAction}
+            href={props.href}
+            rel="noreferrer"
+            target="_blank"
+            onClick={props.onClick}
+        >
+            {props.children}
+        </a>
+    </li>
 );
 
 MenuItemLink.propTypes = {
@@ -204,26 +199,9 @@ class MenuBar extends React.Component {
             'restoreOptionMessage',
             'handleErrorsLinkClick',
             'updateAlignment',
-            'handleResize',
-            'handleFileMenuOpened',
-            'handleFileMenuClosed',
-            'handleEditMenuOpened',
-            'handleEditMenuClosed',
-            'handleModeMenuOpened',
-            'handleModeMenuClosed',
-            'handleErrorsMenuOpened',
-            'handleErrorsMenuClosed',
-            'handleAboutMenuOpened',
-            'handleAboutMenuClosed',
-            'setErrorsDropdownRef',
-            'setAboutDropdownRef'
+            'handleResize'
         ]);
         this.menuBarInnerRef = React.createRef();
-        this.fileDropdownRef = React.createRef();
-        this.editDropdownRef = React.createRef();
-        this.modeDropdownRef = React.createRef();
-        this.errorsDropdownRef = null;
-        this.aboutDropdownRef = null;
     }
     componentDidMount () {
         document.addEventListener('keydown', this.handleKeyPress);
@@ -237,7 +215,6 @@ class MenuBar extends React.Component {
         if (prevProps.menuBarAlignment !== this.props.menuBarAlignment) {
             this.updateAlignment(this.props.menuBarAlignment, true);
         }
-        this.syncMenuDropdowns(prevProps);
     }
     componentWillUnmount () {
         document.removeEventListener('keydown', this.handleKeyPress);
@@ -247,62 +224,6 @@ class MenuBar extends React.Component {
     // Defined as an instance property so componentDidMount and
     // componentWillUnmount subscribe and unsubscribe the same instance.
     handleThrottledResize = throttle(() => this.handleResize(), 200);
-    // Push Redux open state changes into the mdui-dropdown elements
-    // (the dropdowns manage their own visual state, so this only fires on
-    // programmatic changes such as sibling menu collapsing). The opened/closed
-    // events are bound declaratively via the MduiDropdown wrapper's
-    // onOpened/onClosed props, so no manual addEventListener glue is needed.
-    syncMenuDropdowns (prevProps) {
-        const sync = (ref, wasOpen, isOpen) => {
-            const element = ref && ref.current;
-            if (element && wasOpen !== isOpen) element.open = isOpen;
-        };
-        sync(this.fileDropdownRef, prevProps.fileMenuOpen, this.props.fileMenuOpen);
-        sync(this.editDropdownRef, prevProps.editMenuOpen, this.props.editMenuOpen);
-        sync(this.modeDropdownRef, prevProps.modeMenuOpen, this.props.modeMenuOpen);
-        if (this.errorsDropdownRef && prevProps.errorsMenuOpen !== this.props.errorsMenuOpen) {
-            this.errorsDropdownRef.open = this.props.errorsMenuOpen;
-        }
-        if (this.aboutDropdownRef && prevProps.aboutMenuOpen !== this.props.aboutMenuOpen) {
-            this.aboutDropdownRef.open = this.props.aboutMenuOpen;
-        }
-    }
-    handleFileMenuOpened () {
-        if (!this.props.fileMenuOpen) this.props.onClickFile();
-    }
-    handleFileMenuClosed () {
-        if (this.props.fileMenuOpen) this.props.onRequestCloseFile();
-    }
-    handleEditMenuOpened () {
-        if (!this.props.editMenuOpen) this.props.onClickEdit();
-    }
-    handleEditMenuClosed () {
-        if (this.props.editMenuOpen) this.props.onRequestCloseEdit();
-    }
-    handleModeMenuOpened () {
-        if (!this.props.modeMenuOpen) this.props.onClickMode();
-    }
-    handleModeMenuClosed () {
-        if (this.props.modeMenuOpen) this.props.onRequestCloseMode();
-    }
-    handleErrorsMenuOpened () {
-        if (!this.props.errorsMenuOpen) this.props.onClickErrors();
-    }
-    handleErrorsMenuClosed () {
-        if (this.props.errorsMenuOpen) this.props.onRequestCloseErrors();
-    }
-    handleAboutMenuOpened () {
-        if (!this.props.aboutMenuOpen) this.props.onRequestOpenAbout();
-    }
-    handleAboutMenuClosed () {
-        if (this.props.aboutMenuOpen) this.props.onRequestCloseAbout();
-    }
-    setErrorsDropdownRef (element) {
-        this.errorsDropdownRef = element;
-    }
-    setAboutDropdownRef (element) {
-        this.aboutDropdownRef = element;
-    }
     updateAlignment (alignment, animate) {
         const inner = this.menuBarInnerRef.current;
         if (!inner) return;
@@ -419,11 +340,7 @@ class MenuBar extends React.Component {
             }
         }
     }
-    // MD3 single-select mode menu: the active row is driven by the menu's
-    // `value` (mdui paints it with the primary state layer plus a trailing
-    // check). Time travel has five possible modes and this menu only offers
-    // two of them, so "neither row is active" is a real state and must stay
-    // unselected instead of defaulting to one of the rows.
+    // Modes not offered in this menu must leave both rows unselected.
     getActiveMode () {
         if (this.props.modeNow) return 'NOW';
         if (this.props.mode2020) return '2020';
@@ -541,30 +458,29 @@ class MenuBar extends React.Component {
         // each item must have a 'title' FormattedMessage and a 'handleClick' function
         // generate a menu with items for each object in the array
         return (
-            <MduiDropdown
-                ref={this.setAboutDropdownRef}
-                placement={this.props.isRtl ? 'bottom-start' : 'bottom-end'}
-                onOpened={this.handleAboutMenuOpened}
-                onClosed={this.handleAboutMenuClosed}
+            <Dropdown
+                open={this.props.aboutMenuOpen}
+                place={this.props.isRtl ? 'right' : 'left'}
+                onOpen={this.props.onRequestOpenAbout}
+                onClose={this.props.onRequestCloseAbout}
             >
-                <MduiIconButton
-                    slot="trigger"
+                <MenuButton
                     icon="help"
                     aria-label={this.props.intl.formatMessage(twMessages.help)}
                 />
-                <MduiMenu>
+                <MenuBarMenu>
                     {
                         onClickAbout.map(itemProps => (
-                            <MduiMenuItem
+                            <MenuItem
                                 key={itemProps.title}
                                 onClick={this.wrapAboutMenuCallback(itemProps.onClick)}
                             >
                                 {itemProps.title}
-                            </MduiMenuItem>
+                            </MenuItem>
                         ))
                     }
-                </MduiMenu>
-            </MduiDropdown>
+                </MenuBarMenu>
+            </Dropdown>
         );
     }
     wrapAboutMenuCallback (callback) {
@@ -603,8 +519,7 @@ class MenuBar extends React.Component {
             />
         );
         const remixButton = (
-            <MduiButton
-                variant="filled"
+            <MenuButton
                 icon="sync"
                 className={classNames(
                     styles.menuBarButton,
@@ -613,7 +528,7 @@ class MenuBar extends React.Component {
                 onClick={this.handleClickRemix}
             >
                 {remixMessage}
-            </MduiButton>
+            </MenuButton>
         );
         // Show the About button only if we have a handler for it (like in the desktop app)
         const aboutButton = this.buildAboutMenu(this.props.onClickAbout);
@@ -632,18 +547,17 @@ class MenuBar extends React.Component {
                     <div className={styles.mainMenu}>
                         <div className={styles.fileGroup}>
                             {this.props.errors.length > 0 && <div>
-                                <MduiDropdown
-                                    ref={this.setErrorsDropdownRef}
-                                    placement={this.props.isRtl ? 'bottom-end' : 'bottom-start'}
-                                    onOpened={this.handleErrorsMenuOpened}
-                                    onClosed={this.handleErrorsMenuClosed}
+                                <Dropdown
+                                    open={this.props.errorsMenuOpen}
+                                    place={this.props.isRtl ? 'left' : 'right'}
+                                    onOpen={this.props.onClickErrors}
+                                    onClose={this.props.onRequestCloseErrors}
                                 >
-                                    <MduiIconButton
-                                        slot="trigger"
+                                    <MenuButton
                                         icon="warning"
                                         aria-label={this.props.intl.formatMessage(twMessages.compilerWarnings)}
                                     />
-                                    <MduiMenu>
+                                    <MenuBarMenu>
                                         <MenuItemLink
                                             href="https://scratch.mit.edu/users/GarboMuffin/#comments"
                                             onClick={this.handleErrorsLinkClick}
@@ -664,17 +578,17 @@ class MenuBar extends React.Component {
                                                 id="tw.menuBar.reportError2"
                                             />
                                         </MenuItemLink>
-                                        <MduiDivider />
+                                        <MenuDivider />
                                         {this.props.errors.map(({id, sprite, error}) => (
-                                            <MduiMenuItem key={id}>
+                                            <MenuItem key={id}>
                                                 {this.props.intl.formatMessage(twMessages.compileError, {
                                                     sprite,
                                                     error
                                                 })}
-                                            </MduiMenuItem>
+                                            </MenuItem>
                                         ))}
-                                    </MduiMenu>
-                                </MduiDropdown>
+                                    </MenuBarMenu>
+                                </Dropdown>
                             </div>}
                             {(this.props.canChangeTheme || this.props.canChangeLanguage) && (<SettingsMenu
                                 canChangeLanguage={this.props.canChangeLanguage}
@@ -694,26 +608,16 @@ class MenuBar extends React.Component {
                                 settingsMenuOpen={this.props.settingsMenuOpen}
                             />)}
                             {(this.props.canManageFiles) && (
-                                <MduiDropdown
-                                    ref={this.fileDropdownRef}
-                                    placement={this.props.isRtl ? 'bottom-end' : 'bottom-start'}
-                                    onOpened={this.handleFileMenuOpened}
-                                    onClosed={this.handleFileMenuClosed}
+                                <Dropdown
+                                    open={this.props.fileMenuOpen}
+                                    place={this.props.isRtl ? 'left' : 'right'}
+                                    onOpen={this.props.onClickFile}
+                                    onClose={this.props.onRequestCloseFile}
                                 >
-                                    <MduiButton
-                                        slot="trigger"
-                                        variant="text"
+                                    <MenuButton
                                         icon="folder_open"
                                         className={styles.menuBarItem}
                                     >
-                                        {/* The slotted icon shadows the `icon` fallback so it can be
-                                            aria-hidden: the ligature codename (e.g. "folder_open")
-                                            must not leak into the button's accessible name. */}
-                                        <MduiIcon
-                                            slot="icon"
-                                            name="folder_open"
-                                            ariaHidden="true"
-                                        />
                                         <span className={styles.collapsibleLabel}>
                                             <FormattedMessage
                                                 defaultMessage="文件"
@@ -721,15 +625,15 @@ class MenuBar extends React.Component {
                                                 id="gui.menuBar.file"
                                             />
                                         </span>
-                                    </MduiButton>
-                                    <MduiMenu>
-                                        <MduiMenuItem
+                                    </MenuButton>
+                                    <MenuBarMenu>
+                                        <MenuItem
                                             onClick={this.handleClickNew}
                                         >
                                             {newProjectMessage}
-                                        </MduiMenuItem>
+                                        </MenuItem>
                                         {this.props.onClickNewWindow && (
-                                            <MduiMenuItem
+                                            <MenuItem
                                                 onClick={this.handleClickNewWindow}
                                             >
                                                 <FormattedMessage
@@ -738,33 +642,33 @@ class MenuBar extends React.Component {
                                                     description="Part of desktop app. Menu bar item that creates a new window."
                                                     id="tw.menuBar.newWindow"
                                                 />
-                                            </MduiMenuItem>
+                                            </MenuItem>
                                         )}
                                         {(this.props.canSave || this.props.canCreateCopy || this.props.canRemix) && (
                                             <React.Fragment>
                                                 {this.props.canSave && (
-                                                    <MduiMenuItem onClick={this.handleClickSave}>
+                                                    <MenuItem onClick={this.handleClickSave}>
                                                         {saveNowMessage}
-                                                    </MduiMenuItem>
+                                                    </MenuItem>
                                                 )}
                                                 {this.props.canCreateCopy && (
-                                                    <MduiMenuItem onClick={this.handleClickSaveAsCopy}>
+                                                    <MenuItem onClick={this.handleClickSaveAsCopy}>
                                                         {createCopyMessage}
-                                                    </MduiMenuItem>
+                                                    </MenuItem>
                                                 )}
                                                 {this.props.canRemix && (
-                                                    <MduiMenuItem onClick={this.handleClickRemix}>
+                                                    <MenuItem onClick={this.handleClickRemix}>
                                                         {remixMessage}
-                                                    </MduiMenuItem>
+                                                    </MenuItem>
                                                 )}
-                                                <MduiDivider />
+                                                <MenuDivider />
                                             </React.Fragment>
                                         )}
-                                        <MduiMenuItem
+                                        <MenuItem
                                             onClick={this.props.onStartSelectingFileUpload}
                                         >
                                             {this.props.intl.formatMessage(sharedMessages.loadFromComputerTitle)}
-                                        </MduiMenuItem>
+                                        </MenuItem>
                                         <SB3Downloader
                                             showSaveFilePicker={this.props.showSaveFilePicker}
                                         >
@@ -774,7 +678,7 @@ class MenuBar extends React.Component {
                                                         <React.Fragment>
                                                             {extended.name !== null && (
                                                             // eslint-disable-next-line max-len
-                                                                <MduiMenuItem onClick={this.getSaveToComputerHandler(extended.saveToLastFile)}>
+                                                                <MenuItem onClick={this.getSaveToComputerHandler(extended.saveToLastFile)}>
                                                                     <FormattedMessage
                                                                         defaultMessage="保存到 {file}"
                                                                         // eslint-disable-next-line max-len
@@ -784,21 +688,21 @@ class MenuBar extends React.Component {
                                                                             file: extended.name
                                                                         }}
                                                                     />
-                                                                </MduiMenuItem>
+                                                                </MenuItem>
                                                             )}
                                                             {/* eslint-disable-next-line max-len */}
-                                                            <MduiMenuItem onClick={this.getSaveToComputerHandler(extended.saveAsNew)}>
+                                                            <MenuItem onClick={this.getSaveToComputerHandler(extended.saveAsNew)}>
                                                                 <FormattedMessage
                                                                     defaultMessage="另存为..."
                                                                     // eslint-disable-next-line max-len
                                                                     description="Menu bar item to select a new file to save the project as"
                                                                     id="tw.saveAs"
                                                                 />
-                                                            </MduiMenuItem>
+                                                            </MenuItem>
                                                         </React.Fragment>
                                                     )}
                                                     {notScratchDesktop() && (
-                                                        <MduiMenuItem
+                                                        <MenuItem
                                                             onClick={this.getSaveToComputerHandler(downloadProject)}
                                                         >
                                                             {extended.available ? (
@@ -815,15 +719,15 @@ class MenuBar extends React.Component {
                                                                     id="gui.menuBar.downloadToComputer"
                                                                 />
                                                             )}
-                                                        </MduiMenuItem>
+                                                        </MenuItem>
                                                     )}
                                                 </React.Fragment>
                                             )}
                                         </SB3Downloader>
                                         {this.props.onClickPackager && (
                                             <React.Fragment>
-                                                <MduiDivider />
-                                                <MduiMenuItem
+                                                <MenuDivider />
+                                                <MenuItem
                                                     onClick={this.handleClickPackager}
                                                 >
                                                     <FormattedMessage
@@ -832,37 +736,30 @@ class MenuBar extends React.Component {
                                                         description="Menu bar item to open the current project in the packager"
                                                         id="tw.menuBar.package"
                                                     />
-                                                </MduiMenuItem>
+                                                </MenuItem>
                                             </React.Fragment>
                                         )}
-                                        <MduiDivider />
-                                        <MduiMenuItem onClick={this.handleClickRestorePoints}>
+                                        <MenuDivider />
+                                        <MenuItem onClick={this.handleClickRestorePoints}>
                                             <FormattedMessage
                                                 defaultMessage="恢复点"
                                                 description="Menu bar item to manage restore points"
                                                 id="tw.menuBar.restorePoints"
                                             />
-                                        </MduiMenuItem>
-                                    </MduiMenu>
-                                </MduiDropdown>
+                                        </MenuItem>
+                                    </MenuBarMenu>
+                                </Dropdown>
                             )}
-                            <MduiDropdown
-                                ref={this.editDropdownRef}
-                                placement={this.props.isRtl ? 'bottom-end' : 'bottom-start'}
-                                onOpened={this.handleEditMenuOpened}
-                                onClosed={this.handleEditMenuClosed}
+                            <Dropdown
+                                open={this.props.editMenuOpen}
+                                place={this.props.isRtl ? 'left' : 'right'}
+                                onOpen={this.props.onClickEdit}
+                                onClose={this.props.onRequestCloseEdit}
                             >
-                                <MduiButton
-                                    slot="trigger"
-                                    variant="text"
+                                <MenuButton
                                     icon="edit"
                                     className={styles.menuBarItem}
                                 >
-                                    <MduiIcon
-                                        slot="icon"
-                                        name="edit"
-                                        ariaHidden="true"
-                                    />
                                     <span className={styles.collapsibleLabel}>
                                         <FormattedMessage
                                             defaultMessage="编辑"
@@ -870,21 +767,21 @@ class MenuBar extends React.Component {
                                             id="gui.menuBar.edit"
                                         />
                                     </span>
-                                </MduiButton>
-                                <MduiMenu>
+                                </MenuButton>
+                                <MenuBarMenu>
                                     {this.props.isPlayerOnly ? null : (
                                         <DeletionRestorer>{(handleRestore, {restorable, deletedItem}) => (
-                                            <MduiMenuItem
+                                            <MenuItem
                                                 disabled={!restorable}
                                                 onClick={this.handleRestoreOption(handleRestore)}
                                             >
                                                 {this.restoreOptionMessage(deletedItem)}
-                                            </MduiMenuItem>
+                                            </MenuItem>
                                         )}</DeletionRestorer>
                                     )}
-                                    <MduiDivider />
+                                    <MenuDivider />
                                     <TurboMode>{(toggleTurboMode, {turboMode}) => (
-                                        <MduiMenuItem onClick={toggleTurboMode}>
+                                        <MenuItem onClick={toggleTurboMode}>
                                             {turboMode ? (
                                                 <FormattedMessage
                                                     defaultMessage="关闭加速模式"
@@ -898,10 +795,10 @@ class MenuBar extends React.Component {
                                                     id="gui.menuBar.turboModeOn"
                                                 />
                                             )}
-                                        </MduiMenuItem>
+                                        </MenuItem>
                                     )}</TurboMode>
                                     <FramerateChanger>{(changeFramerate, {framerate}) => (
-                                        <MduiMenuItem onClick={changeFramerate}>
+                                        <MenuItem onClick={changeFramerate}>
                                             {framerate === 60 ? (
                                                 <FormattedMessage
                                                     defaultMessage="关闭60帧模式"
@@ -915,20 +812,20 @@ class MenuBar extends React.Component {
                                                     id="tw.menuBar.60on"
                                                 />
                                             )}
-                                        </MduiMenuItem>
+                                        </MenuItem>
                                     )}</FramerateChanger>
                                     <ChangeUsername>{changeUsername => (
-                                        <MduiMenuItem onClick={changeUsername}>
+                                        <MenuItem onClick={changeUsername}>
                                             <FormattedMessage
                                                 defaultMessage="修改用户名"
                                                 description="Menu bar item for changing the username"
                                                 id="tw.menuBar.changeUsername"
                                             />
-                                        </MduiMenuItem>
+                                        </MenuItem>
                                     )}</ChangeUsername>
                                     {/* eslint-disable-next-line max-len */}
                                     <CloudVariablesToggler>{(toggleCloudVariables, {enabled, canUseCloudVariables}) => (
-                                        <MduiMenuItem
+                                        <MenuItem
                                             disabled={!canUseCloudVariables}
                                             onClick={toggleCloudVariables}
                                         >
@@ -954,28 +851,26 @@ class MenuBar extends React.Component {
                                                     id="tw.menuBar.cloudUnavailable"
                                                 />
                                             )}
-                                        </MduiMenuItem>
+                                        </MenuItem>
                                     )}</CloudVariablesToggler>
-                                    <MduiDivider />
-                                    <MduiMenuItem onClick={this.props.onClickSettingsModal}>
+                                    <MenuDivider />
+                                    <MenuItem onClick={this.props.onClickSettingsModal}>
                                         <FormattedMessage
                                             defaultMessage="高级设置"
                                             description="Menu bar item for advanced settings"
                                             id="tw.menuBar.moreSettings"
                                         />
-                                    </MduiMenuItem>
-                                </MduiMenu>
-                            </MduiDropdown>
+                                    </MenuItem>
+                                </MenuBarMenu>
+                            </Dropdown>
                             {this.props.isTotallyNormal && (
-                                <MduiDropdown
-                                    ref={this.modeDropdownRef}
-                                    placement={this.props.isRtl ? 'bottom-end' : 'bottom-start'}
-                                    onOpened={this.handleModeMenuOpened}
-                                    onClosed={this.handleModeMenuClosed}
+                                <Dropdown
+                                    open={this.props.modeMenuOpen}
+                                    place={this.props.isRtl ? 'left' : 'right'}
+                                    onOpen={this.props.onClickMode}
+                                    onClose={this.props.onRequestCloseMode}
                                 >
-                                    <MduiButton
-                                        slot="trigger"
-                                        variant="text"
+                                    <MenuButton
                                         className={styles.menuBarItem}
                                     >
                                         <FormattedMessage
@@ -983,18 +878,10 @@ class MenuBar extends React.Component {
                                             description="Mode menu item in the menu bar"
                                             id="gui.menuBar.modeMenu"
                                         />
-                                    </MduiButton>
-                                    {/* MD3 menu selection: a single-select menu paints the
-                                        selected row with the primary state layer and a trailing check
-                                        icon, replacing the hand-rolled inline tick + opacity hack. */}
-                                    <MduiMenu
-                                        submenuTrigger="click"
-                                        selects="single"
-                                        value={this.getActiveMode()}
-                                    >
-                                        <MduiMenuItem
-                                            value="NOW"
-                                            selectedIcon="check"
+                                    </MenuButton>
+                                    <MenuBarMenu>
+                                        <MenuItem
+                                            selected={this.getActiveMode() === 'NOW'}
                                             onClick={this.handleSetMode('NOW')}
                                         >
                                             <FormattedMessage
@@ -1002,10 +889,9 @@ class MenuBar extends React.Component {
                                                 description="April fools: resets editor to not have any pranks"
                                                 id="gui.menuBar.normalMode"
                                             />
-                                        </MduiMenuItem>
-                                        <MduiMenuItem
-                                            value="2020"
-                                            selectedIcon="check"
+                                        </MenuItem>
+                                        <MenuItem
+                                            selected={this.getActiveMode() === '2020'}
                                             onClick={this.handleSetMode('2020')}
                                         >
                                             <FormattedMessage
@@ -1013,23 +899,17 @@ class MenuBar extends React.Component {
                                                 description="April fools: Cat blocks mode"
                                                 id="gui.menuBar.caturdayMode"
                                             />
-                                        </MduiMenuItem>
-                                    </MduiMenu>
-                                </MduiDropdown>
+                                        </MenuItem>
+                                    </MenuBarMenu>
+                                </Dropdown>
                             )}
 
                             {this.props.onClickAddonSettings && (
-                                <MduiButton
-                                    variant="text"
+                                <MenuButton
                                     icon="extension"
                                     className={styles.menuBarItem}
                                     onClick={this.props.onClickAddonSettings}
                                 >
-                                    <MduiIcon
-                                        slot="icon"
-                                        name="extension"
-                                        ariaHidden="true"
-                                    />
                                     <span className={styles.collapsibleLabel}>
                                         <FormattedMessage
                                             defaultMessage="插件"
@@ -1037,20 +917,14 @@ class MenuBar extends React.Component {
                                             id="tw.menuBar.addons"
                                         />
                                     </span>
-                                </MduiButton>
+                                </MenuButton>
                             )}
                             {this.props.onClickSettingsModal && (
-                                <MduiButton
-                                    variant="text"
+                                <MenuButton
                                     icon="tune"
                                     className={styles.menuBarItem}
                                     onClick={this.props.onClickSettingsModal}
                                 >
-                                    <MduiIcon
-                                        slot="icon"
-                                        name="tune"
-                                        ariaHidden="true"
-                                    />
                                     <span className={styles.collapsibleLabel}>
                                         <FormattedMessage
                                             defaultMessage="高级"
@@ -1058,7 +932,7 @@ class MenuBar extends React.Component {
                                             id="tw.menuBar.advanced"
                                         />
                                     </span>
-                                </MduiButton>
+                                </MenuButton>
                             )}
                         </div>
 
@@ -1148,7 +1022,7 @@ class MenuBar extends React.Component {
                         </div>
                         {/* tw: add a feedback button */}
                         <div className={styles.menuBarItem}>
-                            <MduiButton
+                            <MenuButton
                                 className={styles.feedbackButton}
                                 onClick={this.props.onClickFeedback}
                             >
@@ -1160,7 +1034,7 @@ class MenuBar extends React.Component {
                                         APP_NAME
                                     }}
                                 />
-                            </MduiButton>
+                            </MenuButton>
                         </div>
 
                     </div>

@@ -1,38 +1,29 @@
+@import "../../css/colors.css";
 @import "../../css/units.css";
 
-/*
-    Inline message: the one-line status text inside other surfaces (stage header,
-    dialogs). MD3 body-small / label-medium, on-surface-variant by default; the
-    warn level uses the error container so it reads as a status chip.
-*/
 .inline-message {
+    color: $menu-bar-foreground;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: var(--surge-space-1, 4px);
-    padding: 0 var(--surge-space-2, 8px);
-    /* Roboto is the MD3 typeface and is already loaded globally (typography.css);
-       the previous Helvetica stack was a legacy scratch-gui leftover. */
-    font-family: Roboto, system-ui, "Noto Sans", sans-serif;
-    font-size: var(--surge-typescale-body-small-size, 12px);
-    line-height: var(--surge-typescale-body-small-line-height, 16px);
-    letter-spacing: var(--surge-typescale-body-small-tracking, 0.4px);
-    color: rgb(var(--surge-color-on-surface-variant, 73, 69, 78));
+    font-size: .8125rem;
+    padding: 0 0.5rem;
     user-select: none;
 }
 
-.success,
+.success {
+    color: $ui-white-dim;
+}
+
 .info {
-    color: rgb(var(--surge-color-on-surface-variant, 73, 69, 78));
+    color: $menu-bar-foreground;
 }
 
 .warn {
-    padding: 0 var(--surge-space-2, 8px);
-    background-color: rgb(var(--surge-color-error-container, 249, 222, 220));
-    color: rgb(var(--surge-color-on-error-container, 65, 14, 11));
-    border-radius: var(--surge-shape-corner-small, 8px);
+    color: $error-light;
 }
 
 .spinner {
-    margin-right: var(--surge-space-1, 4px);
+    margin-right: $space;
 }

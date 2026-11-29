@@ -64,8 +64,7 @@ const base = {
     },
     resolve: {
         symlinks: false,
-        // Resolve extensionless imports (e.g. './make-component' -> .jsx)
-        // used by src/lib/mdui wrappers.
+        // Resolve extensionless JavaScript and JSX imports.
         extensions: ['.js', '.jsx', '.json'],
         alias: {
             'text-encoding$': path.resolve(__dirname, 'src/lib/tw-text-encoder'),
@@ -80,22 +79,7 @@ const base = {
                 path.resolve(__dirname, 'src'),
                 /node_modules[\\/]scratch-[^\\/]+[\\/]src/,
                 /node_modules[\\/]pify/,
-                /node_modules[\\/]@vernier[\\/]godirect/,
-                // mdui + its dependency tree must be transpiled: webpack 4's
-                // acorn 6.4 cannot parse ES2021 logical assignment (??=) used
-                // by @lit/reactive-element.
-                /node_modules[\\/]mdui[\\/]/,
-                /node_modules[\\/]@mdui[\\/]/,
-                /node_modules[\\/]lit[\\/]/,
-                /node_modules[\\/]lit-html[\\/]/,
-                /node_modules[\\/]lit-element[\\/]/,
-                /node_modules[\\/]@lit[\\/]/,
-                /node_modules[\\/]@floating-ui[\\/]/,
-                /node_modules[\\/]@material[\\/]/,
-                /node_modules[\\/]classcat[\\/]/,
-                /node_modules[\\/]ssr-window[\\/]/,
-                /node_modules[\\/]is-promise[\\/]/,
-                /node_modules[\\/]tslib[\\/]/
+                /node_modules[\\/]@vernier[\\/]godirect/
             ],
             options: {
                 // Explicitly disable babelrc so we don't catch various config
@@ -109,46 +93,7 @@ const base = {
             }
         },
         {
-            // mdui / Material Symbols CSS must NOT be processed as CSS Modules.
-            // webpack 4 applies the first matching rule, so this must stay
-            // before the general CSS Modules rule below.
-            //
-            // src/lib/mdui/hit-area.css belongs here for the same reason
-            // src/lib/mdui-theme does: it describes a contract on the HOST element
-            // shared by many components (the MD3 48dp hit area), not the private
-            // styles of one component. Under CSS Modules its class names would be
-            // hashed to hit-area_surge-hit-area_<hash> while the JSX applies the
-            // plain name, so the selectors would match nothing and ::before would
-            // never be generated. Keep it listed in the exclude of the rule below
-            // as well — webpack 4 chains every matching rule, not just the first.
             test: /\.css$/,
-            include: [
-                path.resolve(__dirname, 'node_modules/mdui'),
-                path.resolve(__dirname, 'node_modules/@material-symbols'),
-                path.resolve(__dirname, 'src/lib/mdui-theme'),
-                path.resolve(__dirname, 'src/lib/mdui/hit-area.css')
-            ],
-            use: [{
-                loader: 'style-loader'
-            }, {
-                loader: 'css-loader',
-                options: {
-                    modules: false
-                }
-            }]
-        },
-        {
-            test: /\.css$/,
-            // Exclude mdui / Material Symbols / mdui-theme CSS (handled by the
-            // dedicated rule above; webpack 4 applies every matching rule, so
-            // without this exclude the two rules would stack their loader
-            // chains and break css-loader).
-            exclude: [
-                path.resolve(__dirname, 'node_modules/mdui'),
-                path.resolve(__dirname, 'node_modules/@material-symbols'),
-                path.resolve(__dirname, 'src/lib/mdui-theme'),
-                path.resolve(__dirname, 'src/lib/mdui/hit-area.css')
-            ],
             use: [{
                 loader: 'style-loader'
             }, {

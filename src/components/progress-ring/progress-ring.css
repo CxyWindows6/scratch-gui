@@ -9,10 +9,10 @@
 }
 
 .progress-ring .progress-ring-ring {
-    stroke: rgb(var(--mdui-color-surface-container-highest, 230, 224, 233));
+    stroke: $looks-light-transparent;
 }
 
 .progress-ring .progress-ring-value {
-    stroke: rgb(var(--mdui-color-primary, 103, 80, 164));
+    stroke: $looks-secondary;
     stroke-linecap: round;
 }

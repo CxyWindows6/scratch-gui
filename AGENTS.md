@@ -6,7 +6,7 @@
 Surge Editor 的编辑器应用本体：Scratch 3.0 GUI 的 TurboWarp fork（React 16 + webpack 4）。项目身份、fork 血统、状态机、addon 边界见 `scratch-gui/docs/ProjectOverview.md`。
 
 ## 常驻规则（永远成立）
-- 改 UI 前读根层 `docs/MaterialDesign.md`：mdui v2 是 UI 方向，令牌契约在 `scratch-gui/src/lib/mdui-theme/README.md`。
+- 当前 UI 使用 React 原生控件、react-tabs / react-modal 与 `scratch-gui/src/lib/themes/`；MDUI 包装层与专属主题桥已移除。根层 `docs/MaterialDesign.md` 的 MDUI 约束仅作历史参考，现行事实见 `scratch-gui/docs/ProjectOverview.md`。
 - 构建/测试命令与门禁见根层 `docs/BuildAndVerify.md`；部署/发布/gh-pages 见 `scratch-gui/.dsh/skills/env-network/SKILL.md`。
 - 上游同步、远程与推送策略见根层 `docs/Repositories.md`（本 fork 只推 origin main）。
 - 译文链路见根层 `docs/TranslationPipeline.md`；本仓库消费 fork 包 `@turbowarp/scratch-l10n`。

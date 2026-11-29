@@ -5,7 +5,6 @@ import {FormattedMessage, defineMessages, injectIntl, intlShape} from 'react-int
 import DragConstants from '../../lib/drag-constants';
 import {ComingSoonTooltip} from '../coming-soon/coming-soon.jsx';
 import SpriteSelectorItem from '../../containers/sprite-selector-item.jsx';
-import {MduiButton} from '../../lib/mdui';
 import styles from './backpack.css';
 
 // TODO make sprite selector item not require onClick
@@ -141,8 +140,8 @@ const Backpack = ({
                                     />
                                 ))}
                                 {showMore && (
-                                    <MduiButton
-                                        variant="text"
+                                    <button
+                                        type="button"
                                         className={styles.more}
                                         onClick={onMore}
                                     >
@@ -151,7 +150,7 @@ const Backpack = ({
                                             description="Load more from backpack"
                                             id="gui.backpack.more"
                                         />
-                                    </MduiButton>
+                                    </button>
                                 )}
                             </div>
                         ) : (

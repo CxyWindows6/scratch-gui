@@ -9,7 +9,7 @@
     border-radius: 50%;
     border-width: .1875rem;
     border-style: solid;
-    border-color: rgb(var(--mdui-color-surface-container-high, 236, 230, 240));
+    border-color: $ui-white-transparent-default;
     box-sizing: content-box;
 }
 
@@ -26,7 +26,7 @@
     top: -.1875rem;
     left: -.1875rem;
     border: .1875rem solid transparent;
-    border-top-color: rgb(var(--mdui-color-primary, 103, 80, 164));
+    border-top-color: $ui-white-default;
     animation: spin 1.5s cubic-bezier(0.4, 0.1, 0.4, 1) infinite;
 }
 
@@ -61,31 +61,31 @@
 }
 
 .spinner.success {
-    border-color: rgb(var(--mdui-color-tertiary-container, 255, 216, 228));
+    border-color: $extensions-transparent;
 }
 
 .spinner.success::after {
-    border-top-color: rgb(var(--mdui-color-tertiary, 125, 82, 96));
+    border-top-color: $extensions-primary;
 }
 
 .spinner.warn {
-    border-color: rgb(var(--mdui-color-error-container, 249, 222, 220));
+    border-color: $error-transparent;
 }
 
 .spinner.warn::after {
-    border-top-color: rgb(var(--mdui-color-error, 179, 38, 30));
+    border-top-color: $error-primary;
 }
 
 .spinner.info {
-    border-color: rgb(var(--mdui-color-surface-container-high, 236, 230, 240));
+    border-color: $ui-white-transparent-default;
 }
 .spinner.info::after {
-    border-top-color: rgb(var(--mdui-color-on-surface-variant, 73, 69, 78));
+    border-top-color: $ui-white-default;
 }
 
 .spinner.primary {
-    border-color: rgb(var(--mdui-color-primary-container, 234, 221, 255));
+    border-color: $looks-transparent;
 }
 .spinner.primary::after {
-    border-top-color: rgb(var(--mdui-color-primary, 103, 80, 164));
+    border-top-color: $looks-secondary;
 }

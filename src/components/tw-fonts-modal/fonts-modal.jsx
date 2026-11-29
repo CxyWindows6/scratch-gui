@@ -6,7 +6,7 @@ import Modal from '../../containers/modal.jsx';
 import ManageFont from './manage-font.jsx';
 import AddSystemFont from './add-system-font.jsx';
 import AddCustomFont, {FONT_FORMATS} from './add-custom-font.jsx';
-import {MduiButton} from '../../lib/mdui';
+import Button from '../button/button.jsx';
 import styles from './fonts-modal.css';
 
 const messages = defineMessages({
@@ -27,52 +27,52 @@ const FontModal = props => (
         <div className={styles.body}>
             {props.screen === '' ? (
                 <div className={styles.openButtons}>
-                    <MduiButton
-                        variant="tonal"
+                    <Button
+                        type="button"
                         className={styles.openButton}
                         onClick={props.onOpenSystemFonts}
                     >
-                        <img
+                        <span
+                            aria-hidden="true"
                             className={classNames(styles.openButtonImage, styles.systemImage)}
-                            draggable={false}
                         />
-                        <div className={styles.openButtonText}>
-                            <div className={styles.openButtonTextMain}>
+                        <span className={styles.openButtonText}>
+                            <span className={styles.openButtonTextMain}>
                                 <FormattedMessage
                                     defaultMessage="Add a system font"
                                     description="Part of font management modal"
                                     id="tw.fonts.system1"
                                 />
-                            </div>
-                            <div className={styles.openButtonTextSub}>
+                            </span>
+                            <span className={styles.openButtonTextSub}>
                                 <FormattedMessage
                                     // eslint-disable-next-line max-len
                                     defaultMessage="May work in Scratch, but will not appear correctly for everyone."
                                     description="Part of font management modal"
                                     id="tw.fonts.system2"
                                 />
-                            </div>
-                        </div>
-                    </MduiButton>
+                            </span>
+                        </span>
+                    </Button>
 
-                    <MduiButton
-                        variant="tonal"
+                    <Button
+                        type="button"
                         className={styles.openButton}
                         onClick={props.onOpenCustomFonts}
                     >
-                        <img
+                        <span
+                            aria-hidden="true"
                             className={classNames(styles.openButtonImage, styles.customImage)}
-                            draggable={false}
                         />
-                        <div className={styles.openButtonText}>
-                            <div className={styles.openButtonTextMain}>
+                        <span className={styles.openButtonText}>
+                            <span className={styles.openButtonTextMain}>
                                 <FormattedMessage
                                     defaultMessage="Add font from a file"
                                     description="Part of font management modal"
                                     id="tw.fonts.custom1"
                                 />
-                            </div>
-                            <div className={styles.openButtonTextSub}>
+                            </span>
+                            <span className={styles.openButtonTextSub}>
                                 <FormattedMessage
                                     defaultMessage="Usually will not work in Scratch. Supported formats: {formats}."
                                     // eslint-disable-next-line max-len
@@ -84,9 +84,9 @@ const FontModal = props => (
                                             .join(', ')
                                     }}
                                 />
-                            </div>
-                        </div>
-                    </MduiButton>
+                            </span>
+                        </span>
+                    </Button>
                 </div>
             ) : props.screen === 'system' ? (
                 <AddSystemFont

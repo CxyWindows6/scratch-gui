@@ -6,6 +6,12 @@ import * as accentRed from './accent/red';
 import * as accentRainbow from './accent/rainbow';
 import * as accentGray from './accent/gray';
 import * as accentOrange from './accent/orange';
+import {createCustomAccent, DEFAULT_CUSTOM_ACCENT_COLOR, normalizeAccentColor} from './accent/custom';
+
+import * as guiLight from './gui/light';
+import * as guiDark from './gui/dark';
+import * as guiMidnight from './gui/midnight';
+import * as guiEmber from './gui/ember';
 
 import * as blocksThree from './blocks/three';
 import * as blocksHighContrast from './blocks/high-contrast';
@@ -17,7 +23,9 @@ const ACCENT_RED = 'red';
 const ACCENT_GRAY = 'gray';
 const ACCENT_RAINBOW = 'rainbow';
 const ACCENT_ORANGE = 'orange';
+const ACCENT_CUSTOM = 'custom';
 const ACCENT_MAP = {
+    [ACCENT_CUSTOM]: createCustomAccent(DEFAULT_CUSTOM_ACCENT_COLOR),
     [ACCENT_PURPLE]: accentPurple,
     [ACCENT_BLUE]: accentBlue,
     [ACCENT_RED]: accentRed,
@@ -34,6 +42,18 @@ const ACCENT_SEED_COLORS = {
     [ACCENT_RAINBOW]: '#9c27b0'
 };
 const ACCENT_DEFAULT = ACCENT_RED;
+
+const GUI_LIGHT = 'light';
+const GUI_DARK = 'dark';
+const GUI_MIDNIGHT = 'midnight';
+const GUI_EMBER = 'ember';
+const GUI_MAP = {
+    [GUI_LIGHT]: guiLight,
+    [GUI_DARK]: guiDark,
+    [GUI_MIDNIGHT]: guiMidnight,
+    [GUI_EMBER]: guiEmber
+};
+const GUI_DEFAULT = GUI_LIGHT;
 
 const BLOCKS_THREE = 'three';
 const BLOCKS_DARK = 'dark';
@@ -75,28 +95,36 @@ const BLOCKS_MAP = {
 
 let themeObjectsCreated = 0;
 
-// Surge Editor (mdui): the legacy GUI theme layer (light/dark/midnight/ember)
-// was retired — mdui's own light/dark/auto theme drives the interface chrome.
-// The theme object now only carries the accent color and the block palette.
 class Theme {
-    constructor (accent, blocks) {
+    constructor (accent, gui, blocks, customAccent) {
         // do not modify these directly
         /** @readonly */
         this.id = ++themeObjectsCreated;
         /** @readonly */
         this.accent = Object.prototype.hasOwnProperty.call(ACCENT_MAP, accent) ? accent : ACCENT_DEFAULT;
         /** @readonly */
+        this.gui = Object.prototype.hasOwnProperty.call(GUI_MAP, gui) ? gui : GUI_DEFAULT;
+        /** @readonly */
+        this.customAccent = normalizeAccentColor(customAccent) || DEFAULT_CUSTOM_ACCENT_COLOR;
+        /** @readonly */
         this.blocks = Object.prototype.hasOwnProperty.call(BLOCKS_MAP, blocks) ? blocks : BLOCKS_DEFAULT;
     }
 
-    static light = new Theme(ACCENT_DEFAULT, BLOCKS_DEFAULT);
-    static highContrast = new Theme(ACCENT_DEFAULT, BLOCKS_HIGH_CONTRAST);
+    static light = new Theme(ACCENT_DEFAULT, GUI_LIGHT, BLOCKS_DEFAULT);
+    static dark = new Theme(ACCENT_DEFAULT, GUI_DARK, BLOCKS_DEFAULT);
+    static midnight = new Theme(ACCENT_DEFAULT, GUI_MIDNIGHT, BLOCKS_DEFAULT);
+    static highContrast = new Theme(ACCENT_DEFAULT, GUI_DEFAULT, BLOCKS_HIGH_CONTRAST);
 
     set (what, to) {
         if (what === 'accent') {
-            return new Theme(to, this.blocks);
+            return new Theme(to, this.gui, this.blocks, this.customAccent);
+        } else if (what === 'gui') {
+            return new Theme(this.accent, to, this.blocks, this.customAccent);
         } else if (what === 'blocks') {
-            return new Theme(this.accent, to);
+            return new Theme(this.accent, this.gui, to, this.customAccent);
+        } else if (what === 'customAccent') {
+            const color = normalizeAccentColor(to);
+            return color ? new Theme(ACCENT_CUSTOM, this.gui, this.blocks, color) : this;
         }
         throw new Error(`Unknown theme property: ${what}`);
     }
@@ -105,16 +133,24 @@ class Theme {
         return BLOCKS_MAP[this.blocks].blocksMediaFolder;
     }
 
-    // Accent-driven color overrides for legacy UI variables that are not part
-    // of the mdui color system (block category colors, highlight colors, ...).
+    getAccentColors () {
+        return this.accent === ACCENT_CUSTOM ? createCustomAccent(this.customAccent) : ACCENT_MAP[this.accent];
+    }
+
     getGuiColors () {
-        return ACCENT_MAP[this.accent].guiColors;
+        return defaultsDeep(
+            {},
+            this.getAccentColors().guiColors,
+            GUI_MAP[this.gui].guiColors,
+            guiLight.guiColors
+        );
     }
 
     getBlockColors () {
         return defaultsDeep(
             {},
-            ACCENT_MAP[this.accent].blockColors,
+            this.getAccentColors().blockColors,
+            GUI_MAP[this.gui].blockColors,
             BLOCKS_MAP[this.blocks].colors
         );
     }
@@ -123,17 +159,8 @@ class Theme {
         return BLOCKS_MAP[this.blocks].extensions;
     }
 
-    // The GUI theme layer is gone: dark mode now belongs to mdui, which
-    // applies the `mdui-theme-dark` class (or `mdui-theme-auto` matching system) on <html>.
     isDark () {
-        if (typeof document === 'undefined') return false;
-        const doc = document.documentElement;
-        if (doc.classList.contains('mdui-theme-dark')) return true;
-        if (doc.classList.contains('mdui-theme-light')) return false;
-        // Auto mode: check system preference
-        return typeof window !== 'undefined' &&
-            window.matchMedia &&
-            window.matchMedia('(prefers-color-scheme: dark)').matches;
+        return this.getGuiColors()['color-scheme'] === 'dark';
     }
 
     getStageBlockColors () {
@@ -142,7 +169,7 @@ class Theme {
         }
         return defaultsDeep(
             {},
-            ACCENT_MAP[this.accent].blockColors,
+            this.getAccentColors().blockColors,
             defaultBlockColors
         );
     }
@@ -162,8 +189,17 @@ export {
     ACCENT_BLUE,
     ACCENT_RAINBOW,
     ACCENT_ORANGE,
+    ACCENT_CUSTOM,
+    DEFAULT_CUSTOM_ACCENT_COLOR,
+    normalizeAccentColor,
     ACCENT_SEED_COLORS,
     ACCENT_MAP,
+
+    GUI_LIGHT,
+    GUI_DARK,
+    GUI_MIDNIGHT,
+    GUI_EMBER,
+    GUI_MAP,
 
     BLOCKS_THREE,
     BLOCKS_DARK,

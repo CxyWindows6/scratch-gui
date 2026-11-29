@@ -183,7 +183,7 @@
     max-width: 450px;
     max-height: 200px;
     object-fit: contain;
-    background: rgb(var(--mdui-color-surface-container-low, 247, 242, 250));
+    background: #F9F9F9;
     border: none;
     border-radius: 0.5rem;
     overflow: hidden;

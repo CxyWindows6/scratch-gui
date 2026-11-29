@@ -2,9 +2,8 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {FormattedMessage, defineMessages} from 'react-intl';
 import {connect} from 'react-redux';
-import bindAll from 'lodash.bindall';
 
-import {MduiMenu, MduiMenuItem} from '../../lib/mdui';
+import {MenuItem, SubmenuItem} from './menu-bar-menu.jsx';
 
 import {openAlignmentMenu, closeAlignmentMenu, alignmentMenuOpen, closeSettingsMenu} from '../../reducers/menus.js';
 import {setMenuBarAlignment} from '../../reducers/tw.js';
@@ -29,74 +28,49 @@ const messages = defineMessages({
 
 const OPTIONS = ['left', 'center', 'right'];
 
-const AlignmentOption = ({value, onClick}) => (
-    <MduiMenuItem
-        value={value}
-        selectedIcon="check"
+const AlignmentOption = ({value, selected, onClick}) => (
+    <MenuItem
+        selected={selected}
         onClick={onClick}
     >
         <FormattedMessage {...messages[value]} />
-    </MduiMenuItem>
+    </MenuItem>
 );
 
 AlignmentOption.propTypes = {
+    selected: PropTypes.bool,
     onClick: PropTypes.func,
     value: PropTypes.string
 };
 
-class MenuBarAlignmentMenu extends React.Component {
-    constructor (props) {
-        super(props);
-        bindAll(this, [
-            'handleSubmenuOpened',
-            'handleSubmenuClosed'
-        ]);
-    }
-    handleSubmenuOpened () {
-        if (!this.props.isOpen) this.props.onOpenMenu();
-    }
-    handleSubmenuClosed () {
-        if (this.props.isOpen) this.props.onCloseMenu();
-    }
-    render () {
-        const {
-            alignment,
-            onChangeAlignment
-        } = this.props;
-        return (
-            <MduiMenuItem
-                icon="format_align_left"
-                onSubmenuOpened={this.handleSubmenuOpened}
-                onSubmenuClosed={this.handleSubmenuClosed}
-            >
-                <FormattedMessage
-                    defaultMessage="Menu bar alignment"
-                    description="Label for menu bar alignment submenu"
-                    id="tw.menuBar.menuBarAlignment"
-                />
-                <MduiMenu
-                    slot="submenu"
-                    submenuTrigger="click"
-                    selects="single"
-                    value={alignment}
-                >
-                    {OPTIONS.map(i => (
-                        <AlignmentOption
-                            key={i}
-                            value={i}
-                            /* eslint-disable-next-line react/jsx-no-bind */
-                            onClick={() => onChangeAlignment(i)}
-                        />
-                    ))}
-                </MduiMenu>
-            </MduiMenuItem>
-        );
-    }
-}
+const MenuBarAlignmentMenu = ({alignment, isOpen, isRtl, onChangeAlignment, onCloseMenu, onOpenMenu}) => (
+    <SubmenuItem
+        isRtl={isRtl}
+        open={isOpen}
+        onOpen={onOpenMenu}
+        onClose={onCloseMenu}
+        label={<FormattedMessage
+            defaultMessage="Menu bar alignment"
+            description="Label for menu bar alignment submenu"
+            id="tw.menuBar.menuBarAlignment"
+        />}
+    >
+        {OPTIONS.map(value => (
+            <AlignmentOption
+                key={value}
+                value={value}
+                selected={alignment === value}
+                // eslint-disable-next-line react/jsx-no-bind
+                onClick={() => onChangeAlignment(value)}
+            />
+        ))}
+    </SubmenuItem>
+);
 
 MenuBarAlignmentMenu.propTypes = {
     alignment: PropTypes.string,
     isOpen: PropTypes.bool,
+    isRtl: PropTypes.bool,
     onChangeAlignment: PropTypes.func,
     onCloseMenu: PropTypes.func,
     onOpenMenu: PropTypes.func
@@ -104,7 +78,8 @@ MenuBarAlignmentMenu.propTypes = {
 
 const mapStateToProps = state => ({
     alignment: state.scratchGui.tw.menuBarAlignment,
-    isOpen: alignmentMenuOpen(state)
+    isOpen: alignmentMenuOpen(state),
+    isRtl: state.locales.isRtl
 });
 
 const mapDispatchToProps = dispatch => ({
