@@ -4,7 +4,6 @@ import PropTypes from 'prop-types';
 import bindAll from 'lodash.bindall';
 import styles from './fonts-modal.css';
 import FontDropdownItem from './font-dropdown-item.jsx';
-import Input from '../forms/input.jsx';
 
 class FontName extends React.Component {
     constructor (props) {
@@ -122,13 +121,12 @@ class FontName extends React.Component {
         const filteredOptions = this.getFilteredOptions();
         return (
             <div className={styles.fontInputOuter}>
-                <Input
+                <input
                     {...props}
                     type="text"
                     className={styles.fontInput}
                     value={this.props.name}
-                    name={this.props.name}
-                    inputRef={this.setInputRef}
+                    ref={this.setInputRef}
                     onChange={this.handleChange}
                     onFocus={this.handleFocus}
                     onBlur={this.handleBlur}

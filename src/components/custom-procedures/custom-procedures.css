@@ -2,9 +2,8 @@
 @import "../../css/units.css";
 
 .modal-content {
-    margin: 50px auto;
-    width: min(700px, calc(100vw - 2rem));
-    max-width: min(700px, calc(100vw - 2rem));
+    width: 700px;
+    margin: 50px auto; /* This modal is taller than most, reduce top margin */
 }
 
 .body {
@@ -43,6 +42,7 @@
 
 .option-card {
     background: $ui-white;
+    border: 2px solid $ui-black-transparent;
     border-radius: $space;
     padding: calc($space * 2);
     text-align: center;
@@ -53,7 +53,7 @@
 }
 
 .option-card:hover {
-    border: none;
+    border: 2px solid $looks-secondary;
     box-shadow: 0px 0px 0px 4px $looks-transparent;
 }
 
@@ -83,10 +83,11 @@
 }
 
 .button-row button {
+    border: 1px solid $ui-black-transparent;
     border-radius: 0.25rem;
     padding: 0.75rem 1rem;
-    background: $ui-white;
-    color: $text-primary;
+    background: white;
+    color: black;
     font-weight: bold;
     font-size: 0.85rem;
 }

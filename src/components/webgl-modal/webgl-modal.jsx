@@ -75,7 +75,7 @@ const WebGlModal = ({intl, ...props}) => (
                             previewFaqLink: (
                                 <a
                                     className={styles.faqLink}
-                                    href="https://get.webgl.org/"
+                                    href="//scratch.mit.edu/3faq"
                                 >
                                     <FormattedMessage
                                         defaultMessage="FAQ"

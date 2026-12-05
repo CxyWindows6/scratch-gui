@@ -15,7 +15,9 @@
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     color: $text-primary;
     background: $ui-white;
-    border: none;
+    border-width: 2px;
+    border-style: solid;
+    border-color: $ui-black-transparent;
     border-radius: $space;
     text-align: center;
     cursor: pointer;
@@ -25,7 +27,10 @@
     align-self: stretch;
 }
 
-
+.library-item:hover {
+    border-width: 2px;
+    border-color: $looks-secondary;
+}
 
 .hidden {
     display: none;
@@ -36,7 +41,9 @@
     cursor: auto;
 }
 
-
+.disabled:hover {
+    border-color: $ui-black-transparent;
+}
 
 .library-item-image-container-wrapper {
     height: 100px;
@@ -61,7 +68,7 @@
     width: 3.5rem;
     height: 3.5rem;
     border-radius: 0.5rem;
-    border: 0.25rem solid transparent;
+    border: 0.25rem solid $ui-white;
 }
 
 [dir="ltr"] .library-item-inset-image-container {
@@ -117,6 +124,7 @@
 .featured-text {
     font-weight: bold;
     padding: 10px;
+    /* height: 140px; */
     width: 300px;
 }
 
@@ -191,8 +199,7 @@
     text-align: left;
 }
 .extension-links a {
-    /* Inherit the item's text color without overriding link state rules. */
-    color: inherit;
+    color: inherit !important;
     text-decoration: underline;
 }
 
@@ -204,7 +211,7 @@
     padding: .5rem 1rem;
     font-size: .875rem;
     font-weight: bold;
-    color: #ffffff;
+    color: $ui-white;
 }
 
 [dir="ltr"] .coming-soon-text {

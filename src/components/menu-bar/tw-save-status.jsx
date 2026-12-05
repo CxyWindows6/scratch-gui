@@ -6,12 +6,7 @@ import InlineMessages from '../../containers/inline-messages.jsx';
 import SB3Downloader from '../../containers/sb3-downloader.jsx';
 import {filterInlineAlerts} from '../../reducers/alerts';
 
-import Button from '../button/button.jsx';
-
 import styles from './save-status.css';
-
-// Keep the smart-save action a native keyboard-accessible button.
-const saveLabel = node => <span className={styles.saveNowLabel}>{node}</span>;
 
 const TWSaveStatus = ({
     alertsList,
@@ -26,11 +21,11 @@ const TWSaveStatus = ({
             showSaveFilePicker={showSaveFilePicker}
         >
             {(_className, _downloadProjectCallback, {smartSave}) => (
-                <Button
-                    className={styles.saveNow}
+                <div
                     onClick={smartSave}
+                    className={styles.saveNow}
                 >
-                    {fileHandle ? saveLabel(
+                    {fileHandle ? (
                         <FormattedMessage
                             defaultMessage="Save as {file}"
                             description="Menu bar item to save project to an existing file on the user's computer"
@@ -39,14 +34,14 @@ const TWSaveStatus = ({
                                 file: fileHandle.name
                             }}
                         />
-                    ) : saveLabel(
+                    ) : (
                         <FormattedMessage
                             defaultMessage="Save to your computer"
                             description="Menu bar item for downloading a project to your computer"
-                            id="tw.menuBar.saveToComputer"
+                            id="gui.menuBar.downloadToComputer"
                         />
                     )}
-                </Button>
+                </div>
             )}
         </SB3Downloader>
     ));

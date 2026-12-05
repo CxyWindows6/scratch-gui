@@ -2,11 +2,11 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {injectIntl, intlShape, defineMessages, FormattedMessage} from 'react-intl';
 import bindAll from 'lodash.bindall';
-import classNames from 'classnames';
 import {formatBytes} from '../../lib/tw-bytes-utils';
 import downloadBlob from '../../lib/download-blob';
-import Button from '../button/button.jsx';
 import styles from './fonts-modal.css';
+import deleteIcon from './delete.svg';
+import exportIcon from './export.svg';
 
 const messages = defineMessages({
     delete: {
@@ -28,7 +28,7 @@ class ManageFont extends React.Component {
 
     handleExport () {
         const blob = new Blob([this.props.data], {
-            type: `font/${this.props.format}`
+            contentType: `font/${this.props.format}`
         });
         downloadBlob(`${this.props.name}.${this.props.format}`, blob);
     }
@@ -72,32 +72,28 @@ class ManageFont extends React.Component {
 
                 <div className={styles.manageFontButtons}>
                     {!this.props.system && (
-                        <Button
-                            type="button"
-                            className={classNames(
-                                styles.manageFontButton,
-                                styles.manageFontButtonExport
-                            )}
+                        <button
+                            className={styles.manageFontButton}
                             onClick={this.handleExport}
-                            title="Export"
-                            aria-label="Export"
                         >
-                            <span aria-hidden="true" />
-                        </Button>
+                            <img
+                                src={exportIcon}
+                                alt="Export"
+                                draggable={false}
+                            />
+                        </button>
                     )}
 
-                    <Button
-                        type="button"
-                        className={classNames(
-                            styles.manageFontButton,
-                            styles.manageFontButtonDelete
-                        )}
+                    <button
+                        className={styles.manageFontButton}
                         onClick={this.handleDelete}
-                        title="Delete"
-                        aria-label="Delete"
                     >
-                        <span aria-hidden="true" />
-                    </Button>
+                        <img
+                            src={deleteIcon}
+                            alt="Delete"
+                            draggable={false}
+                        />
+                    </button>
                 </div>
             </div>
         );

@@ -1,5 +1,35 @@
 @import "../../css/colors.css";
 
+.icon {
+    width: 1.5rem;
+}
+
+.theme-label {
+    flex: 1;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.check {
+    margin: 0 .25rem 0 0;
+    visibility: hidden;
+}
+
+[dir="rtl"] .check {
+    margin: 0 0 0 .25rem;
+}
+
+.selected {
+    visibility: visible;
+}
+
+.submenu-label {
+    flex: 1;
+}
 
 .dropdown-label {
     margin: 0 0.5rem 0 0.25rem;
@@ -9,7 +39,15 @@
     margin: 0 0.25rem 0 0.5rem;
 }
 
+.expand-caret {
+    transform: rotate(-90deg);
+}
 
+[dir="rtl"] .expand-caret {
+    transform: rotate(90deg);
+}
+
+/* Extra padding to deal with scrollbar overlapping options in Firefox */
 
 [dir="ltr"] .language-menu-item {
     padding-right: 1rem;
@@ -19,39 +57,34 @@
     padding-left: 1rem;
 }
 
-@media only screen and (max-width: 1124px) {
-
-    .dropdown-label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: -1px;
-        padding: 0;
-        border: 0;
-        clip: rect(0 0 0 0);
-        overflow: hidden;
-        white-space: nowrap;
-    }
+.language-submenu > ul {
+    max-height: calc(100vh - 5rem); /* Fallback if dvh not supported */
+    max-height: calc(100dvh - 5rem);
 }
 
+@media only screen and (max-width: 1124px) {
+    .dropdown-label {
+        display: none;
+    }
+}
 
 .accent-icon-outer {
     width: 24px;
     height: 24px;
-    font-size: inherit;
-    border: 1px solid $ui-black-transparent;
-    border-radius: 50%;
+    border: 3px solid $menu-bar-foreground;
+    border-radius: 100%;
     box-sizing: border-box;
+    transform-origin: center;
+    transform: scale(90%);
 }
 
-.custom-color-swatch {
-    display: inline-block;
-    width: 24px;
-    height: 24px;
-    border: 1px solid $ui-black-transparent;
-    border-radius: 4px;
+.disabled {
+    opacity: 0.5;
+}
+.disabled img {
+    filter: grayscale(100%);
 }
 
-.submenu-label { flex: 1; }
-.accent-icon-outer { display: inline-block; flex-shrink: 0; }
-.open-link { margin-inline-start: auto; }
+.open-link {
+    margin-left: 0.5rem;
+}

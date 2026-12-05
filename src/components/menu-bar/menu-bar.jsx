@@ -11,11 +11,14 @@ import React from 'react';
 import VM from 'scratch-vm';
 
 import Box from '../box/box.jsx';
+import Button from '../button/button.jsx';
 import CommunityButton from './community-button.jsx';
 import ShareButton from './share-button.jsx';
 import {ComingSoonTooltip} from '../coming-soon/coming-soon.jsx';
 import Divider from '../divider/divider.jsx';
 import ProjectWatcher from '../../containers/project-watcher.jsx';
+import MenuBarMenu, {MenuLabel} from './menu-bar-menu.jsx';
+import {MenuItem, MenuSection} from '../menu/menu.jsx';
 import ProjectTitleInput from './project-title-input.jsx';
 import AuthorInfo from './author-info.jsx';
 import SB3Downloader from '../../containers/sb3-downloader.jsx';
@@ -28,6 +31,7 @@ import FramerateChanger from '../../containers/tw-framerate-changer.jsx';
 import ChangeUsername from '../../containers/tw-change-username.jsx';
 import CloudVariablesToggler from '../../containers/tw-cloud-toggler.jsx';
 import TWSaveStatus from './tw-save-status.jsx';
+import TWNews from './tw-news.jsx';
 
 import {openTipsLibrary, openSettingsModal, openRestorePointModal} from '../../reducers/modals';
 import {setPlayer} from '../../reducers/mode';
@@ -74,6 +78,15 @@ import collectMetadata from '../../lib/collect-metadata';
 
 import styles from './menu-bar.css';
 
+import remixIcon from './icon--remix.svg';
+import dropdownCaret from './dropdown-caret.svg';
+import aboutIcon from './icon--about.svg';
+import fileIcon from './icon--file.svg';
+import editIcon from './icon--edit.svg';
+import addonsIcon from './addons.svg';
+import errorIcon from './tw-error.svg';
+import advancedIcon from './tw-advanced.svg';
+
 import ninetiesLogo from './nineties_logo.svg';
 import catLogo from './cat_logo.svg';
 import prehistoricLogo from './prehistoric-logo.svg';
@@ -84,9 +97,6 @@ import sharedMessages from '../../lib/shared-messages';
 import SeeInsideButton from './tw-see-inside.jsx';
 import {notScratchDesktop} from '../../lib/isScratchDesktop.js';
 import {APP_NAME} from '../../lib/brand.js';
-
-import MenuBarMenu, {Dropdown, MenuButton, MenuDivider, MenuItem} from './menu-bar-menu.jsx';
-
 
 const twMessages = defineMessages({
     compileError: {
@@ -144,8 +154,10 @@ MenuBarItemTooltip.propTypes = {
 };
 
 const AboutButton = props => (
-    <MenuButton
-        icon="help"
+    <Button
+        className={classNames(styles.menuBarItem, styles.hoverable)}
+        iconClassName={styles.aboutIcon}
+        iconSrc={aboutIcon}
         aria-label={props.ariaLabel}
         onClick={props.onClick}
     />
@@ -158,17 +170,15 @@ AboutButton.propTypes = {
 
 // External links retain normal browser new-tab and modifier-key behavior.
 const MenuItemLink = props => (
-    <li className={styles.actionItem}>
-        <a
-            className={styles.menuAction}
-            href={props.href}
-            rel="noreferrer"
-            target="_blank"
-            onClick={props.onClick}
-        >
-            {props.children}
-        </a>
-    </li>
+    <a
+        href={props.href}
+        rel="noreferrer"
+        target="_blank"
+        className={styles.menuItemLink}
+        onClick={props.onClick}
+    >
+        <MenuItem>{props.children}</MenuItem>
+    </a>
 );
 
 MenuItemLink.propTypes = {
@@ -176,6 +186,7 @@ MenuItemLink.propTypes = {
     href: PropTypes.string.isRequired,
     onClick: PropTypes.func
 };
+
 
 class MenuBar extends React.Component {
     constructor (props) {
@@ -349,7 +360,6 @@ class MenuBar extends React.Component {
     handleSetMode (mode) {
         return () => {
             // Turn on/off filters for modes.
-            // FIXME: filter on documentElement breaks position:fixed descendants
             if (mode === '1920') {
                 document.documentElement.style.filter = 'brightness(.9)contrast(.8)sepia(1.0)';
                 document.documentElement.style.height = '100%';
@@ -412,25 +422,25 @@ class MenuBar extends React.Component {
         switch (deletedItem) {
         case 'Sprite':
             return (<FormattedMessage
-                defaultMessage="恢复角色"
+                defaultMessage="Restore Sprite"
                 description="Menu bar item for restoring the last deleted sprite."
                 id="gui.menuBar.restoreSprite"
             />);
         case 'Sound':
             return (<FormattedMessage
-                defaultMessage="恢复声音"
+                defaultMessage="Restore Sound"
                 description="Menu bar item for restoring the last deleted sound."
                 id="gui.menuBar.restoreSound"
             />);
         case 'Costume':
             return (<FormattedMessage
-                defaultMessage="恢复造型"
+                defaultMessage="Restore Costume"
                 description="Menu bar item for restoring the last deleted costume."
                 id="gui.menuBar.restoreCostume"
             />);
         default: {
             return (<FormattedMessage
-                defaultMessage="恢复"
+                defaultMessage="Restore"
                 description="Menu bar item for restoring the last deleted item in its disabled state." /* eslint-disable-line max-len */
                 id="gui.menuBar.restore"
             />);
@@ -458,17 +468,22 @@ class MenuBar extends React.Component {
         // each item must have a 'title' FormattedMessage and a 'handleClick' function
         // generate a menu with items for each object in the array
         return (
-            <Dropdown
+            <MenuLabel
                 open={this.props.aboutMenuOpen}
-                place={this.props.isRtl ? 'right' : 'left'}
-                onOpen={this.props.onRequestOpenAbout}
                 onClose={this.props.onRequestCloseAbout}
+                onOpen={this.props.onRequestOpenAbout}
             >
-                <MenuButton
-                    icon="help"
+                <img
                     aria-label={this.props.intl.formatMessage(twMessages.help)}
+                    className={styles.aboutIcon}
+                    src={aboutIcon}
+                    draggable={false}
                 />
-                <MenuBarMenu>
+                <MenuBarMenu
+                    className={classNames(styles.menuBarMenu)}
+                    open={this.props.aboutMenuOpen}
+                    place={this.props.isRtl ? 'right' : 'left'}
+                >
                     {
                         onClickAbout.map(itemProps => (
                             <MenuItem
@@ -480,7 +495,7 @@ class MenuBar extends React.Component {
                         ))
                     }
                 </MenuBarMenu>
-            </Dropdown>
+            </MenuLabel>
         );
     }
     wrapAboutMenuCallback (callback) {
@@ -489,50 +504,51 @@ class MenuBar extends React.Component {
             this.props.onRequestCloseAbout();
         };
     }
+
     render () {
         const saveNowMessage = (
             <FormattedMessage
-                defaultMessage="保存"
+                defaultMessage="Save now"
                 description="Menu bar item for saving now"
                 id="gui.menuBar.saveNow"
             />
         );
         const createCopyMessage = (
             <FormattedMessage
-                defaultMessage="另存为"
+                defaultMessage="Save as a copy"
                 description="Menu bar item for saving as a copy"
                 id="gui.menuBar.saveAsCopy"
             />
         );
         const remixMessage = (
             <FormattedMessage
-                defaultMessage="改编"
+                defaultMessage="Remix"
                 description="Menu bar item for remixing"
                 id="gui.menuBar.remix"
             />
         );
         const newProjectMessage = (
             <FormattedMessage
-                defaultMessage="新建"
+                defaultMessage="New"
                 description="Menu bar item for creating a new project"
                 id="gui.menuBar.new"
             />
         );
         const remixButton = (
-            <MenuButton
-                icon="sync"
+            <Button
                 className={classNames(
                     styles.menuBarButton,
                     styles.remixButton
                 )}
+                iconClassName={styles.remixButtonIcon}
+                iconSrc={remixIcon}
                 onClick={this.handleClickRemix}
             >
                 {remixMessage}
-            </MenuButton>
+            </Button>
         );
         // Show the About button only if we have a handler for it (like in the desktop app)
         const aboutButton = this.buildAboutMenu(this.props.onClickAbout);
-
         const menuBar = (
             <Box
                 className={classNames(
@@ -547,86 +563,112 @@ class MenuBar extends React.Component {
                     <div className={styles.mainMenu}>
                         <div className={styles.fileGroup}>
                             {this.props.errors.length > 0 && <div>
-                                <Dropdown
+                                <MenuLabel
                                     open={this.props.errorsMenuOpen}
-                                    place={this.props.isRtl ? 'left' : 'right'}
-                                    onOpen={this.props.onClickErrors}
                                     onClose={this.props.onRequestCloseErrors}
+                                    onOpen={this.props.onClickErrors}
                                 >
-                                    <MenuButton
-                                        icon="warning"
+                                    <img
                                         aria-label={this.props.intl.formatMessage(twMessages.compilerWarnings)}
+                                        src={errorIcon}
+                                        draggable={false}
+                                        width={20}
+                                        height={20}
                                     />
-                                    <MenuBarMenu>
-                                        <MenuItemLink
-                                            href="https://scratch.mit.edu/users/GarboMuffin/#comments"
-                                            onClick={this.handleErrorsLinkClick}
-                                        >
-                                            <FormattedMessage
-                                                defaultMessage="部分脚本出错了"
-                                                description="Link in error menu"
-                                                id="tw.menuBar.reportError1"
-                                            />
-                                        </MenuItemLink>
-                                        <MenuItemLink
-                                            href="https://scratch.mit.edu/users/GarboMuffin/#comments"
-                                            onClick={this.handleErrorsLinkClick}
-                                        >
-                                            <FormattedMessage
-                                                defaultMessage="请报告此问题"
-                                                description="Link in error menu"
-                                                id="tw.menuBar.reportError2"
-                                            />
-                                        </MenuItemLink>
-                                        <MenuDivider />
-                                        {this.props.errors.map(({id, sprite, error}) => (
-                                            <MenuItem key={id}>
-                                                {this.props.intl.formatMessage(twMessages.compileError, {
-                                                    sprite,
-                                                    error
-                                                })}
-                                            </MenuItem>
-                                        ))}
+                                    <img
+                                        src={dropdownCaret}
+                                        draggable={false}
+                                        width={8}
+                                        height={5}
+                                    />
+                                    <MenuBarMenu
+                                        className={classNames(styles.menuBarMenu)}
+                                        open={this.props.errorsMenuOpen}
+                                        place={this.props.isRtl ? 'left' : 'right'}
+                                    >
+                                        <MenuSection>
+                                            <MenuItemLink
+                                                href="https://scratch.mit.edu/users/GarboMuffin/#comments"
+                                                onClick={this.handleErrorsLinkClick}
+                                            >
+                                                <FormattedMessage
+                                                    defaultMessage="Some scripts encountered errors."
+                                                    description="Link in error menu"
+                                                    id="tw.menuBar.reportError1"
+                                                />
+                                            </MenuItemLink>
+                                            <MenuItemLink
+                                                href="https://scratch.mit.edu/users/GarboMuffin/#comments"
+                                                onClick={this.handleErrorsLinkClick}
+                                            >
+                                                <FormattedMessage
+                                                    defaultMessage="This is a bug. Please report it."
+                                                    description="Link in error menu"
+                                                    id="tw.menuBar.reportError2"
+                                                />
+                                            </MenuItemLink>
+                                        </MenuSection>
+                                        <MenuSection>
+                                            {this.props.errors.map(({id, sprite, error}) => (
+                                                <MenuItem key={id}>
+                                                    {this.props.intl.formatMessage(twMessages.compileError, {
+                                                        sprite,
+                                                        error
+                                                    })}
+                                                </MenuItem>
+                                            ))}
+                                        </MenuSection>
                                     </MenuBarMenu>
-                                </Dropdown>
+                                </MenuLabel>
                             </div>}
+
                             {(this.props.canChangeTheme || this.props.canChangeLanguage) && (<SettingsMenu
                                 canChangeLanguage={this.props.canChangeLanguage}
                                 canChangeTheme={this.props.canChangeTheme}
                                 isRtl={this.props.isRtl}
                                 onClickDesktopSettings={
                                     this.props.onClickDesktopSettings &&
-                                this.handleClickDesktopSettings
+                                    this.handleClickDesktopSettings
                                 }
                                 // eslint-disable-next-line react/jsx-no-bind
                                 onOpenCustomSettings={
                                     this.props.onClickAddonSettings &&
-                                this.props.onClickAddonSettings.bind(null, 'editor-theme3')
+                                    this.props.onClickAddonSettings.bind(null, 'editor-theme3')
                                 }
                                 onRequestClose={this.props.onRequestCloseSettings}
                                 onRequestOpen={this.props.onClickSettings}
                                 settingsMenuOpen={this.props.settingsMenuOpen}
                             />)}
                             {(this.props.canManageFiles) && (
-                                <Dropdown
+                                <MenuLabel
                                     open={this.props.fileMenuOpen}
-                                    place={this.props.isRtl ? 'left' : 'right'}
-                                    onOpen={this.props.onClickFile}
                                     onClose={this.props.onRequestCloseFile}
+                                    onOpen={this.props.onClickFile}
                                 >
-                                    <MenuButton
-                                        icon="folder_open"
-                                        className={styles.menuBarItem}
+                                    <img
+                                        src={fileIcon}
+                                        draggable={false}
+                                        width={20}
+                                        height={20}
+                                    />
+                                    <span className={styles.collapsibleLabel}>
+                                        <FormattedMessage
+                                            defaultMessage="File"
+                                            description="Text for file dropdown menu"
+                                            id="gui.menuBar.file"
+                                        />
+                                    </span>
+                                    <img
+                                        src={dropdownCaret}
+                                        draggable={false}
+                                        width={8}
+                                        height={5}
+                                    />
+                                    <MenuBarMenu
+                                        className={classNames(styles.menuBarMenu)}
+                                        open={this.props.fileMenuOpen}
+                                        place={this.props.isRtl ? 'left' : 'right'}
                                     >
-                                        <span className={styles.collapsibleLabel}>
-                                            <FormattedMessage
-                                                defaultMessage="文件"
-                                                description="Text for file dropdown menu"
-                                                id="gui.menuBar.file"
-                                            />
-                                        </span>
-                                    </MenuButton>
-                                    <MenuBarMenu>
                                         <MenuItem
                                             onClick={this.handleClickNew}
                                         >
@@ -637,7 +679,7 @@ class MenuBar extends React.Component {
                                                 onClick={this.handleClickNewWindow}
                                             >
                                                 <FormattedMessage
-                                                    defaultMessage="新窗口"
+                                                    defaultMessage="New window"
                                                     // eslint-disable-next-line max-len
                                                     description="Part of desktop app. Menu bar item that creates a new window."
                                                     id="tw.menuBar.newWindow"
@@ -645,7 +687,7 @@ class MenuBar extends React.Component {
                                             </MenuItem>
                                         )}
                                         {(this.props.canSave || this.props.canCreateCopy || this.props.canRemix) && (
-                                            <React.Fragment>
+                                            <MenuSection>
                                                 {this.props.canSave && (
                                                     <MenuItem onClick={this.handleClickSave}>
                                                         {saveNowMessage}
@@ -661,278 +703,320 @@ class MenuBar extends React.Component {
                                                         {remixMessage}
                                                     </MenuItem>
                                                 )}
-                                                <MenuDivider />
-                                            </React.Fragment>
+                                            </MenuSection>
                                         )}
-                                        <MenuItem
-                                            onClick={this.props.onStartSelectingFileUpload}
-                                        >
-                                            {this.props.intl.formatMessage(sharedMessages.loadFromComputerTitle)}
-                                        </MenuItem>
-                                        <SB3Downloader
-                                            showSaveFilePicker={this.props.showSaveFilePicker}
-                                        >
-                                            {(_className, downloadProject, extended) => (
-                                                <React.Fragment>
-                                                    {extended.available && (
-                                                        <React.Fragment>
-                                                            {extended.name !== null && (
-                                                            // eslint-disable-next-line max-len
-                                                                <MenuItem onClick={this.getSaveToComputerHandler(extended.saveToLastFile)}>
+                                        <MenuSection>
+                                            <MenuItem
+                                                onClick={this.props.onStartSelectingFileUpload}
+                                            >
+                                                {this.props.intl.formatMessage(sharedMessages.loadFromComputerTitle)}
+                                            </MenuItem>
+                                            <SB3Downloader
+                                                showSaveFilePicker={this.props.showSaveFilePicker}
+                                            >
+                                                {(_className, downloadProject, extended) => (
+                                                    <React.Fragment>
+                                                        {extended.available && (
+                                                            <React.Fragment>
+                                                                {extended.name !== null && (
+                                                                // eslint-disable-next-line max-len
+                                                                    <MenuItem onClick={this.getSaveToComputerHandler(extended.saveToLastFile)}>
+                                                                        <FormattedMessage
+                                                                            defaultMessage="Save to {file}"
+                                                                            // eslint-disable-next-line max-len
+                                                                            description="Menu bar item to save project to an existing file on the user's computer"
+                                                                            id="tw.saveTo"
+                                                                            values={{
+                                                                                file: extended.name
+                                                                            }}
+                                                                        />
+                                                                    </MenuItem>
+                                                                )}
+                                                                {/* eslint-disable-next-line max-len */}
+                                                                <MenuItem onClick={this.getSaveToComputerHandler(extended.saveAsNew)}>
                                                                     <FormattedMessage
-                                                                        defaultMessage="保存到 {file}"
+                                                                        defaultMessage="Save as..."
                                                                         // eslint-disable-next-line max-len
-                                                                        description="Menu bar item to save project to an existing file on the user's computer"
-                                                                        id="tw.saveTo"
-                                                                        values={{
-                                                                            file: extended.name
-                                                                        }}
+                                                                        description="Menu bar item to select a new file to save the project as"
+                                                                        id="tw.saveAs"
                                                                     />
                                                                 </MenuItem>
-                                                            )}
-                                                            {/* eslint-disable-next-line max-len */}
-                                                            <MenuItem onClick={this.getSaveToComputerHandler(extended.saveAsNew)}>
-                                                                <FormattedMessage
-                                                                    defaultMessage="另存为..."
-                                                                    // eslint-disable-next-line max-len
-                                                                    description="Menu bar item to select a new file to save the project as"
-                                                                    id="tw.saveAs"
-                                                                />
+                                                            </React.Fragment>
+                                                        )}
+                                                        {notScratchDesktop() && (
+                                                            <MenuItem
+                                                                onClick={this.getSaveToComputerHandler(downloadProject)}
+                                                            >
+                                                                {extended.available ? (
+                                                                    <FormattedMessage
+                                                                        defaultMessage="Save to separate file..."
+                                                                        // eslint-disable-next-line max-len
+                                                                        description="Download the project once, without being able to easily save to the same spot"
+                                                                        id="tw.oldDownload"
+                                                                    />
+                                                                ) : (
+                                                                    <FormattedMessage
+                                                                        defaultMessage="Save to your computer"
+                                                                        description="Menu bar item for downloading a project to your computer" // eslint-disable-line max-len
+                                                                        id="gui.menuBar.downloadToComputer"
+                                                                    />
+                                                                )}
                                                             </MenuItem>
-                                                        </React.Fragment>
-                                                    )}
-                                                    {notScratchDesktop() && (
-                                                        <MenuItem
-                                                            onClick={this.getSaveToComputerHandler(downloadProject)}
-                                                        >
-                                                            {extended.available ? (
-                                                                <FormattedMessage
-                                                                    defaultMessage="保存到单独文件..."
-                                                                    // eslint-disable-next-line max-len
-                                                                    description="Download the project once, without being able to easily save to the same spot"
-                                                                    id="tw.oldDownload"
-                                                                />
-                                                            ) : (
-                                                                <FormattedMessage
-                                                                    defaultMessage="Save to your computer"
-                                                                    description="Menu bar item for downloading a project to your computer" // eslint-disable-line max-len
-                                                                    id="gui.menuBar.downloadToComputer"
-                                                                />
-                                                            )}
-                                                        </MenuItem>
-                                                    )}
-                                                </React.Fragment>
-                                            )}
-                                        </SB3Downloader>
+                                                        )}
+                                                    </React.Fragment>
+                                                )}
+                                            </SB3Downloader>
+                                        </MenuSection>
                                         {this.props.onClickPackager && (
-                                            <React.Fragment>
-                                                <MenuDivider />
+                                            <MenuSection>
                                                 <MenuItem
                                                     onClick={this.handleClickPackager}
                                                 >
                                                     <FormattedMessage
-                                                        defaultMessage="打包项目"
+                                                        defaultMessage="Package project"
                                                         // eslint-disable-next-line max-len
                                                         description="Menu bar item to open the current project in the packager"
                                                         id="tw.menuBar.package"
                                                     />
                                                 </MenuItem>
-                                            </React.Fragment>
+                                            </MenuSection>
                                         )}
-                                        <MenuDivider />
-                                        <MenuItem onClick={this.handleClickRestorePoints}>
-                                            <FormattedMessage
-                                                defaultMessage="恢复点"
-                                                description="Menu bar item to manage restore points"
-                                                id="tw.menuBar.restorePoints"
-                                            />
-                                        </MenuItem>
+                                        <MenuSection>
+                                            <MenuItem onClick={this.handleClickRestorePoints}>
+                                                <FormattedMessage
+                                                    defaultMessage="Restore points"
+                                                    description="Menu bar item to manage restore points"
+                                                    id="tw.menuBar.restorePoints"
+                                                />
+                                            </MenuItem>
+                                        </MenuSection>
                                     </MenuBarMenu>
-                                </Dropdown>
+                                </MenuLabel>
                             )}
-                            <Dropdown
+
+                            <MenuLabel
                                 open={this.props.editMenuOpen}
-                                place={this.props.isRtl ? 'left' : 'right'}
-                                onOpen={this.props.onClickEdit}
                                 onClose={this.props.onRequestCloseEdit}
+                                onOpen={this.props.onClickEdit}
                             >
-                                <MenuButton
-                                    icon="edit"
-                                    className={styles.menuBarItem}
+                                <img
+                                    src={editIcon}
+                                    draggable={false}
+                                    width={20}
+                                    height={20}
+                                />
+                                <span className={styles.collapsibleLabel}>
+                                    <FormattedMessage
+                                        defaultMessage="Edit"
+                                        description="Text for edit dropdown menu"
+                                        id="gui.menuBar.edit"
+                                    />
+                                </span>
+                                <img
+                                    src={dropdownCaret}
+                                    draggable={false}
+                                    width={8}
+                                    height={5}
+                                />
+                                <MenuBarMenu
+                                    className={classNames(styles.menuBarMenu)}
+                                    open={this.props.editMenuOpen}
+                                    place={this.props.isRtl ? 'left' : 'right'}
                                 >
-                                    <span className={styles.collapsibleLabel}>
-                                        <FormattedMessage
-                                            defaultMessage="编辑"
-                                            description="Text for edit dropdown menu"
-                                            id="gui.menuBar.edit"
-                                        />
-                                    </span>
-                                </MenuButton>
-                                <MenuBarMenu>
                                     {this.props.isPlayerOnly ? null : (
                                         <DeletionRestorer>{(handleRestore, {restorable, deletedItem}) => (
                                             <MenuItem
-                                                disabled={!restorable}
+                                                className={classNames({[styles.disabled]: !restorable})}
                                                 onClick={this.handleRestoreOption(handleRestore)}
                                             >
                                                 {this.restoreOptionMessage(deletedItem)}
                                             </MenuItem>
                                         )}</DeletionRestorer>
                                     )}
-                                    <MenuDivider />
-                                    <TurboMode>{(toggleTurboMode, {turboMode}) => (
-                                        <MenuItem onClick={toggleTurboMode}>
-                                            {turboMode ? (
-                                                <FormattedMessage
-                                                    defaultMessage="关闭加速模式"
-                                                    description="Menu bar item for turning off turbo mode"
-                                                    id="gui.menuBar.turboModeOff"
-                                                />
-                                            ) : (
-                                                <FormattedMessage
-                                                    defaultMessage="开启加速模式"
-                                                    description="Menu bar item for turning on turbo mode"
-                                                    id="gui.menuBar.turboModeOn"
-                                                />
-                                            )}
-                                        </MenuItem>
-                                    )}</TurboMode>
-                                    <FramerateChanger>{(changeFramerate, {framerate}) => (
-                                        <MenuItem onClick={changeFramerate}>
-                                            {framerate === 60 ? (
-                                                <FormattedMessage
-                                                    defaultMessage="关闭60帧模式"
-                                                    description="Menu bar item for turning off 60 FPS mode"
-                                                    id="tw.menuBar.60off"
-                                                />
-                                            ) : (
-                                                <FormattedMessage
-                                                    defaultMessage="开启60帧模式"
-                                                    description="Menu bar item for turning on 60 FPS mode"
-                                                    id="tw.menuBar.60on"
-                                                />
-                                            )}
-                                        </MenuItem>
-                                    )}</FramerateChanger>
-                                    <ChangeUsername>{changeUsername => (
-                                        <MenuItem onClick={changeUsername}>
-                                            <FormattedMessage
-                                                defaultMessage="修改用户名"
-                                                description="Menu bar item for changing the username"
-                                                id="tw.menuBar.changeUsername"
-                                            />
-                                        </MenuItem>
-                                    )}</ChangeUsername>
-                                    {/* eslint-disable-next-line max-len */}
-                                    <CloudVariablesToggler>{(toggleCloudVariables, {enabled, canUseCloudVariables}) => (
-                                        <MenuItem
-                                            disabled={!canUseCloudVariables}
-                                            onClick={toggleCloudVariables}
-                                        >
-                                            {canUseCloudVariables ? (
-                                                enabled ? (
+                                    <MenuSection>
+                                        <TurboMode>{(toggleTurboMode, {turboMode}) => (
+                                            <MenuItem onClick={toggleTurboMode}>
+                                                {turboMode ? (
                                                     <FormattedMessage
-                                                        defaultMessage="禁用云变量"
-                                                        description="Menu bar item for disabling cloud variables"
-                                                        id="tw.menuBar.cloudOff"
+                                                        defaultMessage="Turn off Turbo Mode"
+                                                        description="Menu bar item for turning off turbo mode"
+                                                        id="gui.menuBar.turboModeOff"
                                                     />
                                                 ) : (
                                                     <FormattedMessage
-                                                        defaultMessage="启用云变量"
-                                                        description="Menu bar item for enabling cloud variables"
-                                                        id="tw.menuBar.cloudOn"
+                                                        defaultMessage="Turn on Turbo Mode"
+                                                        description="Menu bar item for turning on turbo mode"
+                                                        id="gui.menuBar.turboModeOn"
                                                     />
-                                                )
-                                            ) : (
+                                                )}
+                                            </MenuItem>
+                                        )}</TurboMode>
+                                        <FramerateChanger>{(changeFramerate, {framerate}) => (
+                                            <MenuItem onClick={changeFramerate}>
+                                                {framerate === 60 ? (
+                                                    <FormattedMessage
+                                                        defaultMessage="Turn off 60 FPS Mode"
+                                                        description="Menu bar item for turning off 60 FPS mode"
+                                                        id="tw.menuBar.60off"
+                                                    />
+                                                ) : (
+                                                    <FormattedMessage
+                                                        defaultMessage="Turn on 60 FPS Mode"
+                                                        description="Menu bar item for turning on 60 FPS mode"
+                                                        id="tw.menuBar.60on"
+                                                    />
+                                                )}
+                                            </MenuItem>
+                                        )}</FramerateChanger>
+                                        <ChangeUsername>{changeUsername => (
+                                            <MenuItem onClick={changeUsername}>
                                                 <FormattedMessage
-                                                    defaultMessage="云变量不可用"
-                                                    // eslint-disable-next-line max-len
-                                                    description="Menu bar item for when cloud variables are not available"
-                                                    id="tw.menuBar.cloudUnavailable"
+                                                    defaultMessage="Change Username"
+                                                    description="Menu bar item for changing the username"
+                                                    id="tw.menuBar.changeUsername"
                                                 />
-                                            )}
+                                            </MenuItem>
+                                        )}</ChangeUsername>
+                                        {/* eslint-disable-next-line max-len */}
+                                        <CloudVariablesToggler>{(toggleCloudVariables, {enabled, canUseCloudVariables}) => (
+                                            <MenuItem
+                                                className={classNames({[styles.disabled]: !canUseCloudVariables})}
+                                                onClick={toggleCloudVariables}
+                                            >
+                                                {canUseCloudVariables ? (
+                                                    enabled ? (
+                                                        <FormattedMessage
+                                                            defaultMessage="Disable Cloud Variables"
+                                                            description="Menu bar item for disabling cloud variables"
+                                                            id="tw.menuBar.cloudOff"
+                                                        />
+                                                    ) : (
+                                                        <FormattedMessage
+                                                            defaultMessage="Enable Cloud Variables"
+                                                            description="Menu bar item for enabling cloud variables"
+                                                            id="tw.menuBar.cloudOn"
+                                                        />
+                                                    )
+                                                ) : (
+                                                    <FormattedMessage
+                                                        defaultMessage="Cloud Variables are not Available"
+                                                        // eslint-disable-next-line max-len
+                                                        description="Menu bar item for when cloud variables are not available"
+                                                        id="tw.menuBar.cloudUnavailable"
+                                                    />
+                                                )}
+                                            </MenuItem>
+                                        )}</CloudVariablesToggler>
+                                    </MenuSection>
+                                    <MenuSection>
+                                        <MenuItem onClick={this.props.onClickSettingsModal}>
+                                            <FormattedMessage
+                                                defaultMessage="Advanced Settings"
+                                                description="Menu bar item for advanced settings"
+                                                id="tw.menuBar.moreSettings"
+                                            />
                                         </MenuItem>
-                                    )}</CloudVariablesToggler>
-                                    <MenuDivider />
-                                    <MenuItem onClick={this.props.onClickSettingsModal}>
-                                        <FormattedMessage
-                                            defaultMessage="高级设置"
-                                            description="Menu bar item for advanced settings"
-                                            id="tw.menuBar.moreSettings"
-                                        />
-                                    </MenuItem>
+                                    </MenuSection>
                                 </MenuBarMenu>
-                            </Dropdown>
+                            </MenuLabel>
+
                             {this.props.isTotallyNormal && (
-                                <Dropdown
+                                <MenuLabel
                                     open={this.props.modeMenuOpen}
-                                    place={this.props.isRtl ? 'left' : 'right'}
-                                    onOpen={this.props.onClickMode}
                                     onClose={this.props.onRequestCloseMode}
+                                    onOpen={this.props.onClickMode}
                                 >
-                                    <MenuButton
-                                        className={styles.menuBarItem}
+                                    <FormattedMessage
+                                        defaultMessage="Mode"
+                                        description="Mode menu item in the menu bar"
+                                        id="gui.menuBar.modeMenu"
+                                    />
+                                    <img
+                                        src={dropdownCaret}
+                                        draggable={false}
+                                        width={8}
+                                        height={5}
+                                    />
+                                    <MenuBarMenu
+                                        className={classNames(styles.menuBarMenu)}
+                                        open={this.props.modeMenuOpen}
+                                        place={this.props.isRtl ? 'left' : 'right'}
                                     >
-                                        <FormattedMessage
-                                            defaultMessage="模式"
-                                            description="Mode menu item in the menu bar"
-                                            id="gui.menuBar.modeMenu"
-                                        />
-                                    </MenuButton>
-                                    <MenuBarMenu>
-                                        <MenuItem
-                                            selected={this.getActiveMode() === 'NOW'}
-                                            onClick={this.handleSetMode('NOW')}
-                                        >
-                                            <FormattedMessage
-                                                defaultMessage="普通模式"
-                                                description="April fools: resets editor to not have any pranks"
-                                                id="gui.menuBar.normalMode"
-                                            />
-                                        </MenuItem>
-                                        <MenuItem
-                                            selected={this.getActiveMode() === '2020'}
-                                            onClick={this.handleSetMode('2020')}
-                                        >
-                                            <FormattedMessage
-                                                defaultMessage="猫咪模式"
-                                                description="April fools: Cat blocks mode"
-                                                id="gui.menuBar.caturdayMode"
-                                            />
-                                        </MenuItem>
+                                        <MenuSection>
+                                            <MenuItem onClick={this.handleSetMode('NOW')}>
+                                                <span
+                                                    className={classNames({
+                                                        [styles.inactive]: this.getActiveMode() !== 'NOW'
+                                                    })}
+                                                >
+                                                    {'✓'}
+                                                </span>
+                                                {' '}
+                                                <FormattedMessage
+                                                    defaultMessage="Normal mode"
+                                                    description="April fools: resets editor to not have any pranks"
+                                                    id="gui.menuBar.normalMode"
+                                                />
+                                            </MenuItem>
+                                            <MenuItem onClick={this.handleSetMode('2020')}>
+                                                <span
+                                                    className={classNames({
+                                                        [styles.inactive]: this.getActiveMode() !== '2020'
+                                                    })}
+                                                >
+                                                    {'✓'}
+                                                </span>
+                                                {' '}
+                                                <FormattedMessage
+                                                    defaultMessage="Caturday mode"
+                                                    description="April fools: Cat blocks mode"
+                                                    id="gui.menuBar.caturdayMode"
+                                                />
+                                            </MenuItem>
+                                        </MenuSection>
                                     </MenuBarMenu>
-                                </Dropdown>
+                                </MenuLabel>
                             )}
 
                             {this.props.onClickAddonSettings && (
-                                <MenuButton
-                                    icon="extension"
-                                    className={styles.menuBarItem}
+                                <div
+                                    className={classNames(styles.menuBarItem, styles.hoverable)}
                                     onClick={this.props.onClickAddonSettings}
                                 >
+                                    <img
+                                        src={addonsIcon}
+                                        draggable={false}
+                                        width={20}
+                                        height={20}
+                                    />
                                     <span className={styles.collapsibleLabel}>
                                         <FormattedMessage
-                                            defaultMessage="插件"
+                                            defaultMessage="Addons"
                                             description="Button to open addon settings"
                                             id="tw.menuBar.addons"
                                         />
                                     </span>
-                                </MenuButton>
+                                </div>
                             )}
                             {this.props.onClickSettingsModal && (
-                                <MenuButton
-                                    icon="tune"
-                                    className={styles.menuBarItem}
+                                <div
+                                    className={classNames(styles.menuBarItem, styles.hoverable)}
                                     onClick={this.props.onClickSettingsModal}
                                 >
+                                    <img
+                                        src={advancedIcon}
+                                        draggable={false}
+                                        width={20}
+                                        height={20}
+                                    />
                                     <span className={styles.collapsibleLabel}>
                                         <FormattedMessage
-                                            defaultMessage="高级"
+                                            defaultMessage="Advanced"
                                             description="Button to open advanced settings menu"
                                             id="tw.menuBar.advanced"
                                         />
                                     </span>
-                                </MenuButton>
+                                </div>
                             )}
                         </div>
 
@@ -972,7 +1056,7 @@ class MenuBar extends React.Component {
                                                     onClick={() => {
                                                         this.handleClickShare(waitForUpdate);
                                                     }}
-                                                /* eslint-enable react/jsx-no-bind */
+                                                    /* eslint-enable react/jsx-no-bind */
                                                 />
                                             )
                                         }
@@ -1003,7 +1087,7 @@ class MenuBar extends React.Component {
                                                     onClick={() => {
                                                         this.handleClickSeeCommunity(waitForUpdate);
                                                     }}
-                                                /* eslint-enable react/jsx-no-bind */
+                                                    /* eslint-enable react/jsx-no-bind */
                                                 />
                                             )
                                         }
@@ -1022,7 +1106,7 @@ class MenuBar extends React.Component {
                         </div>
                         {/* tw: add a feedback button */}
                         <div className={styles.menuBarItem}>
-                            <MenuButton
+                            <Button
                                 className={styles.feedbackButton}
                                 onClick={this.props.onClickFeedback}
                             >
@@ -1034,7 +1118,7 @@ class MenuBar extends React.Component {
                                         APP_NAME
                                     }}
                                 />
-                            </MenuButton>
+                            </Button>
                         </div>
 
                     </div>
@@ -1053,10 +1137,12 @@ class MenuBar extends React.Component {
         return (
             <React.Fragment>
                 {menuBar}
+                <TWNews />
             </React.Fragment>
         );
     }
 }
+
 
 MenuBar.propTypes = {
     enableSeeInside: PropTypes.bool,

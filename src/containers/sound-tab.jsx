@@ -11,6 +11,7 @@ import addSoundFromLibraryIcon from '../components/asset-panel/icon--add-sound-l
 import addSoundFromRecordingIcon from '../components/asset-panel/icon--add-sound-record.svg';
 import fileUploadIcon from '../components/action-menu/icon--file-upload.svg';
 import surpriseIcon from '../components/action-menu/icon--surprise.svg';
+import searchIcon from '../components/action-menu/icon--search.svg';
 
 import RecordModal from './record-modal.jsx';
 import SoundEditor from './sound-editor.jsx';
@@ -83,16 +84,9 @@ class SoundTab extends React.Component {
     }
 
     handleDeleteSound (soundIndex) {
-        const soundCount = this.props.vm.editingTarget.sprite.sounds.length;
         const restoreFun = this.props.vm.deleteSound(soundIndex);
-        const {selectedSoundIndex} = this.state;
-        if (soundIndex < selectedSoundIndex) {
-            this.setState({selectedSoundIndex: selectedSoundIndex - 1});
-        } else if (soundIndex === selectedSoundIndex) {
-            // Clamp to the last valid index of the shortened list
-            // (soundCount is the number of sounds before deletion)
-            this.setState({selectedSoundIndex:
-                Math.max(0, Math.min(selectedSoundIndex, soundCount - 2))});
+        if (soundIndex >= this.state.selectedSoundIndex) {
+            this.setState({selectedSoundIndex: Math.max(0, soundIndex - 1)});
         }
         this.props.dispatchUpdateRestore({restoreFun, deletedItem: 'Sound'});
     }
@@ -252,6 +246,10 @@ class SoundTab extends React.Component {
                     title: intl.formatMessage(messages.recordSound),
                     img: addSoundFromRecordingIcon,
                     onClick: onNewSoundFromRecordingClick
+                }, {
+                    title: intl.formatMessage(messages.addSound),
+                    img: searchIcon,
+                    onClick: onNewSoundFromLibraryClick
                 }] : []}
                 dragType={DragConstants.SOUND}
                 isRtl={isRtl}

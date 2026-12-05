@@ -27,9 +27,9 @@ const ProjectTitleInput = ({
 }) => (
     <BufferedInput
         className={classNames(styles.titleField, className)}
-        maxLength={100}
+        maxLength="100"
         placeholder={intl.formatMessage(messages.projectTitlePlaceholder)}
-        tabIndex={0}
+        tabIndex="0"
         type="text"
         value={projectTitle}
         onSubmit={onSubmit}

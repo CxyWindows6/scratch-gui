@@ -5,11 +5,10 @@ import classNames from 'classnames';
 import styles from './input.css';
 
 const Input = props => {
-    const {small, inputRef, ...componentProps} = props;
+    const {small, ...componentProps} = props;
     return (
         <input
             {...componentProps}
-            ref={inputRef}
             className={classNames(
                 styles.inputForm,
                 props.className,
@@ -23,7 +22,6 @@ const Input = props => {
 
 Input.propTypes = {
     className: PropTypes.string,
-    inputRef: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     small: PropTypes.bool
 };
 

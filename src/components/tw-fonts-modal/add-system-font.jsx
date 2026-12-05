@@ -6,7 +6,6 @@ import FontName from './font-name.jsx';
 import FontPlayground from './font-playground.jsx';
 import FontFallback from './font-fallback.jsx';
 import AddButton from './add-button.jsx';
-import styles from './fonts-modal.css';
 
 class AddSystemFont extends React.Component {
     constructor (props) {
@@ -42,14 +41,14 @@ class AddSystemFont extends React.Component {
     render () {
         return (
             <React.Fragment>
-                <div className={styles.sectionHelp}>
+                <p>
                     <FormattedMessage
                         // eslint-disable-next-line max-len
                         defaultMessage="Type in the name of any font built in to your computer. The font may not appear correctly for everyone."
                         description="Part of font management modal."
                         id="tw.fonts.system.name"
                     />
-                </div>
+                </p>
 
                 <FontName
                     name={this.state.name}

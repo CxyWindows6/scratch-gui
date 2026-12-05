@@ -10,8 +10,7 @@ import UserData from './users';
 
 /* eslint-disable react/jsx-no-literals */
 
-// Page boot on a standalone playground page; never a user accent choice.
-applyGuiColors(detectTheme(), {userInitiated: false});
+applyGuiColors(detectTheme());
 document.documentElement.lang = 'en';
 
 const User = ({image, text, href}) => (

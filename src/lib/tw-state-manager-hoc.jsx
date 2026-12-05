@@ -113,7 +113,6 @@ class FileHashRouter extends HashRouter {
             this.onSetIsPlayerOnly(false);
             this.onSetIsFullScreen(false);
         } else if (pathName === this.fullscreenPath) {
-            this.onSetIsPlayerOnly(true);
             this.onSetIsFullScreen(true);
         }
     }
@@ -193,9 +192,8 @@ class WildcardRouter extends Router {
                 return;
             }
             if (type === 'fullscreen') {
-                this.onSetIsPlayerOnly(true);
                 this.onSetIsFullScreen(true);
-            } else if (type === 'editor' || type === 'editor.html') {
+            } else if (type === 'editor') {
                 this.onSetIsPlayerOnly(false);
                 this.onSetIsFullScreen(false);
             } else {

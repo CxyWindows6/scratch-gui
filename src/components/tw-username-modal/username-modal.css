@@ -1,8 +1,7 @@
 @import "../../css/colors.css";
 
 .modal-content {
-    width: min(400px, calc(100vw - 2rem));
-    max-width: min(400px, calc(100vw - 2rem));
+    width: 400px;
 }
 
 .body {
@@ -18,6 +17,7 @@
 .text-input {
     margin-bottom: 1rem;
     width: 100%;
+    border: 1px solid $ui-black-transparent;
     border-radius: 5px;
     padding: 0 1rem;
     height: 3rem;
@@ -34,9 +34,8 @@
 .button-row button {
     padding: 0.75rem 1rem;
     border-radius: 0.25rem;
-    background: $ui-white;
-    border: 1px solid $ui-border;
-    color: $text-primary;
+    background: white;
+    border: 1px solid $ui-black-transparent;
     font-weight: 600;
     font-size: 0.85rem;
 }
@@ -57,7 +56,7 @@
     color: white;
 }
 .button-row button.cancel-button {
-    color: $text-primary;
+    color: black;
 }
 
 .help-text {
@@ -67,15 +66,6 @@
 .must-change {
     font-weight: bold;
 }
-/* Inline text-style action button (was an <a>); reset browser button styles */
 .reset-link {
-    background: none;
-    border: none;
-    padding: 0;
-    margin: 0;
-    font: inherit;
-    color: inherit;
-    text-decoration: none;
-    text-align: inherit;
     cursor: pointer;
 }

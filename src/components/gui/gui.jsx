@@ -5,6 +5,8 @@ import React from 'react';
 import {defineMessages, FormattedMessage, injectIntl, intlShape} from 'react-intl';
 import {connect} from 'react-redux';
 import MediaQuery from 'react-responsive';
+import {Tab, Tabs, TabList, TabPanel} from 'react-tabs';
+import tabStyles from 'react-tabs/style/react-tabs.css';
 import VM from 'scratch-vm';
 
 import Blocks from '../../containers/blocks.jsx';
@@ -37,11 +39,9 @@ import TWUnknownPlatformModal from '../../containers/tw-unknown-platform-modal.j
 import TWInvalidProjectModal from '../../containers/tw-invalid-project-modal.jsx';
 
 import {STAGE_SIZE_MODES, FIXED_WIDTH, UNCONSTRAINED_NON_STAGE_WIDTH} from '../../lib/layout-constants';
+import {COSTUMES_TAB_INDEX, SOUNDS_TAB_INDEX} from '../../reducers/editor-tab';
 import {resolveStageSize} from '../../lib/screen-utils';
 import {Theme} from '../../lib/themes';
-import {COSTUMES_TAB_INDEX, SOUNDS_TAB_INDEX} from '../../reducers/editor-tab';
-import {Tab, Tabs, TabList, TabPanel} from 'react-tabs';
-import tabStyles from 'react-tabs/style/react-tabs.css';
 
 import {isRendererSupported, isBrowserSupported} from '../../lib/tw-environment-support-prober';
 
@@ -168,6 +168,9 @@ const GUIComponent = props => {
     }
 
     const activateTabByIndex = React.useCallback(index => {
+        // Costumes and Sounds go through their own handlers because those
+        // containers run extra logic first (activate the paint editor, stop the
+        // sound editor); Code is a plain dispatch.
         if (index === COSTUMES_TAB_INDEX) {
             onActivateCostumesTab();
         } else if (index === SOUNDS_TAB_INDEX) {
@@ -314,9 +317,7 @@ const GUIComponent = props => {
                     canRemix={canRemix}
                     canSave={canSave}
                     canShare={canShare}
-                    className={classNames(styles.menuBarPosition, {
-                        [styles.fullscreenMenuBar]: isFullScreen
-                    })}
+                    className={styles.menuBarPosition}
                     enableCommunity={enableCommunity}
                     isShared={isShared}
                     isTotallyNormal={isTotallyNormal}
@@ -364,13 +365,6 @@ const GUIComponent = props => {
                                             id="gui.gui.codeTab"
                                         />
                                     </Tab>
-                                    {/*
-                                    Costumes and Sounds are selected by index, not by
-                                    the generic change handler: their containers have to
-                                    run extra logic first (the paint editor is activated,
-                                    the sound editor is stopped) and that is what
-                                    onActivateCostumesTab / onActivateSoundsTab dispatch.
-                                */}
                                     <Tab
                                         className={tabClassNames.tab}
                                     >
@@ -406,9 +400,7 @@ const GUIComponent = props => {
                                         />
                                     </Tab>
                                 </TabList>
-                                <TabPanel
-                                    className={tabClassNames.tabPanel}
-                                >
+                                <TabPanel className={tabClassNames.tabPanel}>
                                     <Box className={styles.blocksWrapper}>
                                         <Blocks
                                             key={`${blocksId}/${theme.id}`}
@@ -441,16 +433,12 @@ const GUIComponent = props => {
                                         <Watermark />
                                     </Box>
                                 </TabPanel>
-                                <TabPanel
-                                    className={tabClassNames.tabPanel}
-                                >
+                                <TabPanel className={tabClassNames.tabPanel}>
                                     {costumesTabVisible ? <CostumeTab
                                         vm={vm}
                                     /> : null}
                                 </TabPanel>
-                                <TabPanel
-                                    className={tabClassNames.tabPanel}
-                                >
+                                <TabPanel className={tabClassNames.tabPanel}>
                                     {soundsTabVisible ? <SoundTab vm={vm} /> : null}
                                 </TabPanel>
                             </Tabs>

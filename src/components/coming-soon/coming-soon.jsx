@@ -60,7 +60,6 @@ class ComingSoonContent extends React.Component {
                         <img
                             className={styles.comingSoonImage}
                             src={images[imageNumber]}
-                            alt=""
                             draggable={false}
                         />
                     )
@@ -104,41 +103,25 @@ ComingSoonContent.defaultProps = {
 
 const ComingSoon = injectIntl(ComingSoonContent);
 
-const showTooltip = event => ReactTooltip.show(event.currentTarget);
-const hideTooltip = event => ReactTooltip.hide(event.currentTarget);
-
-let nextTooltipId = 0;
-
-const ComingSoonTooltip = props => {
-    const generatedId = React.useRef(null);
-    if (generatedId.current === null) {
-        generatedId.current = `coming-soon-${nextTooltipId++}`;
-    }
-    const tooltipId = props.tooltipId || generatedId.current;
-    return (
-        <div className={props.className}>
-            <div
-                data-delay-hide={props.delayHide}
-                data-delay-show={props.delayShow}
-                data-effect="solid"
-                data-for={tooltipId}
-                aria-describedby={tooltipId}
-                tabIndex={0}
-                onFocus={showTooltip}
-                onBlur={hideTooltip}
-                data-place={props.place}
-                data-tip="tooltip"
-            >
-                {props.children}
-            </div>
-            <ComingSoon
-                className={props.tooltipClassName}
-                place={props.place}
-                tooltipId={tooltipId}
-            />
+const ComingSoonTooltip = props => (
+    <div className={props.className}>
+        <div
+            data-delay-hide={props.delayHide}
+            data-delay-show={props.delayShow}
+            data-effect="solid"
+            data-for={props.tooltipId}
+            data-place={props.place}
+            data-tip="tooltip"
+        >
+            {props.children}
         </div>
-    );
-};
+        <ComingSoon
+            className={props.tooltipClassName}
+            place={props.place}
+            tooltipId={props.tooltipId}
+        />
+    </div>
+);
 
 ComingSoonTooltip.propTypes = {
     children: PropTypes.node.isRequired,
@@ -147,7 +130,7 @@ ComingSoonTooltip.propTypes = {
     delayShow: PropTypes.number,
     place: PropTypes.oneOf(['top', 'right', 'bottom', 'left']),
     tooltipClassName: PropTypes.string,
-    tooltipId: PropTypes.string
+    tooltipId: PropTypes.string.isRequired
 };
 
 ComingSoonTooltip.defaultProps = {

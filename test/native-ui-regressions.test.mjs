@@ -285,7 +285,7 @@ test('AccentThemeMenu reset restores orange and the default custom colour withou
     }
 });
 
-// Minimal DOM semantics used by Dropdown: ancestor matching, descendant queries,
+// Minimal DOM semantics used by MenuLabel: ancestor matching, descendant queries,
 // focus and layout visibility. Unknown selectors fail instead of silently passing.
 class Element {
     constructor (document, tag, attributes = {}, children = []) {
@@ -357,7 +357,7 @@ const keyEvent = (key, target) => ({
 const dropdownFixture = (open = true) => {
     const document = {activeElement: null};
     const harness = createHarness({document});
-    const {Dropdown} = harness.menu('menu-bar-menu.jsx');
+    const {MenuLabel} = harness.menu('menu-bar-menu.jsx');
     const element = (tag, attributes = {}, ...children) => new Element(document, tag, attributes, children);
     const first = element('button');
     const nestedFirst = element('button');
@@ -379,8 +379,8 @@ const dropdownFixture = (open = true) => {
     const otherMenu = element('ul', {}, element('li', {}, element('button')));
     const rootElement = element('div', {}, trigger, menu, otherMenu);
     const calls = {open: 0, close: 0};
-    const dropdown = new Dropdown({open, onOpen: () => calls.open++, onClose: () => calls.close++});
-    dropdown.element.current = rootElement;
+    const dropdown = new MenuLabel({open, onOpen: () => calls.open++, onClose: () => calls.close++});
+    dropdown.menuEl = rootElement;
     trigger.focus();
     return {dropdown, document, calls, element, rootElement, menu, otherMenu, trigger, first, last, submenuTrigger, nestedFirst, nestedLast};
 };

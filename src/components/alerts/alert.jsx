@@ -15,13 +15,6 @@ const closeButtonColors = {
     [AlertLevels.WARN]: CloseButton.COLOR_ORANGE
 };
 
-const handleCloseKeyDown = event => {
-    if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        event.target.click();
-    }
-};
-
 const AlertComponent = ({
     content,
     closeButton,
@@ -112,7 +105,6 @@ const AlertComponent = ({
             {closeButton && (
                 <Box
                     className={styles.alertCloseButtonContainer}
-                    onKeyDown={handleCloseKeyDown}
                 >
                     <CloseButton
                         className={classNames(styles.alertCloseButton)}

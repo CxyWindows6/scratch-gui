@@ -19,15 +19,12 @@ class AudioSelector extends React.Component {
             'handleTrimEndMouseMove',
             'handleTrimStartMouseUp',
             'handleTrimEndMouseUp',
-            'currentTrim',
             'storeRef'
         ]);
 
-        // Trim values live in props; the state below is only a draft used
-        // while the user is dragging a handle, so there is a single source
-        // of truth outside of an active drag.
         this.state = {
-            dragTrim: null
+            trimStart: props.trimStart,
+            trimEnd: props.trimEnd
         };
 
         this.clickStartTime = 0;
@@ -45,11 +42,13 @@ class AudioSelector extends React.Component {
             distanceThreshold: 0
         });
     }
-    currentTrim () {
-        return this.state.dragTrim || {
-            trimStart: this.props.trimStart,
-            trimEnd: this.props.trimEnd
-        };
+    componentWillReceiveProps (newProps) {
+        const {trimStart, trimEnd} = this.props;
+        if (newProps.trimStart === trimStart && newProps.trimEnd === trimEnd) return;
+        this.setState({
+            trimStart: newProps.trimStart,
+            trimEnd: newProps.trimEnd
+        });
     }
     clearSelection () {
         this.props.onSetTrim(null, null);
@@ -72,17 +71,13 @@ class AudioSelector extends React.Component {
         const newTrim = Math.max(0, Math.min(1, this.initialTrimStart + dx));
         if (newTrim > this.initialTrimEnd) {
             this.setState({
-                dragTrim: {
-                    trimStart: this.initialTrimEnd,
-                    trimEnd: newTrim
-                }
+                trimStart: this.initialTrimEnd,
+                trimEnd: newTrim
             });
         } else {
             this.setState({
-                dragTrim: {
-                    trimStart: newTrim,
-                    trimEnd: this.initialTrimEnd
-                }
+                trimStart: newTrim,
+                trimEnd: this.initialTrimEnd
             });
         }
     }
@@ -91,38 +86,30 @@ class AudioSelector extends React.Component {
         const newTrim = Math.min(1, Math.max(0, this.initialTrimEnd + dx));
         if (newTrim < this.initialTrimStart) {
             this.setState({
-                dragTrim: {
-                    trimStart: newTrim,
-                    trimEnd: this.initialTrimStart
-                }
+                trimStart: newTrim,
+                trimEnd: this.initialTrimStart
             });
         } else {
             this.setState({
-                dragTrim: {
-                    trimStart: this.initialTrimStart,
-                    trimEnd: newTrim
-                }
+                trimStart: this.initialTrimStart,
+                trimEnd: newTrim
             });
         }
     }
     handleTrimStartMouseUp () {
-        const {trimStart, trimEnd} = this.currentTrim();
-        this.setState({dragTrim: null});
-        this.props.onSetTrim(trimStart, trimEnd);
+        this.props.onSetTrim(this.state.trimStart, this.state.trimEnd);
     }
     handleTrimEndMouseUp () {
         // If the selection was made quickly (tooFast) and is small (tooShort),
         // deselect instead. This allows click-to-deselect even if you drag
         // a little bit by accident. It also allows very quickly making a
         // selection, as long as it is above a minimum length.
-        const {trimStart, trimEnd} = this.currentTrim();
         const tooFast = (Date.now() - this.clickStartTime) < MIN_DURATION;
-        const tooShort = (trimEnd - trimStart) < MIN_LENGTH;
-        this.setState({dragTrim: null});
+        const tooShort = (this.state.trimEnd - this.state.trimStart) < MIN_LENGTH;
         if (tooFast && tooShort) {
             this.clearSelection();
         } else {
-            this.props.onSetTrim(trimStart, trimEnd);
+            this.props.onSetTrim(this.state.trimStart, this.state.trimEnd);
         }
     }
     handleTrimStartMouseDown (e) {
@@ -145,13 +132,12 @@ class AudioSelector extends React.Component {
         this.containerElement = el;
     }
     render () {
-        const trim = this.currentTrim();
         return (
             <AudioSelectorComponent
                 containerRef={this.storeRef}
                 playhead={this.props.playhead}
-                trimEnd={trim.trimEnd}
-                trimStart={trim.trimStart}
+                trimEnd={this.state.trimEnd}
+                trimStart={this.state.trimStart}
                 onNewSelectionMouseDown={this.handleNewSelectionMouseDown}
                 onTrimEndMouseDown={this.handleTrimEndMouseDown}
                 onTrimStartMouseDown={this.handleTrimStartMouseDown}

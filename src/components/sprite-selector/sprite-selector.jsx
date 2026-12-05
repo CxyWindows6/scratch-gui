@@ -127,11 +127,11 @@ const SpriteSelectorComponent = function (props) {
                     }, {
                         title: intl.formatMessage(messages.addSpriteFromSurprise),
                         img: surpriseIcon,
-                        onClick: onSurpriseSpriteClick
+                        onClick: onSurpriseSpriteClick // TODO need real function for this
                     }, {
                         title: intl.formatMessage(messages.addSpriteFromPaint),
                         img: paintIcon,
-                        onClick: onPaintSpriteClick
+                        onClick: onPaintSpriteClick // TODO need real function for this
                     }, {
                         title: intl.formatMessage(messages.addSpriteFromLibrary),
                         img: searchIcon,

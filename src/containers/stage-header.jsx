@@ -18,11 +18,10 @@ class StageHeader extends React.Component {
         bindAll(this, [
             'handleKeyPress'
         ]);
+        this.checkInvalidStageSizeMode();
     }
     componentDidMount () {
         document.addEventListener('keydown', this.handleKeyPress);
-        // Dispatching here instead of the constructor keeps side effects out of render
-        this.checkInvalidStageSizeMode();
     }
     componentDidUpdate () {
         this.checkInvalidStageSizeMode();
@@ -92,8 +91,7 @@ const mapStateToProps = state => ({
     // tw: update when dimensions or isWindowFullScreen changes
     isWindowFullScreen: state.scratchGui.tw.isWindowFullScreen,
     dimensions: state.scratchGui.tw.dimensions,
-    isPlayerOnly: state.scratchGui.mode.isPlayerOnly,
-    fullscreenReturnMode: state.scratchGui.mode.fullscreenReturnMode
+    isPlayerOnly: state.scratchGui.mode.isPlayerOnly
 });
 
 const mapDispatchToProps = dispatch => ({

@@ -14,20 +14,18 @@ const AlertsComponent = ({
     <Box
         bounds="parent"
         className={className}
-        role="status"
-        aria-live="polite"
     >
         <Box className={styles.alertsInnerContainer} >
-            {alertsList.map(a => (
+            {alertsList.map((a, index) => (
                 <Alert
-                    alertId={a.alertId}
                     closeButton={a.closeButton}
                     content={a.content}
                     extensionId={a.extensionId}
                     extensionName={a.extensionName}
                     iconSpinner={a.iconSpinner}
                     iconURL={a.iconURL}
-                    key={a.alertId}
+                    index={index}
+                    key={index}
                     level={a.level}
                     message={a.message}
                     showDownload={a.showDownload}

@@ -15,11 +15,9 @@ const ToggleButtons = ({buttons, className, disabled}) => (
             }
         )}
     >
-        {buttons.map(button => (
+        {buttons.map((button, index) => (
             <button
-                /* Use the stable business field (title) as the list key so
-                   React can match items when the array is reordered */
-                key={button.title}
+                key={`toggle-${index}`}
                 className={styles.button}
                 title={button.title}
                 aria-label={button.title}

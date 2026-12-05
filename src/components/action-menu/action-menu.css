@@ -33,11 +33,6 @@ button::-moz-focus-inner {
     background: $extensions-primary;
 }
 
-.button:focus-visible {
-    outline: 2px solid $text-primary;
-    outline-offset: 2px;
-}
-
 .button:active {
     padding: inherit;
 }
@@ -97,9 +92,6 @@ button::-moz-focus-inner {
     overflow-x: visible;
     display: flex;
     flex-direction: column;
-    /* Always the first (only) child of its parent: round off top button */
-    border-top-left-radius: $more-button-size;
-    border-top-right-radius: $more-button-size;
     z-index: 10; /* @todo justify */
 }
 
@@ -113,6 +105,11 @@ button::-moz-focus-inner {
 
 .force-hidden .more-buttons {
     display: none; /* This property does not animate */
+}
+
+.more-buttons:first-child { /* Round off top button */
+    border-top-right-radius: $more-button-size;
+    border-top-left-radius: $more-button-size;
 }
 
 .more-button {
@@ -139,10 +136,12 @@ button::-moz-focus-inner {
     background-color: $extensions-primary !important;
     opacity: 1 !important;
     border: 1px solid hsla(0, 0%, 0%, .1) !important;
-    border-radius: $form-radius !important;
-    box-shadow: 0 0 .5rem rgba(0, 0, 0, 0.25) !important;
+    box-shadow: 0 0 .5rem hsla(0, 0%, 0%, .25) !important;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
-    z-index: $z-index-tooltip !important;
+}
+
+.tooltip:after {
+    background-color: $extensions-primary;
 }
 
 .coming-soon-tooltip {
@@ -153,13 +152,20 @@ button::-moz-focus-inner {
     background-color: $data-primary !important;
 }
 
+.tooltip {
+    border: 1px solid hsla(0, 0%, 0%, .1) !important;
+    border-radius: $form-radius !important;
+    box-shadow: 0 0 .5rem hsla(0, 0%, 0%, .25) !important;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+    z-index: $z-index-tooltip !important;
+}
+
 $arrow-size: 0.5rem;
 $arrow-inset: -0.25rem;
 $arrow-rounding: 0.125rem;
 
 .tooltip:after {
     content: "";
-    background-color: $extensions-primary;
     border-top: 1px solid hsla(0, 0%, 0%, .1) !important;
     border-left: 0 !important;
     border-bottom: 0 !important;

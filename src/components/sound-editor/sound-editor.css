@@ -37,16 +37,19 @@
 
 [dir="ltr"] .input-group {
     padding-right: calc(2 * $space);
+    border-right: 1px dashed $ui-black-transparent;
 }
 
 [dir="rtl"] .input-group {
     padding-left: calc(2 * $space);
+    border-left: 1px dashed $ui-black-transparent;
 }
 
 [dir="rtl"] .row-reverse > .input-group {
     padding-left: 0;
     padding-right: calc(2 * $space);
     border-left: none;
+    border-right: 1px dashed $ui-black-transparent;
 }
 
 .name-input {
@@ -62,6 +65,7 @@
     position: relative;
 
     background: hsla(300, 53%, 60%, 0.15);
+    border: 1px solid $ui-black-transparent;
     border-radius: 5px;
 
     margin-top: 20px;
@@ -76,6 +80,7 @@ $border-radius: 0.25rem;
     outline: none;
     background: $ui-white;
     border-radius: $border-radius;
+    border: 1px solid $ui-black-transparent;
     cursor: pointer;
     font-size: 0.85rem;
     user-select: none;
@@ -132,6 +137,27 @@ $border-radius: 0.25rem;
 
 [dir="rtl"] .undo-icon, [dir="rtl"] .redo-icon {
     transform: scaleX(-1);
+}
+
+.trim-button {
+    display: flex;
+    align-items: center;
+    color: $text-primary;
+    font-size: 0.625rem;
+    user-select: none;
+
+}
+
+[dir="ltr"] .trim-button {
+    margin-left: 1rem;
+}
+
+[dir="rtl"] .trim-button {
+    margin-right: 1rem;
+}
+
+.trim-button > img {
+    width: 1.25rem;
 }
 
 .effects {
@@ -202,6 +228,7 @@ $border-radius: 0.25rem;
 
 [dir="rtl"] .button:not(:last-child) {
     border-left: none;
+    border-right: 1px solid $ui-black-transparent;
 }
 
 .button-group .button:first-child,
@@ -229,6 +256,9 @@ $border-radius: 0.25rem;
 }
 .duration {
     font-weight: bold;
+}
+.advanced-info {
+
 }
 
 .alert {

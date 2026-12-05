@@ -8,18 +8,12 @@ import FontName from './font-name.jsx';
 import FontPlayground from './font-playground.jsx';
 import FontFallback from './font-fallback.jsx';
 import AddButton from './add-button.jsx';
-import Button from '../button/button.jsx';
 
 const messages = defineMessages({
     error: {
         defaultMessage: 'Failed to read font file: {error}',
         description: 'Part of font management modal. Appears when a font from a local file could not be read.',
         id: 'tw.fonts.readError'
-    },
-    chooseFile: {
-        defaultMessage: 'Choose a font file…',
-        description: 'Part of font management modal. Button that opens the file picker.',
-        id: 'tw.fonts.chooseFile'
     }
 });
 
@@ -56,9 +50,7 @@ class AddCustomFont extends React.Component {
             'handleChangeFile',
             'handleChangeName',
             'handleChangeFallback',
-            'handleFinish',
-            'handleChooseFile',
-            'fileInputRef'
+            'handleFinish'
         ]);
         this.state = {
             file: null,
@@ -125,11 +117,10 @@ class AddCustomFont extends React.Component {
             this.props.onClose();
         };
         fr.onerror = () => {
-            const errorDetail = fr.error && fr.error.message ? fr.error.message : String(fr.error);
             // eslint-disable-next-line no-alert
-            alert(this.props.intl.formatMessage(messages.error, {
-                error: errorDetail
-            }));
+            alert(this.props.intl.formatMessage(messages.error), {
+                error: fr.error
+            });
 
             this.setState({
                 loading: false
@@ -138,24 +129,16 @@ class AddCustomFont extends React.Component {
         fr.readAsArrayBuffer(this.state.file);
     }
 
-    handleChooseFile () {
-        this.fileInput.click();
-    }
-
-    fileInputRef (input) {
-        this.fileInput = input;
-    }
-
     render () {
         return (
             <React.Fragment>
-                <div className={styles.sectionHelp}>
+                <p>
                     <FormattedMessage
                         defaultMessage="Select a font file from your computer:"
                         description="Part of font management modal."
                         id="tw.fonts.custom.file"
                     />
-                </div>
+                </p>
 
                 <input
                     type="file"
@@ -163,27 +146,17 @@ class AddCustomFont extends React.Component {
                     className={styles.fileInput}
                     accept={FONT_FORMATS.map(ext => `.${ext}`).join(',')}
                     readOnly={this.state.loading}
-                    ref={this.fileInputRef}
                 />
-
-                <Button
-                    type="button"
-                    className={styles.fileButton}
-                    onClick={this.handleChooseFile}
-                    disabled={this.state.loading}
-                >
-                    {this.state.file ? this.state.file.name : this.props.intl.formatMessage(messages.chooseFile)}
-                </Button>
 
                 {this.state.file && (
                     <React.Fragment>
-                        <div className={styles.sectionHelp}>
+                        <p>
                             <FormattedMessage
                                 defaultMessage="Give the font a name:"
                                 description="Part of font management modal."
                                 id="tw.fonts.custom.name"
                             />
-                        </div>
+                        </p>
 
                         <FontName
                             name={this.state.name}

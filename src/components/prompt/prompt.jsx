@@ -60,16 +60,12 @@ const PromptComponent = props => (
         id="promptModal"
     >
         <Box className={styles.body}>
-            <label
-                className={styles.label}
-                htmlFor="prompt-variable-name"
-            >
+            <Box className={styles.label}>
                 {props.label}
-            </label>
+            </Box>
             <Box>
                 <input
                     autoFocus
-                    id="prompt-variable-name"
                     className={styles.variableNameTextInput}
                     defaultValue={props.defaultValue}
                     name={props.label}

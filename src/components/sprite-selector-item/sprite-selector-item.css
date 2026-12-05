@@ -2,9 +2,6 @@
 @import "../../css/colors.css";
 
 /* @todo: refactor this class name, and component: `sprite-selector` to `sprite` */
-
-/* Keep the flush name plate corners aligned with the card without clipping
-   the delete button that protrudes outside its top corner. */
 .sprite-selector-item {
     display: flex;
     flex-direction: column;
@@ -14,7 +11,9 @@
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-size: 0.8rem;
     color: $text-primary;
-    border: none;
+    border-width: 2px;
+    border-style: solid;
+    border-color: $ui-black-transparent;
     border-radius: $space;
 
     text-align: center;
@@ -25,15 +24,17 @@
 
 .sprite-selector-item.is-selected {
     box-shadow: 0px 0px 0px 4px $looks-transparent;
+    border: 2px solid $looks-secondary;
     background: $ui-white;
 }
 
 .sprite-selector-item:hover {
+    border: 2px solid $looks-secondary;
     background: $ui-white;
 }
 
 .sprite-selector-item:hover .sprite-image, .is-selected .sprite-image {
-    filter: drop-shadow(0px 0px 2px $ui-black-transparent);
+    filter: drop-shadow(0px 0px 2px  $ui-black-transparent);
 }
 
 /* Outer/Inner chicanery is to prevent layouts when sprite image changes */
@@ -60,11 +61,10 @@
     max-height: 32px;
 }
 
-/* The name plate is flush with the card, so their bottom corners must match. */
 .sprite-info {
     padding: 0.25rem;
-    border-bottom-left-radius: $space;
-    border-bottom-right-radius: $space;
+    border-bottom-left-radius: 0.25rem;
+    border-bottom-right-radius: 0.25rem;
 
     font-size: 0.625rem;
     color: $text-primary;
@@ -95,6 +95,7 @@
 .delete-button {
     position: absolute;
     top: -.625rem;
+    z-index: auto;
 }
 
 [dir="ltr"] .delete-button {

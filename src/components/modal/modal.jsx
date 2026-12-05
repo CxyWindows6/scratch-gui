@@ -2,24 +2,16 @@ import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
 import ReactModal from 'react-modal';
-import {defineMessages, FormattedMessage, injectIntl, intlShape} from 'react-intl';
+import {FormattedMessage} from 'react-intl';
 
 import Box from '../box/box.jsx';
 import Button from '../button/button.jsx';
+import CloseButton from '../close-button/close-button.jsx';
 
 import backIcon from '../../lib/assets/icon--back.svg';
 import helpIcon from '../../lib/assets/icon--help.svg';
-import closeIcon from '../close-button/icon--close.svg';
 
 import styles from './modal.css';
-
-const messages = defineMessages({
-    close: {
-        defaultMessage: 'Close',
-        description: 'Close button in modal',
-        id: 'gui.modal.close'
-    }
-});
 
 const ModalComponent = props => (
     <ReactModal
@@ -27,8 +19,7 @@ const ModalComponent = props => (
         className={classNames(styles.modalContent, props.className, {
             [styles.fullScreen]: props.fullScreen
         })}
-        contentLabel={typeof props.contentLabel === 'string' ? props.contentLabel : null}
-        aria={{labelledby: `${props.id}-title`}}
+        contentLabel={props.contentLabel}
         overlayClassName={styles.modalOverlay}
         onRequestClose={props.onRequestClose}
     >
@@ -59,7 +50,6 @@ const ModalComponent = props => (
                     </div>
                 ) : null}
                 <div
-                    id={`${props.id}-title`}
                     className={classNames(
                         styles.headerItem,
                         styles.headerItemTitle
@@ -69,7 +59,6 @@ const ModalComponent = props => (
                         <img
                             className={styles.headerImage}
                             src={props.headerImage}
-                            alt=""
                             draggable={false}
                         />
                     ) : null}
@@ -94,18 +83,10 @@ const ModalComponent = props => (
                             />
                         </Button>
                     ) : (
-                        <button
-                            type="button"
-                            className={styles.closeButton}
-                            aria-label={props.intl.formatMessage(messages.close)}
+                        <CloseButton
+                            size={CloseButton.SIZE_LARGE}
                             onClick={props.onRequestClose}
-                        >
-                            <img
-                                alt=""
-                                src={closeIcon}
-                                draggable={false}
-                            />
-                        </button>
+                        />
                     )}
                 </div>
             </div>
@@ -124,11 +105,9 @@ ModalComponent.propTypes = {
     fullScreen: PropTypes.bool,
     headerClassName: PropTypes.string,
     headerImage: PropTypes.string,
-    id: PropTypes.string,
-    intl: intlShape.isRequired,
     isRtl: PropTypes.bool,
     onHelp: PropTypes.func,
     onRequestClose: PropTypes.func
 };
 
-export default injectIntl(ModalComponent);
+export default ModalComponent;

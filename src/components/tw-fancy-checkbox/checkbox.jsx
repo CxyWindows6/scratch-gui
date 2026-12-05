@@ -1,18 +1,18 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import styles from './checkbox.css';
+import classNames from 'classnames';
 
 const FancyCheckbox = props => (
     <input
         {...props}
         type="checkbox"
+        className={classNames(props.className, styles.checkbox)}
     />
 );
 
 FancyCheckbox.propTypes = {
-    checked: PropTypes.bool,
-    className: PropTypes.string,
-    disabled: PropTypes.bool,
-    onChange: PropTypes.func
+    className: PropTypes.string
 };
 
 export default FancyCheckbox;

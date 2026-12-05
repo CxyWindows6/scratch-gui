@@ -8,9 +8,11 @@ import {defaultProjectId} from '../../reducers/project-state';
 import styles from './project-input.css';
 import {setProjectId} from '../../lib/tw-navigation-utils';
 
+const PROJECT_BASE = 'https://scratch.mit.edu/projects/';
+
 const messages = defineMessages({
     tooltip: {
-        defaultMessage: 'Paste any project ID here',
+        defaultMessage: 'Copy and paste a Scratch project link here!',
         description: 'Project ID input tooltip',
         id: 'tw.input.tooltip'
     }
@@ -96,8 +98,7 @@ class ProjectInput extends React.Component {
                     ref={this.inputRef}
                     spellCheck="false"
                     type="text"
-                    placeholder={this.props.intl.formatMessage(messages.tooltip)}
-                    value={projectId}
+                    value={`${PROJECT_BASE}${projectId}`}
                     className={styles.input}
                     onKeyDown={this.handleKeyDown}
                     onChange={this.handleChange}

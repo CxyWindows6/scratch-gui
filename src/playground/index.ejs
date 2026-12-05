@@ -102,11 +102,15 @@
 
         try {
           var themeSetting = localStorage.getItem('tw:theme');
-          if (themeSetting === 'light') {
-            theme = 'light';
-          } else if (themeSetting === 'dark') {
-            theme = 'dark';
-          } else if (themeSetting) {
+        } catch (e) {
+          // ignore
+        }
+        if (themeSetting === 'light') {
+          theme = 'light';
+        } else if (themeSetting === 'dark') {
+          theme = 'dark';
+        } else if (themeSetting) {
+          try {
             var parsed = JSON.parse(themeSetting);
             if (parsed.accent === 'purple') {
               accent = '#855cd6';
@@ -116,9 +120,9 @@
             if (parsed.gui === 'dark' || parsed.gui === 'light') {
               theme = parsed.gui;
             }
+          } catch (e) {
+            // ignore
           }
-        } catch (e) {
-          // ignore
         }
 
         if (!theme) {

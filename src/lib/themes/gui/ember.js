@@ -1,8 +1,6 @@
 const guiColors = {
     'color-scheme': 'dark',
 
-    'ui-border': '#3a322a',
-
     'ui-primary': '#1d1814',
     'ui-secondary': '#231e19',
     'ui-tertiary': '#2b251f',

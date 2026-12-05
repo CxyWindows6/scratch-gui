@@ -10,7 +10,10 @@
     background-color: $ui-secondary;
     border-top-right-radius: $space;
     border-top-left-radius: $space;
-    border: none;
+    border-color: $ui-black-transparent;
+    border-width: 1px;
+    border-style: solid;
+    border-bottom: 0;
 }
 
 .sprite-wrapper {
@@ -61,11 +64,9 @@
     flex-wrap: wrap;
     flex-direction: row;
 
-    /* Extra top/side padding keeps the selected item's protruding
-       delete button (-.625rem offset) inside the clip region */
-    padding-top: calc($space / 2 + 0.25rem);
-    padding-left: calc($space / 2 + 0.25rem);
-    padding-right: calc($space / 2 + 0.25rem);
+    padding-top: calc($space / 2);
+    padding-left: calc($space / 2);
+    padding-right: calc($space / 2);
     padding-bottom: $space;
 
     overflow: hidden;
@@ -92,10 +93,14 @@
 .raised:hover {
     background-color: $drop-highlight;
     transform: scale(1.05);
+}
+
+.raised:hover {
     animation-name: wiggle;
     animation-duration: 500ms;
     animation-iteration-count: 1;
-    animation-timing-function: var(--ease-counter);
+    animation-timing-function: ease-in-out;
+    background-color: $drop-highlight;
 }
 
 @keyframes wiggle {

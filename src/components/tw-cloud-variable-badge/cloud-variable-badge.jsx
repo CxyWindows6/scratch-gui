@@ -64,7 +64,7 @@ const CloudVariableBadge = props => {
                     />
                     {hosts.map(i => (
                         <CloudServerButton
-                            key={i.cloudHost}
+                            key={i.ws}
                             name={i.name}
                             cloudHost={i.cloudHost}
                             selected={props.cloudHost === i.cloudHost}

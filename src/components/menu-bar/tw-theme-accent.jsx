@@ -3,17 +3,24 @@ import React from 'react';
 import {FormattedMessage, defineMessages} from 'react-intl';
 import {connect} from 'react-redux';
 import bindAll from 'lodash.bindall';
+import classNames from 'classnames';
 
-import {MenuItem, SubmenuItem} from './menu-bar-menu.jsx';
+import check from './check.svg';
+import dropdownCaret from './dropdown-caret.svg';
+import {MenuItem, Submenu} from '../menu/menu.jsx';
 import CustomColorDialog from './tw-custom-color-dialog.jsx';
 
-import {ACCENT_CUSTOM, ACCENT_BLUE, ACCENT_GRAY, ACCENT_MAP, ACCENT_ORANGE, ACCENT_PURPLE,
-    ACCENT_RED, ACCENT_RAINBOW, DEFAULT_CUSTOM_ACCENT_COLOR, Theme} from '../../lib/themes/index.js';
-import {openAccentMenu, closeAccentMenu, accentMenuOpen, closeSettingsMenu} from '../../reducers/menus.js';
+import {ACCENT_BLUE, ACCENT_CUSTOM, ACCENT_GRAY, ACCENT_MAP, ACCENT_ORANGE, ACCENT_PURPLE,
+    ACCENT_RAINBOW, ACCENT_RED, DEFAULT_CUSTOM_ACCENT_COLOR, Theme}
+    from '../../lib/themes/index.js';
+import {accentMenuOpen, closeAccentMenu, closeSettingsMenu, openAccentMenu}
+    from '../../reducers/menus.js';
 import {setTheme} from '../../reducers/theme.js';
 import {persistTheme} from '../../lib/themes/themePersistance.js';
-import rainbowIcon from './tw-accent-rainbow.svg';
+
 import styles from './settings-menu.css';
+
+import rainbowIcon from './tw-accent-rainbow.svg';
 
 const options = defineMessages({
     [ACCENT_RED]: {
@@ -60,28 +67,71 @@ const icons = {
     [ACCENT_RAINBOW]: rainbowIcon
 };
 
-const ColorIcon = ({id, color}) => (icons[id] ? (
+const ColorIcon = props => (icons[props.id] ? (
     <img
         className={styles.accentIconOuter}
-        src={icons[id]}
+        src={icons[props.id]}
         draggable={false}
+        // Image is decorative
         alt=""
     />
 ) : (
-    <span
+    <div
         className={styles.accentIconOuter}
         style={{
-            backgroundColor: id === ACCENT_CUSTOM ? color : ACCENT_MAP[id].guiColors['looks-secondary'],
-            backgroundImage: id === ACCENT_CUSTOM ? 'none' : ACCENT_MAP[id].guiColors['menu-bar-background-image']
+            // menu-bar-background is var(...), don't want to evaluate with the current values
+            backgroundColor: props.id === ACCENT_CUSTOM ?
+                props.color : ACCENT_MAP[props.id].guiColors['looks-secondary'],
+            backgroundImage: props.id === ACCENT_CUSTOM ?
+                'none' : ACCENT_MAP[props.id].guiColors['menu-bar-background-image']
         }}
     />
 ));
-ColorIcon.propTypes = {id: PropTypes.string, color: PropTypes.string};
+
+ColorIcon.propTypes = {
+    color: PropTypes.string,
+    id: PropTypes.string
+};
+
+const AccentMenuItem = props => (
+    <MenuItem onClick={props.onClick}>
+        <div className={styles.option}>
+            <img
+                className={classNames(styles.check, {[styles.selected]: props.isSelected})}
+                width={15}
+                height={12}
+                src={check}
+                draggable={false}
+            />
+            <ColorIcon
+                color={props.color}
+                id={props.id}
+            />
+            {props.id === ACCENT_CUSTOM ? (
+                <FormattedMessage {...customColorMessages.custom} />
+            ) : (
+                <FormattedMessage {...options[props.id]} />
+            )}
+        </div>
+    </MenuItem>
+);
+
+AccentMenuItem.propTypes = {
+    color: PropTypes.string,
+    id: PropTypes.string,
+    isSelected: PropTypes.bool,
+    onClick: PropTypes.func
+};
 
 class AccentThemeMenu extends React.Component {
     constructor (props) {
         super(props);
-        bindAll(this, ['handleOpenCustomColor', 'handleCloseCustomColor', 'handleApplyCustomColor', 'handleReset']);
+        bindAll(this, [
+            'handleCloseCustomColor',
+            'handleOpenCustomColor',
+            'handleApplyCustomColor',
+            'handleReset'
+        ]);
         this.state = {customDialogOpen: false};
     }
     handleOpenCustomColor () {
@@ -104,51 +154,58 @@ class AccentThemeMenu extends React.Component {
         const {isOpen, isRtl, onChangeTheme, onCloseMenu, onOpenMenu, theme} = this.props;
         return (
             <React.Fragment>
-                <SubmenuItem
-                    isRtl={isRtl}
-                    open={isOpen}
-                    onOpen={onOpenMenu}
-                    onClose={onCloseMenu}
-                    icon={<ColorIcon
-                        id={theme.accent}
-                        color={theme.customAccent}
-                    />}
-                    label={<FormattedMessage
-                        defaultMessage="Accent"
-                        description="Label for menu to choose accent color (eg. TurboWarp's red, Scratch's purple)"
-                        id="tw.menuBar.accent"
-                    />}
-                >
-                    {Object.keys(options).map(id => (
-                        <MenuItem
-                            key={id}
-                            selected={theme.accent === id}
-                            // eslint-disable-next-line react/jsx-no-bind
-                            onClick={() => onChangeTheme(theme.set('accent', id))}
-                        >
-                            <ColorIcon id={id} />
-                            <FormattedMessage {...options[id]} />
-                        </MenuItem>
-                    ))}
-                    <MenuItem
-                        selected={theme.accent === ACCENT_CUSTOM}
-                        onClick={this.handleOpenCustomColor}
+                <MenuItem expanded={isOpen}>
+                    <div
+                        className={styles.option}
+                        // eslint-disable-next-line react/jsx-no-bind
+                        onClick={isOpen ? onCloseMenu : onOpenMenu}
                     >
                         <ColorIcon
-                            id={ACCENT_CUSTOM}
                             color={theme.customAccent}
+                            id={theme.accent}
                         />
-                        <FormattedMessage {...customColorMessages.custom} />
-                    </MenuItem>
-                </SubmenuItem>
-                {this.state.customDialogOpen && <CustomColorDialog
-                    open
-                    color={theme.customAccent}
-                    isCustomActive={theme.accent === ACCENT_CUSTOM}
-                    onApply={this.handleApplyCustomColor}
-                    onReset={this.handleReset}
-                    onRequestClose={this.handleCloseCustomColor}
-                />}
+                        <span className={styles.submenuLabel}>
+                            <FormattedMessage
+                                defaultMessage="Accent"
+                                // eslint-disable-next-line max-len
+                                description="Label for menu to choose accent color (eg. TurboWarp's red, Scratch's purple)"
+                                id="tw.menuBar.accent"
+                            />
+                        </span>
+                        <img
+                            className={styles.expandCaret}
+                            src={dropdownCaret}
+                            draggable={false}
+                        />
+                    </div>
+                    <Submenu place={isRtl ? 'left' : 'right'}>
+                        {Object.keys(options).map(id => (
+                            <AccentMenuItem
+                                key={id}
+                                id={id}
+                                isSelected={theme.accent === id}
+                                // eslint-disable-next-line react/jsx-no-bind
+                                onClick={() => onChangeTheme(theme.set('accent', id))}
+                            />
+                        ))}
+                        <AccentMenuItem
+                            color={theme.customAccent}
+                            id={ACCENT_CUSTOM}
+                            isSelected={theme.accent === ACCENT_CUSTOM}
+                            onClick={this.handleOpenCustomColor}
+                        />
+                    </Submenu>
+                </MenuItem>
+                {this.state.customDialogOpen && (
+                    <CustomColorDialog
+                        color={theme.customAccent}
+                        isCustomActive={theme.accent === ACCENT_CUSTOM}
+                        onApply={this.handleApplyCustomColor}
+                        onReset={this.handleReset}
+                        onRequestClose={this.handleCloseCustomColor}
+                        open
+                    />
+                )}
             </React.Fragment>
         );
     }
@@ -175,8 +232,8 @@ const mapDispatchToProps = dispatch => ({
         dispatch(closeSettingsMenu());
         persistTheme(theme);
     },
-    onOpenMenu: () => dispatch(openAccentMenu()),
-    onCloseMenu: () => dispatch(closeAccentMenu())
+    onCloseMenu: () => dispatch(closeAccentMenu()),
+    onOpenMenu: () => dispatch(openAccentMenu())
 });
 
 export default connect(

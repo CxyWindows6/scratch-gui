@@ -32,11 +32,11 @@ const AudioSelector = props => (
                 />
             </Box>
         )}
-        {props.playhead === null ? null : (
+        {props.playhead ? (
             <Playhead
                 playbackPosition={props.playhead}
             />
-        )}
+        ) : null}
     </div>
 );
 

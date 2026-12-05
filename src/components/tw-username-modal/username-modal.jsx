@@ -33,7 +33,7 @@ const UsernameModalComponent = props => (
                         id="tw.usernameModal.mustChange"
                         values={{
                             resetIt: (
-                                <button
+                                <a
                                     className={styles.resetLink}
                                     onClick={props.onReset}
                                 >
@@ -42,7 +42,7 @@ const UsernameModalComponent = props => (
                                         description="link to reset username"
                                         id="tw.usernameModal.mustChange.resetIt"
                                     />
-                                </button>
+                                </a>
                             )
                         }}
                     />

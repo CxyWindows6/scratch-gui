@@ -9,9 +9,7 @@ const addAdditionalTranslations = editorMessages => {
     }
 
     // We reuse our `es` translations for `es-419` instead of maintaining separate translations.
-    if (editorMessages['es-419']) {
-        Object.assign(editorMessages['es-419'], twTranslations.es);
-    }
+    Object.assign(editorMessages['es-419'], twTranslations.es);
 };
 
 export default addAdditionalTranslations;

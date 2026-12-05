@@ -1,7 +1,8 @@
 @import "../../css/colors.css";
 
 .modal-content {
-    max-width: min(550px, calc(100vw - 2rem));
+    max-width: 550px;
+    margin-top: 50px;
 }
 
 .body {
@@ -42,6 +43,7 @@
 .url-input,
 .text-code-input {
     width: 100%;
+    border: 1px solid $ui-black-transparent;
     border-radius: 0.25rem;
     padding: 0.5rem;
     font-size: inherit;
@@ -71,11 +73,11 @@
 }
 .trusted-extension {
     background-color: rgba(94, 255, 94, 0.25);
-    border: none;
+    border: 1px solid green;
 }
 .unsandboxed-warning {
     background-color: rgba(255, 81, 81, 0.25);
-    border: none;
+    border: 1px solid red;
 }
 .unsandboxed-warning > *:not(:last-child) {
     display: block;
@@ -91,6 +93,7 @@
     color: inherit;
     padding: 0.75rem 1rem;
     border-radius: 0.25rem;
+    border: 1px solid $ui-black-transparent;
     font-weight: 600;
     font-size: 0.85rem;
     color: white;

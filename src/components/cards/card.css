@@ -21,7 +21,7 @@
     position: absolute;
     top: 5%;
     background: $ui-white;
-    border: none;
+    border: 1px solid $ui-tertiary;
     width: .75rem;
     z-index: 10;
     opacity: 0.9;
@@ -88,7 +88,7 @@
 }
 
 .card {
-    border: none;
+    border: 1px solid $ui-tertiary;
     border-radius: 0.75rem;
     display: flex;
     flex-direction: column;
@@ -184,7 +184,7 @@
     max-height: 200px;
     object-fit: contain;
     background: #F9F9F9;
-    border: none;
+    border: 1px solid #ddd;
     border-radius: 0.5rem;
     overflow: hidden;
     margin: 0 0.5rem 0.5rem;
@@ -202,6 +202,7 @@
     flex-direction: column;
     margin: 0 8px 8px;
     cursor: pointer;
+    border: 1px solid $ui-black-transparent;
     border-radius: 0.25rem;
     overflow: hidden;
 }
@@ -217,6 +218,8 @@
     font-weight: bold;
     font-size: 0.85rem;
     margin: .625rem 0px;
+    text-align: center;
+    font-weight: bold;
     text-align: center;
     max-width: 200px;
 }

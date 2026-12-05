@@ -5,7 +5,6 @@ import styles from './fonts-modal.css';
 import VanillaFonts from 'scratch-paint/src/lib/fonts';
 import bindAll from 'lodash.bindall';
 import classNames from 'classnames';
-import Button from '../button/button.jsx';
 
 class FontFallbackButton extends React.Component {
     constructor (props) {
@@ -36,9 +35,7 @@ class FontFallbackButton extends React.Component {
 
     render () {
         return (
-            <Button
-                type="button"
-                aria-pressed={this.props.selected}
+            <button
                 className={classNames(styles.fallbackButton, {[styles.fallbackButtonSelected]: this.props.selected})}
                 onClick={this.handleClick}
                 style={{
@@ -46,7 +43,7 @@ class FontFallbackButton extends React.Component {
                 }}
             >
                 {this.formatName()}
-            </Button>
+            </button>
         );
     }
 }

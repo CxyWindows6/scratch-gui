@@ -4,7 +4,7 @@
     background: $data-primary;
 }
 
-
 .share-button-is-shared {
     background: $ui-black-transparent;
+    cursor: default;
 }

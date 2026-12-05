@@ -18,15 +18,11 @@ class TWUnknownPlatformModal extends React.Component {
 
     componentDidMount () {
         // Make it harder to accidentally dismiss without reading
-        this.closeTimeout = setTimeout(() => {
+        setTimeout(() => {
             this.setState({
                 canClose: true
             });
         }, 1000);
-    }
-
-    componentWillUnmount () {
-        clearTimeout(this.closeTimeout);
     }
 
     handleClose () {

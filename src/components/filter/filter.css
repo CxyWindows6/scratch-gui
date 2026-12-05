@@ -7,8 +7,8 @@
     align-items: center;
     flex-grow: 1;
 
-    background: $input-background;
-    border-radius: 4px;
+    background: $ui-white;
+    border-radius: 10rem;
     user-select: none;
     height: $library-filter-bar-height;
 
@@ -34,15 +34,14 @@
     transform: scaleX(-1);
 }
 
-
+.filter:focus-within {
+    box-shadow: 0 0 0 .25rem $looks-transparent;
+}
 
 /*
     Hidden state
 */
 .x-icon-wrapper {
-    padding: 0;
-    border: 0;
-    background: transparent;
     opacity: 0;
     position: absolute;
     top: 0;

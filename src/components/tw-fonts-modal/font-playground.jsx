@@ -26,7 +26,6 @@ class FontPlayground extends React.Component {
     render () {
         return (
             <textarea
-                rows={4}
                 className={styles.fontPlayground}
                 value={this.state.value}
                 onChange={this.handleChange}

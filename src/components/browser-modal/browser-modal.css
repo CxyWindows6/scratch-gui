@@ -14,13 +14,14 @@
 }
 
 .modal-content {
-    margin: min(100px, 5vh) auto;
+    margin: 100px auto;
     outline: none;
-    border: none;
+    border: .25rem solid $ui-white-transparent;
     padding: 0;
     border-radius: $space;
     user-select: none;
-    width: min(500px, calc(100vw - 2rem));
+    width: 500px;
+
     color: $text-primary;
     overflow: hidden;
 }
@@ -65,6 +66,7 @@
     font-weight: bold;
     padding: 0.75rem 1rem;
     border-radius: 0.25rem;
+    border: 1px solid $ui-black-transparent;
     background-color: $looks-secondary;
     color: white;
 }

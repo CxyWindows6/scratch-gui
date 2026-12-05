@@ -97,40 +97,29 @@ class ExtensionLibrary extends React.PureComponent {
         };
     }
     componentDidMount () {
-        this.mounted = true;
         if (!this.state.gallery) {
-            this.galleryTimeout = setTimeout(() => {
-                if (this.mounted) {
-                    this.setState({
-                        galleryTimedOut: true
-                    });
-                }
+            const timeout = setTimeout(() => {
+                this.setState({
+                    galleryTimedOut: true
+                });
             }, 750);
 
             fetchLibrary()
                 .then(gallery => {
                     cachedGallery = gallery;
-                    if (this.mounted) {
-                        this.setState({
-                            gallery
-                        });
-                        clearTimeout(this.galleryTimeout);
-                    }
+                    this.setState({
+                        gallery
+                    });
+                    clearTimeout(timeout);
                 })
                 .catch(error => {
                     log.error(error);
-                    if (this.mounted) {
-                        this.setState({
-                            galleryError: error
-                        });
-                        clearTimeout(this.galleryTimeout);
-                    }
+                    this.setState({
+                        galleryError: error
+                    });
+                    clearTimeout(timeout);
                 });
         }
-    }
-    componentWillUnmount () {
-        this.mounted = false;
-        clearTimeout(this.galleryTimeout);
     }
     handleItemSelect (item) {
         if (item.href) {

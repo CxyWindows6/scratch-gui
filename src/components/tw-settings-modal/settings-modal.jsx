@@ -5,18 +5,17 @@ import classNames from 'classnames';
 import bindAll from 'lodash.bindall';
 import Box from '../box/box.jsx';
 import Modal from '../../containers/modal.jsx';
-import DocumentationLink from '../tw-documentation-link/documentation-link.jsx';
-import styles from './settings-modal.css';
-import {APP_NAME} from '../../lib/brand.js';
-import BufferedInputHOC from '../forms/buffered-input-hoc.jsx';
-import Button from '../button/button.jsx';
 import FancyCheckbox from '../tw-fancy-checkbox/checkbox.jsx';
 import Input from '../forms/input.jsx';
+import BufferedInputHOC from '../forms/buffered-input-hoc.jsx';
+import DocumentationLink from '../tw-documentation-link/documentation-link.jsx';
+import styles from './settings-modal.css';
 import helpIcon from './help-icon.svg';
-
-const BufferedInput = BufferedInputHOC(Input);
+import {APP_NAME} from '../../lib/brand.js';
 
 /* eslint-disable react/no-multi-comp */
+
+const BufferedInput = BufferedInputHOC(Input);
 
 const messages = defineMessages({
     title: {
@@ -73,27 +72,21 @@ class UnwrappedSetting extends React.Component {
                     [styles.active]: this.props.active
                 })}
             >
-                <div className={styles.settingPrimary}>
-                    <div className={styles.settingLabel}>
-                        {this.props.primary}
-                    </div>
+                <div className={styles.label}>
+                    {this.props.primary}
                     <button
-                        type="button"
                         className={styles.helpIcon}
-                        aria-label={this.props.intl.formatMessage(messages.help)}
-                        aria-expanded={this.state.helpVisible}
-                        title={this.props.intl.formatMessage(messages.help)}
                         onClick={this.handleClickHelp}
+                        title={this.props.intl.formatMessage(messages.help)}
                     >
                         <img
-                            alt=""
-                            draggable={false}
                             src={helpIcon}
+                            draggable={false}
                         />
                     </button>
                 </div>
                 {this.state.helpVisible && (
-                    <div className={styles.settingDetail}>
+                    <div className={styles.detail}>
                         {this.props.help}
                         {this.props.slug && <LearnMore slug={this.props.slug} />}
                     </div>
@@ -117,25 +110,22 @@ const BooleanSetting = ({value, onChange, label, ...props}) => (
     <Setting
         {...props}
         active={value}
-        primary={(
-            <label className={styles.booleanLabel}>
-                <span className={styles.settingLabelText}>
-                    {label}
-                </span>
+        primary={
+            <label className={styles.label}>
                 <FancyCheckbox
                     className={styles.checkbox}
                     checked={value}
                     onChange={onChange}
                 />
+                {label}
             </label>
-        )}
+        }
     />
 );
 BooleanSetting.propTypes = {
     onChange: PropTypes.func.isRequired,
     value: PropTypes.bool.isRequired,
-    label: PropTypes.node.isRequired,
-    slug: PropTypes.string
+    label: PropTypes.node.isRequired
 };
 
 const HighQualityPen = props => (
@@ -200,48 +190,6 @@ CustomFPS.propTypes = {
     framerate: PropTypes.number,
     onChange: PropTypes.func,
     onCustomizeFramerate: PropTypes.func
-};
-
-const CustomOPF = props => (
-    <BooleanSetting
-        value={props.opsPerFrame !== 1}
-        onChange={props.onChange}
-        label={
-            <FormattedMessage
-                defaultMessage="2 OpsPerFrame (Custom OpsPerFrame)"
-                description="OPF setting"
-                id="tw.settingsModal.opf"
-            />
-        }
-        help={
-            <FormattedMessage
-                // eslint-disable-next-line max-len
-                defaultMessage="Run the code multiple times within a frame. Open TurboMode will be better. {customOpsPerFrame}."
-                description="OPF setting help"
-                id="tw.settingsModal.opfHelp"
-                values={{
-                    customOpsPerFrame: (
-                        <a
-                            onClick={props.onCustomizeOpsPerFrame}
-                            tabIndex="0"
-                        >
-                            <FormattedMessage
-                                defaultMessage="Click to use a OpsPerFrame other than 1 or 2"
-                                description="OPF settings help"
-                                id="tw.settingsModal.opfHelp.customOpsPerFrame"
-                            />
-                        </a>
-                    )
-                }}
-            />
-        }
-        slug="opf"
-    />
-);
-CustomOPF.propTypes = {
-    opsPerFrame: PropTypes.number,
-    onChange: PropTypes.func,
-    onCustomizeOpsPerFrame: PropTypes.func
 };
 
 const Interpolation = props => (
@@ -341,22 +289,16 @@ const WarpTimer = props => (
             />
         }
         help={
-            props.value ? (
-                <FormattedMessage
-                    // eslint-disable-next-line max-len
-                    defaultMessage="Makes scripts check if they are stuck in a long or infinite loop and run at a low framerate instead of getting stuck until the loop finishes. This fixes most crashes but has a significant performance impact, so it's only enabled by default in the editor."
-                    description="Warp Timer help (when enabled)"
-                    id="tw.settingsModal.warpTimerHelp"
-                />
-            ) : null
+            <FormattedMessage
+                // eslint-disable-next-line max-len
+                defaultMessage="Makes scripts check if they are stuck in a long or infinite loop and run at a low framerate instead of getting stuck until the loop finishes. This fixes most crashes but has a significant performance impact, so it's only enabled by default in the editor."
+                description="Warp Timer help"
+                id="tw.settingsModal.warpTimerHelp"
+            />
         }
         slug="warp-timer"
     />
 );
-
-WarpTimer.propTypes = {
-    value: PropTypes.bool
-};
 
 const DisableCompiler = props => (
     <BooleanSetting
@@ -393,26 +335,16 @@ const CustomStageSize = ({
     <Setting
         active={customStageSizeEnabled}
         primary={(
-            <div
-                className={styles.customStageSize}
-                role="group"
-                aria-labelledby="settingsModalStageSizeLabel"
-            >
-                <span
-                    id="settingsModalStageSizeLabel"
-                    className={styles.customStageSizeLabel}
-                >
-                    <FormattedMessage
-                        defaultMessage="Custom Stage Size:"
-                        description="Custom Stage Size option"
-                        id="tw.settingsModal.customStageSize"
-                    />
-                </span>
+            <div className={classNames(styles.label, styles.customStageSize)}>
+                <FormattedMessage
+                    defaultMessage="Custom Stage Size:"
+                    description="Custom Stage Size option"
+                    id="tw.settingsModal.customStageSize"
+                />
                 <BufferedInput
-                    aria-labelledby="settingsModalStageSizeLabel"
-                    className={styles.numberField}
                     value={stageWidth}
                     onSubmit={onStageWidthChange}
+                    className={styles.customStageSizeInput}
                     type="number"
                     min="0"
                     max="1024"
@@ -420,10 +352,9 @@ const CustomStageSize = ({
                 />
                 <span>{'×'}</span>
                 <BufferedInput
-                    aria-labelledby="settingsModalStageSizeLabel"
-                    className={styles.numberField}
                     value={stageHeight}
                     onSubmit={onStageHeightChange}
+                    className={styles.customStageSizeInput}
                     type="number"
                     min="0"
                     max="1024"
@@ -465,24 +396,26 @@ CustomStageSize.propTypes = {
 
 const StoreProjectOptions = ({onStoreProjectOptions}) => (
     <div className={styles.setting}>
-        <Button
-            onClick={onStoreProjectOptions}
-            className={styles.button}
-        >
-            <FormattedMessage
-                defaultMessage="Store settings in project"
-                description="Button in settings modal"
-                id="tw.settingsModal.storeProjectOptions"
-            />
-        </Button>
-        <p className={styles.buttonHelp}>
-            <FormattedMessage
-                // eslint-disable-next-line max-len
-                defaultMessage="Stores the selected settings in the project so they will be automatically applied when TurboWarp loads this project. Warp timer and disable compiler will not be saved."
-                description="Help text for the store settings in project button"
-                id="tw.settingsModal.storeProjectOptionsHelp"
-            />
-        </p>
+        <div>
+            <button
+                onClick={onStoreProjectOptions}
+                className={styles.button}
+            >
+                <FormattedMessage
+                    defaultMessage="Store settings in project"
+                    description="Button in settings modal"
+                    id="tw.settingsModal.storeProjectOptions"
+                />
+            </button>
+            <p>
+                <FormattedMessage
+                    // eslint-disable-next-line max-len
+                    defaultMessage="Stores the selected settings in the project so they will be automatically applied when TurboWarp loads this project. Warp timer and disable compiler will not be saved."
+                    description="Help text for the store settings in project button"
+                    id="tw.settingsModal.storeProjectOptionsHelp"
+                />
+            </p>
+        </div>
     </div>
 );
 StoreProjectOptions.propTypes = {
@@ -490,11 +423,9 @@ StoreProjectOptions.propTypes = {
 };
 
 const Header = props => (
-    <div className={styles.sectionHeader}>
-        <span className={styles.sectionTitle}>
-            {props.children}
-        </span>
-        <hr className={styles.sectionDivider} />
+    <div className={styles.header}>
+        {props.children}
+        <div className={styles.divider} />
     </div>
 );
 Header.propTypes = {
@@ -520,11 +451,6 @@ const SettingsModalComponent = props => (
                 framerate={props.framerate}
                 onChange={props.onFramerateChange}
                 onCustomizeFramerate={props.onCustomizeFramerate}
-            />
-            <CustomOPF
-                opsPerFrame={props.opsPerFrame}
-                onChange={props.onOpsPerFrameChange}
-                onCustomizeOpsPerFrame={props.onCustomizeOpsPerFrame}
             />
             <Interpolation
                 value={props.interpolation}
@@ -589,9 +515,6 @@ SettingsModalComponent.propTypes = {
     framerate: PropTypes.number,
     onFramerateChange: PropTypes.func,
     onCustomizeFramerate: PropTypes.func,
-    opsPerFrame: PropTypes.number,
-    onOpsPerFrameChange: PropTypes.func,
-    onCustomizeOpsPerFrame: PropTypes.func,
     highQualityPen: PropTypes.bool,
     onHighQualityPenChange: PropTypes.func,
     interpolation: PropTypes.bool,

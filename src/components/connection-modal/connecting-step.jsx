@@ -49,26 +49,16 @@ const ConnectingStep = props => (
                         id="gui.connection.connecting-cancelbutton"
                     />
                 </button>
-                <FormattedMessage
-                    defaultMessage="Disconnect"
-                    description="Accessible label for the button that cancels a device connection attempt"
-                    id="gui.connection.connecting-cancelbutton-label"
+                <button
+                    className={styles.connectionButton}
+                    onClick={props.onDisconnect}
                 >
-                    {cancelLabel => (
-                        <button
-                            aria-label={cancelLabel}
-                            className={styles.connectionButton}
-                            onClick={props.onDisconnect}
-                        >
-                            <img
-                                alt=""
-                                className={styles.abortConnectingIcon}
-                                src={closeIcon}
-                                draggable={false}
-                            />
-                        </button>
-                    )}
-                </FormattedMessage>
+                    <img
+                        className={styles.abortConnectingIcon}
+                        src={closeIcon}
+                        draggable={false}
+                    />
+                </button>
             </div>
         </Box>
     </Box>
