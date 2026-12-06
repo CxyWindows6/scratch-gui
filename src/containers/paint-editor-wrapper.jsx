@@ -3,6 +3,7 @@ import React from 'react';
 import bindAll from 'lodash.bindall';
 import VM from 'scratch-vm';
 import PaintEditor from '../lib/tw-scratch-paint';
+import VectoraEditor from './vectora-editor.jsx';
 import {inlineSvgFonts, sanitizeSvg} from '@turbowarp/scratch-svg-renderer';
 import ErrorBoundaryHOC from '../lib/error-boundary-hoc.jsx';
 import {openFontsModal} from '../reducers/modals';
@@ -72,6 +73,23 @@ class PaintEditorWrapper extends React.Component {
             ...componentProps
         } = this.props;
         const costume = vm.getCostume(selectedCostumeIndex);
+        if (this.props.imageFormat === 'svg') {
+            return (
+                <VectoraEditor
+                    key={this.props.imageId}
+                    image={this.props.imageFormat === 'svg' ?
+                        sanitizeSvg.sanitizeSvgText(costume) : costume}
+                    imageId={this.props.imageId}
+                    name={this.props.name}
+                    rotationCenterX={this.props.rotationCenterX}
+                    rotationCenterY={this.props.rotationCenterY}
+                    theme={this.props.theme.isDark() ? 'dark' : 'light'}
+                    customFonts={this.state.fonts}
+                    fontInlineFn={this.fontInlineFn}
+                    onUpdateImage={this.handleUpdateImage}
+                />
+            );
+        }
         return (
             <PaintEditor
                 {...componentProps}
