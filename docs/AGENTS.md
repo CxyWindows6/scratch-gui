@@ -5,6 +5,7 @@
 ## 项目正文（先读这份）
 - `scratch-gui/docs/ProjectOverview.md` — 项目身份与 fork 血统、`tw-*` 前缀来历、Redux 项目加载状态机是真源、addon 同步边界、当前 React UI 与 themes 体系、发布分支规则、测试栈事实、gui 特有 git 事实。做任何非琐碎改动前读。
 - `scratch-gui/docs/vectora-integration.md` — SVG 服装编辑替换为内嵌 Vectora 的边界、VM 同步、保真与 i18n 链路、push 清单。改服装编辑器或同步译文前读。
+- `scratch-gui/docs/vectora-handover.md` — 交接正文：已完成/已验证、未完成项、本机 npm 与 l10n 的坑、push 状态、接手第一步。接手这个改动先读。
 
 ## MD3 改造审计（仅历史参考，非现行门禁）
 - `scratch-gui/docs/md3-final-report.md` — 弹窗体系与标签页 MD3 化的终稿：改动文件清单、MD3 条款依据、遗留项。想知道「当初为什么这样改」从这里进。
