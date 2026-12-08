@@ -107,6 +107,14 @@ const ZH_CHROME = {
         hand: ['抓手', '拖动画布平移。'],
         zoom: ['缩放', '单击放大，Alt 单击缩小。'],
         rotate: ['旋转', '拖动旋转选区，Shift 吸附 15 度。']
+    },
+    misc: {
+        hint: '<kbd>V</kbd> 选择 <span>·</span><kbd>P</kbd> 钢笔 <span>·</span><kbd>Space</kbd> 平移',
+        objects: n => `${n} 个对象`,
+        layerSearch: '查找对象…',
+        zoom: '缩放',
+        board: '画板',
+        selectionButtons: {group: '组合', duplicate: '创建副本', front: '移到最前', delete: '删除'}
     }
 };
 
@@ -313,6 +321,30 @@ class VectoraEditor extends React.Component {
                     label.childNodes[0].nodeValue = label.childNodes[0].nodeValue.replace(from, to);
                 }
             }
+        }
+        const hint = doc.getElementById('canvas-hint');
+        if (hint) hint.innerHTML = t.misc.hint;
+        const layerSearch = doc.getElementById('layer-search');
+        if (layerSearch) {
+            layerSearch.placeholder = t.misc.layerSearch;
+            layerSearch.setAttribute('aria-label', t.misc.layerSearch);
+        }
+        const zoom = doc.getElementById('zoom-select');
+        if (zoom) zoom.setAttribute('aria-label', t.misc.zoom);
+        const board = doc.getElementById('board-select');
+        if (board) board.setAttribute('aria-label', t.misc.board);
+        for (const [cmd, label] of Object.entries(t.misc.selectionButtons)) {
+            const button = doc.querySelector(`#selection-toolbar [data-cmd="${cmd}"]`);
+            if (button) button.title = label;
+        }
+        if (!this.frameLocalized) {
+            this.frameLocalized = true;
+            const baseFrame = this.app.frame.bind(this.app);
+            this.app.frame = () => {
+                baseFrame();
+                const count = doc.getElementById('selection-count');
+                if (count) count.textContent = t.misc.objects(this.app.store.selection.size);
+            };
         }
     }
     installOverlay () {
