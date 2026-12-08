@@ -32,6 +32,9 @@ scratch-gui 原本用 scratch-paint 编辑所有服装。本次把**矢量（SVG
 - 浅色/深色跟随 Scratch 主题 token（`--looks-secondary`、`--assets-background` 等）。
 - 中文 chrome：菜单、命令、工具名、描边/不透明度、状态栏、右键菜单、选区计数、画布提示。
 - V 品牌标志在 Scratch 模式隐藏；File/Window/Help 等冲突菜单隐藏。
+- 位图入口已恢复：Vectora 画布左下角有「转换为位图」（复用 `paint.paintEditor.bitmap` 译文），
+  按 2 倍分辨率栅格化并就地改写服装；换格式后编辑器会自动在 Vectora / scratch-paint 之间切换
+  （`PaintEditorWrapper.shouldComponentUpdate` 已纳入 `imageFormat`）。位图侧的「转换为矢量图」反之进入 Vectora。
 - `scratch-gui npm run build` 通过；`npm run test:unit` 49/49 通过；`node scripts/check-agents.mjs` 通过。
 - 证据截图：`test-evidence/vectora-08-final-light.png`、`vectora-09-final-dark.png`、`vectora-03-edit.png`、`vectora-06-undo.png`、`vectora-04-bitmap.png`。
 

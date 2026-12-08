@@ -188,6 +188,7 @@ class VectoraEditor extends React.Component {
         this.handleLoad = this.handleLoad.bind(this);
         this.handleStoreChange = this.handleStoreChange.bind(this);
         this.handleMessage = this.handleMessage.bind(this);
+        this.handleConvertToBitmap = this.handleConvertToBitmap.bind(this);
     }
     componentDidMount () {
         window.addEventListener('message', this.handleMessage);
@@ -532,8 +533,43 @@ class VectoraEditor extends React.Component {
             this.setState({status: 'error', error: e.message || String(e)});
         }
     }
+    async handleConvertToBitmap () {
+        if (!this.app || !this.V || this.converting) return;
+        this.converting = true;
+        try {
+            if (this.app.editor.pen) this.app.editor.finishPen();
+            if (this.app.editor.textNode) this.app.editor.finishText();
+            const board = this.app.store.doc.artboards[0];
+            if (!board) return;
+            const scale = 2;
+            const blob = await this.app.renderer.exportPNG(
+                {x: board.x, y: board.y, w: board.w, h: board.h}, scale, true);
+            if (!blob) throw new Error('PNG encode failed');
+            const bitmap = await this.win.createImageBitmap(blob);
+            const canvas = document.createElement('canvas');
+            canvas.width = bitmap.width;
+            canvas.height = bitmap.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(bitmap, 0, 0);
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            this.props.onUpdateImage(
+                false,
+                data,
+                this.rotationCenterX * scale,
+                this.rotationCenterY * scale
+            );
+        } catch (e) {
+            this.setState({status: 'error', error: e.message || String(e)});
+        } finally {
+            this.converting = false;
+        }
+    }
     render () {
         const {status, error, warnings} = this.state;
+        const toBitmap = this.props.intl.formatMessage({
+            id: 'paint.paintEditor.bitmap',
+            defaultMessage: 'Convert to Bitmap'
+        });
         return (
             <div className={styles.editor}>
                 <iframe
@@ -563,6 +599,16 @@ class VectoraEditor extends React.Component {
                     >
                         {this.props.intl.formatMessage(messages.importNotes, {count: warnings.length})}
                     </div>
+                ) : null}
+                {status === 'ready' ? (
+                    <button
+                        className={styles.convert}
+                        title={toBitmap}
+                        type="button"
+                        onClick={this.handleConvertToBitmap}
+                    >
+                        {toBitmap}
+                    </button>
                 ) : null}
             </div>
         );

@@ -29,6 +29,7 @@ class PaintEditorWrapper extends React.Component {
     }
     shouldComponentUpdate (nextProps, nextState) {
         return this.props.imageId !== nextProps.imageId ||
+            this.props.imageFormat !== nextProps.imageFormat ||
             this.props.rtl !== nextProps.rtl ||
             this.props.name !== nextProps.name ||
             this.props.theme !== nextProps.theme ||

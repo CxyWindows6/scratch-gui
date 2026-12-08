@@ -72,6 +72,27 @@
     z-index: 3;
 }
 
+.convert {
+    position: absolute;
+    left: 8px;
+    bottom: 10px;
+    padding: 5px 10px;
+    border: 1px solid var(--ui-black-transparent, rgba(0, 0, 0, .15));
+    border-radius: 999px;
+    background: var(--assets-background, #fff);
+    color: var(--text-primary, #575e75);
+    font: 500 11px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    cursor: pointer;
+    box-shadow: 0 2px 8px var(--shadow, rgba(0, 0, 0, .15));
+    z-index: 3;
+}
+
+.convert:hover {
+    background: var(--looks-secondary, #855cd6);
+    color: #fff;
+    border-color: transparent;
+}
+
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
