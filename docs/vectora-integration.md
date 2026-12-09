@@ -1,6 +1,7 @@
 # Vectora 矢量服装编辑器集成
 
-> 2026-12-06 重构。矢量（SVG）服装编辑由内嵌 Vectora 接管；位图仍由 scratch-paint 编辑，但继承同一套 Scratch 主题 token 与紧凑面板语言。
+> 2026-12-09 更新。矢量（SVG）服装编辑由内嵌 Vectora 接管；位图仍由 scratch-paint 编辑，
+> 但壳层已按同一套 Vectora 排版语言重做（左工具栏 + 顶部控制条 + 右侧属性），并继承同一套 Scratch 主题 token。
 
 ## 边界
 
@@ -28,6 +29,27 @@
 - React 文案使用 `defineMessages`，ID 为 `gui.vectoraEditor.*`；en / zh-cn / zh-tw 词条在 `scratch-l10n/editor/interface/`，白名单在 `scratch-l10n/scripts/tw-all-used-ids.json`。
 - Vectora 内置 chrome 在 zh 语言下由 `localizeChrome()` 翻译菜单、命令、工具名和顶部标签；V 品牌标志在 Scratch 模式隐藏。
 
+## 位图编辑器外壳（Vectora 化，2026-12-09）
+
+位图（png/jpg）服装仍由 scratch-paint 编辑，但壳层布局已对齐 Vectora：
+
+- **左侧 48px 图标工具栏**：位图为 选择/笔刷/橡皮/填充/矩形/椭圆/直线/文字 八个模式按钮
+  （`bit-select`、`bit-brush`、…容器原样复用，仅 `tool-select-base.css` 改为窄栏尺寸，选中态用 `--looks-secondary`）。
+- **顶部 40px 细控制条**：造型名输入 + 撤销/重做（FixedTools）｜填充色块（矢量另有描边色块与描边宽度）+ 不透明度滑块｜缩放三键 + 主题切换 + 「转换为矢量/位图」。
+- **右侧 168px 属性区**：按模式承载细节控件（ModeTools）——位图选择模式的复制/粘贴/删除/水平垂直翻转，笔刷/橡皮尺寸，矩形/椭圆的填充/描边切换与描边粗细，文字的字体下拉；窄面板（≤560px）自动隐藏。
+- **主题 token**：壳层颜色全部走 `--looks-secondary`（强调）、`--assets-background`（画布/输入框底）、`--text-primary`、`--ui-secondary`（面板）、`--ui-tertiary`（边框/分隔），深浅与 midnight/ember 均正确；`var()` 回退值只在 scratch-paint 独立使用时生效。画布元素背景（`paper-canvas.css`）也改为 `--assets-background` token。
+- **不透明度滑块**（新增 `fill-opacity-indicator` 容器/组件）：改的是当前填充色的 alpha，语义与取色器一致——立即应用到选区（`applyColorToSelection`），拖动结束提交一条撤销步（`onUpdateImage()`）；不触碰任何绘图工具逻辑。
+- **未动**：paper.js 工具逻辑、选区/图层语义（scratch-paint 本无用户图层）、撤销重做栈、缩放/滚动（ScrollableCanvas）、取色器与吸管、转换为矢量/位图链路。
+
+改动文件（scratch-paint 仓库，工作区未提交）：`src/components/paint-editor/paint-editor.jsx`、
+`paint-editor.css`、`src/components/{color-button,fixed-tools,mode-tools,tool-select-base}/*.css`、
+`src/containers/paper-canvas.css`、新增 `src/components/fill-opacity-indicator/`、`src/containers/fill-opacity-indicator.jsx`。
+scratch-gui 侧经 `node_modules/scratch-paint/src` 同步副本进入构建（browser 字段指向包内 src）。
+
+验证：`scratch-gui npm run build` 与 `npm run test:unit`（49/49）通过；位图界面深/浅截图在
+`scratch-gui/test-evidence/bitmap-editor-light.png` / `bitmap-editor-dark.png`，探针在工作区根
+`test-evidence/ui-audit/evals/bitmap-*.js`（GPU 加速 headless Chrome + CDP 截取）。
+
 ## 验证
 
 - 构建：`cd scratch-gui && npm run build`。
@@ -37,7 +59,8 @@
 
 ## Push 清单
 
-1. `scratch-gui`：`src/containers/vectora-editor.jsx`、`vectora-editor.css`、`paint-editor-wrapper.jsx`、`static/vectora/index.html`、本文件与 `docs/AGENTS.md` 指针。
-2. `scratch-l10n`：`editor/interface/{en,zh-cn,zh-tw}.json`、`scripts/tw-all-used-ids.json`、重建后的 `locales/*-msgs.js` 与 `dist/*`。
-3. 顺序：先推 `scratch-l10n` 的 `new`，再回 `scratch-gui` 跑 `npm update @turbowarp/scratch-l10n --force` 更新 lockfile，最后推 `scratch-gui`。
-4. 不要提交 `test-evidence/*.png` 之外的临时探针；`translations/messages/src/` 是本地提取产物，按现有仓库习惯不入库。
+1. `scratch-paint` → `origin/develop`：位图壳 Vectora 化的上述文件（GUI 依赖 `github:CxyWindows6/scratch-paint#develop`，push 后 GUI 侧 `npm update scratch-paint` 才会吃到；本地开发期用 node_modules 同步副本）。
+2. `scratch-gui`：`src/containers/vectora-editor.jsx`、`vectora-editor.css`、`paint-editor-wrapper.jsx`、`static/vectora/index.html`、本文件与 `docs/AGENTS.md` 指针。
+3. `scratch-l10n`：`editor/interface/{en,zh-cn,zh-tw}.json`、`scripts/tw-all-used-ids.json`、重建后的 `locales/*-msgs.js` 与 `dist/*`。
+4. 顺序：先推 `scratch-l10n` 的 `new`，再回 `scratch-gui` 跑 `npm update @turbowarp/scratch-l10n --force` 更新 lockfile，最后推 `scratch-gui`。
+5. 不要提交 `test-evidence/*.png` 之外的临时探针；`translations/messages/src/` 是本地提取产物，按现有仓库习惯不入库。

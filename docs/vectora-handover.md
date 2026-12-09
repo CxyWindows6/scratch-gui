@@ -1,6 +1,6 @@
 # 交接：Vectora 接管 Scratch 矢量服装编辑
 
-> 最后更新 2026-12-08。本文是**交接正文**：现状、已验证事实、未完成项、push 状态、下一步怎么做。
+> 最后更新 2026-12-09。本文是**交接正文**：现状、已验证事实、未完成项、push 状态、下一步怎么做。
 > 集成细节（同步链路、保真策略）见同目录 `vectora-integration.md`。
 
 ## 一、这是什么改动
@@ -35,12 +35,19 @@ scratch-gui 原本用 scratch-paint 编辑所有服装。本次把**矢量（SVG
 - 位图入口已恢复：Vectora 画布左下角有「转换为位图」（复用 `paint.paintEditor.bitmap` 译文），
   按 2 倍分辨率栅格化并就地改写服装；换格式后编辑器会自动在 Vectora / scratch-paint 之间切换
   （`PaintEditorWrapper.shouldComponentUpdate` 已纳入 `imageFormat`）。位图侧的「转换为矢量图」反之进入 Vectora。
+- 位图壳 Vectora 化（2026-12-09）：`scratch-gui npm run test:unit` 49/49 通过；构建与位图界面深/浅截图证据见
+  `vectora-integration.md`「位图编辑器外壳」一节。
 - `scratch-gui npm run build` 通过；`npm run test:unit` 49/49 通过；`node scripts/check-agents.mjs` 通过。
 - 证据截图：`test-evidence/vectora-08-final-light.png`、`vectora-09-final-dark.png`、`vectora-03-edit.png`、`vectora-06-undo.png`、`vectora-04-bitmap.png`。
 
 ## 三、未完成项（接手后优先做）
 
-1. **位图编辑器外壳没有按 Vectora 结构重写**。位图仍是 scratch-paint 原布局（顶部两行工具 + 左侧竖排模式），只继承了主题色。目标形态是 Vectora 式“左侧图标工具栏 + 顶部细控制条 + 右侧属性”，需要动 scratch-paint（`scratch-paint/src/components/paint-editor/*`）或在 GUI 侧套一层壳。
+1. ~~**位图编辑器外壳没有按 Vectora 结构重写**~~ **已完成（2026-12-09）**：位图壳已改为 Vectora 式
+   「左侧 48px 图标工具栏 + 顶部 40px 细控制条（造型名/撤销重做、填充色块，矢量另有描边/描边宽度、不透明度、缩放/主题/转换）+ 右侧 168px 属性区」。
+   改动全部落在 scratch-paint 布局层（`src/components/paint-editor/*` 与相关 CSS，另新增 fill-opacity-indicator），
+   paper.js 工具逻辑未动。细节与验证状态见 `vectora-integration.md` 的「位图编辑器外壳」一节。
+   注意：scratch-paint 的改动在其仓库工作区，尚未提交/push；scratch-gui 侧靠
+   `node_modules/scratch-paint/src` 同步副本生效（与 l10n 同款做法）。
 2. **SVG 保真是“只读保留”**。`prepareSvg` 把 `<defs>`、`filter/mask/clipPath/pattern/foreignObject`、`<style>` 从转换树摘出，导出时原样拼回。这些元素不能在 Vectora 里编辑；文本排版、CSS 级联、复杂遮罩仍是近似。
 3. **l10n 校验仍红**。`cd scratch-l10n && npm run validate:interface` 报 `zh-cn has a different number of message keys 592 !== 530`：既有 62 条 `tw.*` / `surge.*` 词条只在中文里，属于本次改动前就存在的不一致，未处理。
 4. **`npm run i18n:src` 提取失败（既有问题）**：`gui.menuBar.downloadToComputer` 在 `menu-bar.jsx` 与 `tw-save-status.jsx` 各定义一次，`build-i18n-src` 直接抛 duplicate。新增文案的提取文件能正常生成，但整条命令 exit 1。
