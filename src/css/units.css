@@ -6,6 +6,8 @@ $space: 0.5rem;
 $sprites-per-row: 5;
 
 $menu-bar-height: 3rem;
+$menu-rail-width: 5.75rem;   /* 92px left menu rail, paper editorial (proto E) */
+$tab-rail-width: 5.5rem;     /* 88px chapter-index tab rail (proto E) */
 $sprite-info-height: 6rem;
 $stage-menu-height: 2.75rem;
 
@@ -16,7 +18,8 @@ $stage-standard-border-width: 0.0625rem;
 $stage-full-screen-border-width: 0.0625rem;
 $stage-full-screen-stage-padding: 0.1875rem;
 
-$form-radius: calc($space / 2);
+$radius-control: 0.375rem; /* 6px, single source for control radius */
+$form-radius: $radius-control;
 
 /* layout contants from `layout-constants.js` */
 $full-size: 1095px;
@@ -37,9 +40,9 @@ $gap-sm: 0.25rem;       /* 4px  紧邻元素 */
 $gap-md: $space;        /* 8px  面板内控件间距基准 */
 $gap-lg: 0.75rem;       /* 12px 面板内边距基准 */
 $gutter-window: 1rem;   /* 16px 窗口边距基准（仅阶段 2 壳层使用） */
-$radius-control: 0.25rem; /* 按钮/输入，与既有 $form-radius 对齐 */
-$radius-panel: 0.375rem;  /* 6px 面板/菜单/角色卡 */
-$radius-modal: 0.5rem;    /* 8px 弹窗 */
+/* $radius-control is defined above next to $form-radius (single source). */
+$radius-panel: 0;          /* 0px 面板/卡片直角（纸面编辑部） */
+$radius-modal: 0;          /* 0px 弹窗直角，靠细边框与极淡阴影分层 */
 $duration-micro: 120ms;      /* hover/focus/底色过渡 */
 $duration-indicator: 180ms;  /* 选中指示变化上限 */
 $duration-modal: 240ms;      /* 弹窗进场上限 */

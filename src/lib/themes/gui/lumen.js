@@ -2,24 +2,25 @@ const guiColors = {
     /* CSS color-scheme keyword: only light/dark are valid; never rename with the gui key. */
     'color-scheme': 'light',
 
-    'ui-primary': 'hsla(220,6%,95%,1)',
-    'ui-secondary': 'hsla(220,6%,97%,1)',
-    'ui-tertiary': 'hsla(220,5%,90%,1)',
-    'ui-modal-overlay': 'hsla(220,6%,20%,0.45)',
+    /* Paper editorial ramp (claude-design warm grays): ivory ground, slate ink. */
+    'ui-primary': '#faf9f5',
+    'ui-secondary': '#f5f4ed',
+    'ui-tertiary': '#e8e6dc',
+    'ui-modal-overlay': 'rgba(31,30,29,0.45)',
     'ui-modal-background': 'hsla(0, 100%, 100%, 1)', /* #FFFFFF */
-    'ui-modal-foreground': 'hsla(220,6%,32%,1)',
-    'ui-modal-header-background': 'var(--ui-secondary)',
-    'ui-modal-header-foreground': 'hsla(220,6%,25%,1)',
+    'ui-modal-foreground': '#3d3d3a',
+    'ui-modal-header-background': '#faf9f5',
+    'ui-modal-header-foreground': '#141413',
 
     'ui-white': 'hsla(0, 100%, 100%, 1)', /* #FFFFFF */
     'ui-white-dim': 'hsla(0, 100%, 100%, 0.75)', /* 25% transparent version of ui-white */
     'ui-white-transparent': 'hsla(0, 100%, 100%, 0.25)', /* 25% transparent version of ui-white */
     'ui-transparent': 'hsla(0, 100%, 100%, 0)', /* 25% transparent version of ui-white */
 
-    'ui-black-transparent': 'hsla(220,6%,25%,0.14)',
+    'ui-black-transparent': 'rgba(31,30,29,0.15)',
 
-    'text-primary': 'hsla(220,6%,26%,1)',
-    'text-primary-transparent': 'hsla(220,6%,26%,0.82)',
+    'text-primary': '#141413',
+    'text-primary-transparent': 'rgba(20,19,19,0.82)',
 
     'motion-primary': 'hsla(215, 100%, 65%, 1)', /* #4C97FF */
     'motion-primary-transparent': 'hsla(215, 100%, 65%, 0.9)', /* 90% transparent version of motion-primary */
@@ -57,7 +58,7 @@ const guiColors = {
 
     'menu-bar-background': 'var(--ui-secondary)',
     'menu-bar-background-image': 'none',
-    'menu-bar-foreground': 'hsla(220,6%,20%,1)',
+    'menu-bar-foreground': '#141413',
 
     'assets-background': '#ffffff',
 
@@ -65,22 +66,22 @@ const guiColors = {
 
     'popover-background': '#ffffff',
 
-    'shadow': 'hsla(220,6%,25%,0.18)',
-    'focus-ring': 'var(--looks-secondary-dark)',
+    'shadow': 'rgba(31,30,29,0.12)',
+    'focus-ring': '#154c92',
 
-    'badge-background': 'hsla(220,6%,94%,1)',
-    'badge-border': 'hsla(220,6%,80%,1)',
+    'badge-background': '#f0eee6',
+    'badge-border': '#e8e6dc',
 
     'fullscreen-background': '#ffffff',
-    'fullscreen-accent': 'hsla(220,6%,90%,1)',
+    'fullscreen-accent': '#f0eee6',
 
     'page-background': '#ffffff',
     'page-foreground': '#000000',
 
-    'project-title-inactive': 'hsla(220,6%,25%,0.08)',
-    'project-title-hover': 'hsla(220,6%,25%,0.16)',
+    'project-title-inactive': 'rgba(20,19,19,0.06)',
+    'project-title-hover': 'rgba(20,19,19,0.10)',
 
-    'link-color': '#2255dd',
+    'link-color': '#154c92',
 
     'filter-icon-black': 'none',
     'filter-icon-gray': 'grayscale(100%)',

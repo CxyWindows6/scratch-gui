@@ -238,6 +238,13 @@ class MenuBar extends React.Component {
     updateAlignment (alignment, animate) {
         const inner = this.menuBarInnerRef.current;
         if (!inner) return;
+        // Rail layout: alignment offsets are meaningless when the inner
+        // wrapper stacks vertically; clear any transform and stop here.
+        if (window.getComputedStyle(inner).flexDirection === 'column') {
+            inner.style.removeProperty('transform');
+            inner.style.removeProperty('transition');
+            return;
+        }
         const vw = window.innerWidth;
 
         // Temporarily remove flex-grow and explicit width to get natural width
@@ -482,7 +489,7 @@ class MenuBar extends React.Component {
                 <MenuBarMenu
                     className={classNames(styles.menuBarMenu)}
                     open={this.props.aboutMenuOpen}
-                    place={this.props.isRtl ? 'right' : 'left'}
+                    place={this.props.isRtl ? 'left' : 'right'}
                 >
                     {
                         onClickAbout.map(itemProps => (

@@ -3,9 +3,14 @@
 .save-now {
     cursor: pointer;
     padding: 0 0.5rem;
-    height: 100%;
-    display: flex;
-    align-items: center;
+    min-width: 0;
+    line-height: 1.3;
+    /* Rail budget: save copy (incl. long file names) caps at two lines. */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .save-now:hover {

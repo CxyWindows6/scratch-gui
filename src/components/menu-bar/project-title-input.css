@@ -22,6 +22,8 @@ can set a width for example or what it should do in a flex box (eg. grow).
 
 .title-field {
     color: $menu-bar-foreground;
+    /* Serif speaks: the project name is the editor's one title voice. */
+    font-family: Georgia, "Times New Roman", "Songti SC", SimSun, serif;
     font-weight: bold;
     font-size: .8rem;
 }
@@ -39,10 +41,28 @@ can set a width for example or what it should do in a flex box (eg. grow).
     border-color: $ui-black-transparent; /* dont use hover border from custom input */
 }
 
+.title-field {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Rail mode: the field itself is rail-width; on focus it expands rightward
+   (leftward in RTL) into the workspace so titles stay editable. The field's
+   positioned ancestor is the growable menu-bar item. */
 .title-field:focus {
     outline: 2px solid $focus-ring;
     outline-offset: 1px;
     border: 1px solid $ui-transparent;
     background-color: $ui-white;
     color: $text-primary;
+    position: absolute;
+    left: calc(100% + $gap-sm);
+    top: 0;
+    width: 14rem;
+    z-index: $z-index-menu-bar;
+}
+
+[dir="rtl"] .title-field:focus {
+    left: auto;
+    right: calc(100% + $gap-sm);
 }

@@ -5,11 +5,14 @@
 .page-wrapper {
     height: 100%;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
 }
 
 .body-wrapper {
     flex-grow: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
     background-color: $ui-primary;
 }
 
@@ -26,7 +29,8 @@
         b) for combined stage menu + stage + sprite/stage selectors
     */
     flex-direction: row;
-    height: 100%;
+    flex-grow: 1;
+    min-height: 0;
 
     /*
         Stop scrollbar popping in and out from scratch-blocks border issue
@@ -47,7 +51,8 @@
         much better ways to solve that (e.g. undo #2124, remove this flex-basis entirely). However, they run their own
         risks of breaking things, so let's just leave this as-is for the time being.
     */
-    flex-basis: calc(1024px - 408px - (($space + $stage-standard-border-width) * 2));
+    /* left menu rail ($menu-rail-width) comes out of the 1024px budget first */
+    flex-basis: calc(1024px - $menu-rail-width - 408px - (($space + $stage-standard-border-width) * 2));
     flex-grow: 1;
     flex-shrink: 0;
     position: relative;
@@ -57,15 +62,20 @@
 }
 
 .tab-list {
-    height: $stage-menu-height;
-    width: 250px; /* Match width of the toolbox */
+    counter-reset: chapter;
+    width: $tab-rail-width;
     display: flex;
-    align-items: flex-end;
+    flex-direction: column;
+    align-items: stretch;
     flex-shrink: 0;
+    gap: $gap-sm;
+    padding: $gap-lg $gap-sm;
 
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-weight: 500;
     font-size: 0.80rem;
+    background-color: $ui-secondary;
+    border-right: 1px solid $ui-black-transparent;
 
     /* Overrides for react-tabs styling */
     margin: 0 !important;
@@ -74,79 +84,78 @@
     color: $text-primary;
 }
 
-.tab {
-    flex-grow: 1;
-    height: 80%;
-    margin-bottom: 0;
+[dir="rtl"] .tab-list {
+    border-right: 0;
+    border-left: 1px solid $ui-black-transparent;
+}
 
-    border-radius: $radius-panel $radius-panel 0 0;
+/* The find-bar addon injects [class*="gui_tab-list_"] {width:100%} at body end
+   (same specificity, later wins). Escalate specificity instead of !important. */
+.tabs .tab-list {
+    width: $tab-rail-width;
+}
+
+.tab {
+    counter-increment: chapter;
+    position: relative;
+    min-height: 3.25rem;
+    padding: $gap-sm $gap-sm $gap-sm;
+    padding-inline-start: calc($gap-sm + 0.375rem);
+
+    border: 1px solid transparent;
+    border-radius: $radius-panel;
 
     transition: background-color $duration-micro $ease-standard, color $duration-micro $ease-standard;
-    border: 1px solid $ui-black-transparent;
 
-    padding: 0.125rem 1.25rem 0;
-    font-size: 0.75rem;
-
-    background-color: $ui-tertiary;
+    background-color: transparent;
     color: $text-primary-transparent;
 
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
+    gap: 0.125rem;
 
     user-select: none;
     white-space: nowrap;
+    text-align: center;
 }
 
-[dir="ltr"] .tab {
-    margin-left: -0.5rem;
-}
-
-[dir="rtl"] .tab {
-    margin-right: -0.5rem;
-}
-
-[dir="ltr"] .tab:nth-of-type(1) {
-    margin-left: 0;
-}
-
-[dir="rtl"] .tab:nth-of-type(1) {
-    margin-right: 0;
-}
-
-/* Use z-indices to force left-on-top for tabs */
-.tab:nth-of-type(1) {
-    z-index: 3;
-}
-.tab:nth-of-type(2) {
-    z-index: 2;
-}
-.tab:nth-of-type(3) {
-    z-index: 1;
+/* Chapter number above each tab icon (proto E index rail) */
+.tab::before {
+    content: "0" counter(chapter);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: $text-primary-transparent;
+    opacity: 0.6;
 }
 
 .tab:hover {
-  background-color: $ui-primary;
+    background-color: $ui-tertiary;
+    color: $text-primary;
 }
 
 .tab.is-selected {
-    height: 90%;
-    color: $looks-secondary;
+    color: $text-primary;
     background-color: $ui-white;
-    z-index: 4; /* Make sure selected is always above */
+    border-color: $ui-black-transparent;
+    box-shadow: inset 3px 0 0 $looks-secondary;
+}
+
+[dir="rtl"] .tab.is-selected {
+    box-shadow: inset -3px 0 0 $looks-secondary;
+}
+
+.tab:focus-visible,
+.tab.is-selected:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: -2px;
 }
 
 .tab img {
     width: 1.375rem;
     filter: grayscale(100%);
-}
-
-[dir="ltr"] .tab img {
-    margin-right: 0.125rem;
-}
-
-[dir="rtl"] .tab img {
-    margin-left: 0.125rem;
 }
 
 /* mirror blocks and sound tab icons */
@@ -167,27 +176,23 @@
     display: none;
 }
 
-.tab.is-selected:focus {
-    outline: none;
-    box-shadow: none;
-    border-color: $ui-black-transparent;
-}
-
 .tab.is-selected:focus:after {
     display: none;
 }
 
-/* Body of the tabs */
+/* Body of the tabs: chapter rail on the left, panels fill the rest */
 .tabs {
     position: relative;
     flex-grow: 1;
+    min-height: 0;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
 }
 
 .tab-panel {
     position: relative;
     flex-grow: 1;
+    min-width: 0;
     display: none;
 }
 
@@ -306,6 +311,8 @@ $fade-out-distance: 15px;
 .menu-bar-position {
     position: relative;
     z-index: $z-index-menu-bar;
+    flex: none;
+    width: $menu-rail-width;
 }
 /* Alerts */
 
@@ -315,8 +322,8 @@ $fade-out-distance: 15px;
     width: 100%;
     z-index: $z-index-alerts;
     position: absolute;
-    /* $menu-bar-height (48px) + 5px gap; was a literal 53px */
-    margin-top: calc($menu-bar-height + 0.3125rem);
+    /* Rail layout has no top bar; alerts anchor to the workspace top edge. */
+    margin-top: $gap-lg;
     pointer-events: none;
 }
 

@@ -2,28 +2,29 @@
 @import "../../css/units.css";
 @import "../../css/z-index.css";
 
+/*
+    Paper editorial layout (proto E): the old top bar is now a left rail.
+    Height comes from the row page wrapper, not a fixed bar height; the
+    alerts offset in gui.css no longer depends on this element (it was
+    re-anchored to $menu-bar-height only while the bar stayed on top —
+    see gui.css .alerts-container calc, still valid as a spacing token).
+    Overflow stays visible so dropdowns anchored to rail items can open
+    rightward over the workspace.
+*/
 .menu-bar {
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
+    flex-direction: column;
+    justify-content: flex-start;
     flex-wrap: nowrap;
-    align-items: center;
-    gap: 0.5rem;
+    align-items: stretch;
+    gap: $gap-sm;
 
-    /*
-        For most things, we shouldn't explicitly set height, and let the
-        content push the element to whatever fits. Using a fixed height
-        instead, will help us subtract the value we assign from the body,
-        adding up to a perfect 100%. This means we don't need to set
-        overflow: hidden, which makes it hard to debug. border-box
-        simplifies by all of this by removing padding from the equation.
-    */
     box-sizing: border-box;
-    height: $menu-bar-height;
-    min-height: $menu-bar-height;
+    height: 100%;
+    min-height: 0;
 
     flex-shrink: 0;
-    padding: 0 0.25rem;
+    padding: $gap-lg 0 $gap-sm;
 
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-size: $menu-bar-standard-font-size;
@@ -39,21 +40,26 @@
 */
 .menu-bar-inner {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     flex-wrap: nowrap;
-    align-items: center;
-    gap: 0.5rem;
+    align-items: stretch;
+    gap: $gap-sm;
     min-width: 0;
+    width: 100%;
+    height: 100%;
+    /* The alignment preference (menu-bar.jsx updateAlignment) is inert in
+       rail mode: updateAlignment early-returns when the computed flex
+       direction is column, so no inline transform is ever written here. */
 }
 
 .main-menu {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     justify-content: flex-start;
     flex-wrap: nowrap;
-    align-items: center;
-    flex-grow: 1;
-    gap: 0.5rem;
+    align-items: stretch;
+    flex-grow: 0;
+    gap: $gap-sm;
 }
 
 .inactive {
@@ -71,13 +77,19 @@
 
 .menu-bar-item {
     display: flex;
+    flex-direction: column;
+    justify-content: center;
     text-decoration: none;
     user-select: none;
-    align-self: center;
+    align-self: stretch;
     position: relative;
     align-items: center;
-    white-space: nowrap;
-    height: $menu-bar-height;
+    text-align: center;
+    gap: 0.125rem;
+    margin: 0 $gap-sm;
+    padding: 0.375rem $gap-sm;
+    border-radius: $radius-panel;
+    min-height: 2.5rem;
 }
 
 .menu-bar-item.hoverable {
@@ -90,29 +102,59 @@
 }
 
 .menu-bar-item.growable {
-    max-width: $menu-bar-item-max-width;
-    flex: 1;
+    max-width: none;
+    flex: none;
 }
 
 .title-field-growable {
-    flex-grow: 1;
-    width: 2rem;
+    flex-grow: 0;
+    width: 100%;
 }
 
 .file-group {
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: $gap-sm;
 }
 
 .file-group .menu-bar-item {
-    padding: 0 0.5rem;
+    padding: 0.375rem $gap-sm;
 }
 
 .menu-bar-menu {
-    margin-top: $menu-bar-height;
+    margin-top: 0;
     z-index: $z-index-menu-bar;
+}
+
+/* Dropdown anchoring in rail mode: pin the panel explicitly below its item
+   (the old top-bar margin trick no longer applies) and cap its height to
+   the viewport so bottom items cannot push it off-screen. */
+.menu-bar-menu > ul {
+    top: calc(100% + $gap-sm);
+    max-height: calc(100vh - 16px);
+    overflow-y: auto;
+}
+
+/* The last rail item (About, sibling after the account group) flips its
+   menu upward so it never opens off the bottom edge. */
+.menu-bar-inner > .menu-bar-item:last-child .menu-bar-menu > ul {
+    top: auto;
+    bottom: calc(100% + $gap-sm);
+}
+
+/* Open dropdowns beside the rail instead of covering it. */
+[dir="ltr"] .menu-bar .menu-bar-menu > ul {
+    left: calc(100% + $gap-sm);
+}
+
+[dir="rtl"] .menu-bar .menu-bar-menu > ul {
+    right: calc(100% + $gap-sm);
+}
+
+/* Empty rail slots (e.g. community button when unavailable) take no space. */
+.menu-bar-item:empty {
+    display: none;
 }
 
 .feedback-link {
@@ -123,20 +165,67 @@
 .feedback-button {
     background-color: white;
     color: inherit;
-    height: 34px;
+    height: auto;
+    min-height: 2rem;
+    width: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+    text-align: center;
+}
+
+.menu-bar :focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: -2px;
 }
 
 .divider {
-    height: 34px;
+    height: 1px;
+    width: 2rem;
+    margin: 0 auto;
+    border: 0;
+    border-top: 1px solid $ui-black-transparent;
+    flex: none;
 }
 
 .author-info {
-    margin-left: .25rem;
-    margin-right: .6875rem;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.scratch-logo {
+    display: block;
+    margin: 0 auto;
+}
+
+.dropdown-caret-icon {
+    display: none;
 }
 
 .menu-bar-button {
-    height: $menu-bar-button-size;
+    height: auto;
+    min-height: $menu-bar-button-size;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Button pills size to their nowrap content (button.css .content); in the
+   rail they must instead fit the item box and wrap internally. */
+.menu-bar .menu-bar-button {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.menu-bar .menu-bar-button > div,
+.menu-bar .feedback-button > div {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.menu-bar .feedback-button {
+    min-width: 0;
 }
 
 .remix-button {
@@ -153,13 +242,15 @@
 
 .account-info-group {
     display: flex;
-    flex-direction: row;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
+    gap: $gap-sm;
+    margin-top: auto;
 }
 
 .account-info-group .menu-bar-item {
-    margin: 0 .25rem;
-    padding: 0 0.75rem;
+    margin: 0 $gap-sm;
+    padding: $gap-sm $gap-sm;
 }
 
 .mystuff-icon {
@@ -231,7 +322,9 @@
 }
 
 @media only screen and (max-width: 1124px) {
-    .tutorials-label, .collapsible-label {
+    /* Rail mode: menu labels stay visible at every width (items stack
+       icon-over-text); only the tutorials text yields. */
+    .tutorials-label {
         display: none;
     }
 
@@ -243,4 +336,23 @@
 .menu-item-link {
     color: inherit;
     text-decoration: none;
+}
+
+/*
+    Rail defenses against the editor-compact addon userstyle (injected last,
+    compound attribute selectors): it caps the top bar at 2rem height and
+    offsets dropdowns by 2rem, both meaningless for a full-height rail.
+    Escalate specificity (F6 precedent) instead of !important.
+*/
+[class*="gui_menu-bar-position"][class*="menu-bar_menu-bar"][class*="box_box"].menu-bar {
+    height: 100%;
+}
+
+.menu-bar .file-group .menu-bar-item,
+.menu-bar .account-info-group .menu-bar-item {
+    margin: 0 $gap-sm;
+}
+
+.menu-bar .menu-bar-menu {
+    margin-top: 0;
 }

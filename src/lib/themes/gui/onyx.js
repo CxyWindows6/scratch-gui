@@ -2,24 +2,25 @@ const guiColors = {
     /* CSS color-scheme keyword: only light/dark are valid; never rename with the gui key. */
     'color-scheme': 'dark',
 
-    'ui-primary': '#111111',
-    'ui-secondary': '#1e1e1e',
-    'ui-tertiary': '#2e2e2e',
+    /* Slate dark-paper ramp (claude-design warm grays, dark side). */
+    'ui-primary': '#141413',
+    'ui-secondary': '#1f1e1d',
+    'ui-tertiary': '#30302e',
 
     'ui-modal-overlay': '#333333aa',
-    'ui-modal-background': '#111111',
-    'ui-modal-foreground': '#eeeeee',
-    'ui-modal-header-background': '#333333',
-    'ui-modal-header-foreground': '#ffffff',
+    'ui-modal-background': '#1f1e1d',
+    'ui-modal-foreground': '#d8d8d2',
+    'ui-modal-header-background': '#262624',
+    'ui-modal-header-foreground': '#faf9f5',
 
-    'ui-white': '#111111',
+    'ui-white': '#141413',
 
     'ui-black-transparent': '#ffffff26',
 
-    'text-primary': '#eeeeee',
-    'text-primary-transparent': '#eeeeeeb3',
+    'text-primary': '#faf9f5',
+    'text-primary-transparent': '#faf9f5b3',
 
-    'menu-bar-background': '#333333',
+    'menu-bar-background': '#1f1e1d',
     'menu-bar-foreground': '#ffffff',
 
     'assets-background': '#111111',
@@ -29,7 +30,7 @@ const guiColors = {
     'popover-background': '#1e1e1e',
 
     'shadow': 'rgba(0,0,0,0.25)',
-    'focus-ring': 'var(--text-primary)',
+    'focus-ring': '#90c3f6',
 
     'badge-background': '#1c1c1c',
     'badge-border': '#3d3d3d',

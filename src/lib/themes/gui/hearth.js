@@ -2,9 +2,9 @@ const guiColors = {
     /* CSS color-scheme keyword: only light/dark are valid; never rename with the gui key. */
     'color-scheme': 'dark',
 
-    'ui-primary': '#1d1814',
-    'ui-secondary': '#231e19',
-    'ui-tertiary': '#2b251f',
+    'ui-primary': '#171310',
+    'ui-secondary': '#201a16',
+    'ui-tertiary': '#2e2620',
 
     'ui-modal-overlay': '#000000aa',
     'ui-modal-background': '#1d1814',
@@ -14,7 +14,7 @@ const guiColors = {
 
     'ui-white': '#1d1814',
 
-    'ui-black-transparent': 'rgba(255, 107, 53, 0.08)',
+    'ui-black-transparent': 'rgba(217, 119, 87, 0.10)',
 
     'text-primary': '#d4cdc6',
     'text-primary-transparent': '#d4cdc6bf',
@@ -30,10 +30,10 @@ const guiColors = {
     'popover-background': '#2b251f',
 
     'shadow': 'rgba(0,0,0,0.25)',
-    'focus-ring': 'var(--text-primary)',
+    'focus-ring': '#90c3f6',
 
-    'badge-background': 'rgba(255, 107, 53, 0.2)',
-    'badge-border': 'rgba(255, 107, 53, 0.35)',
+    'badge-background': 'rgba(217, 119, 87, 0.18)',
+    'badge-border': 'rgba(217, 119, 87, 0.30)',
 
     'fullscreen-background': '#1d1814',
     'fullscreen-accent': '#1d1814',
@@ -42,9 +42,9 @@ const guiColors = {
     'page-foreground': '#d4cdc6',
 
     'project-title-inactive': '#2b251f',
-    'project-title-hover': 'rgba(255, 107, 53, 0.2)',
+    'project-title-hover': 'rgba(217, 119, 87, 0.18)',
 
-    'link-color': '#ff8c55',
+    'link-color': '#d97757',
 
     'filter-icon-black': 'invert(100%)',
     'filter-icon-gray': 'grayscale(100%) brightness(1.7)',
