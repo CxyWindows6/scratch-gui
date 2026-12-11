@@ -15,6 +15,15 @@ const DeleteButton = props => (
         role="button"
         tabIndex={props.tabIndex}
         onClick={props.onClick}
+        // eslint-disable-next-line react/jsx-no-bind
+        onKeyDown={event => {
+            if (event.repeat) return;
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                event.stopPropagation();
+                props.onClick(event);
+            }
+        }}
     >
         <div className={styles.deleteButtonVisible}>
             <img

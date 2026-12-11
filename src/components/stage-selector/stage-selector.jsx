@@ -59,42 +59,55 @@ const StageSelector = props => {
         ...componentProps
     } = props;
     return (
-        <Box
-            className={classNames(styles.stageSelector, {
-                [styles.isSelected]: selected,
-                [styles.raised]: raised || dragOver,
-                [styles.receivedBlocks]: receivedBlocks
-            })}
-            componentRef={containerRef}
-            onClick={onClick}
-            onMouseEnter={onMouseEnter}
-            onMouseLeave={onMouseLeave}
-            {...componentProps}
-        >
-            <div className={styles.header}>
-                <div className={styles.headerTitle}>
+        <div className={styles.stageSelectorOuter}>
+            <Box
+                className={classNames(styles.stageSelector, {
+                    [styles.isSelected]: selected,
+                    [styles.raised]: raised || dragOver,
+                    [styles.receivedBlocks]: receivedBlocks
+                })}
+                componentRef={containerRef}
+                onClick={onClick}
+                onMouseEnter={onMouseEnter}
+                onMouseLeave={onMouseLeave}
+                tabIndex={0}
+                role="button"
+                // eslint-disable-next-line react/jsx-no-bind
+                onKeyDown={event => {
+                    if (event.repeat) return;
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (onClick) onClick(event);
+                    }
+                }}
+                {...componentProps}
+            >
+                <div className={styles.header}>
+                    <div className={styles.headerTitle}>
+                        <FormattedMessage
+                            defaultMessage="Stage"
+                            description="Label for the stage in the stage selector"
+                            id="gui.stageSelector.stage"
+                        />
+                    </div>
+                </div>
+                {url ? (
+                    <img
+                        className={styles.costumeCanvas}
+                        src={url}
+                        draggable={false}
+                    />
+                ) : null}
+                <div className={styles.label}>
                     <FormattedMessage
-                        defaultMessage="Stage"
-                        description="Label for the stage in the stage selector"
-                        id="gui.stageSelector.stage"
+                        defaultMessage="Backdrops"
+                        description="Label for the backdrops in the stage selector"
+                        id="gui.stageSelector.backdrops"
                     />
                 </div>
-            </div>
-            {url ? (
-                <img
-                    className={styles.costumeCanvas}
-                    src={url}
-                    draggable={false}
-                />
-            ) : null}
-            <div className={styles.label}>
-                <FormattedMessage
-                    defaultMessage="Backdrops"
-                    description="Label for the backdrops in the stage selector"
-                    id="gui.stageSelector.backdrops"
-                />
-            </div>
-            <div className={styles.count}>{backdropCount}</div>
+                <div className={styles.count}>{backdropCount}</div>
+            </Box>
             <ActionMenu
                 className={styles.addButton}
                 img={backdropIcon}
@@ -126,7 +139,7 @@ const StageSelector = props => {
                 tooltipPlace={isRtl(intl.locale) ? 'right' : 'left'}
                 onClick={onNewBackdropClick}
             />
-        </Box>
+        </div>
     );
 };
 

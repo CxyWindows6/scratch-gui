@@ -2,6 +2,11 @@
 @import "../../css/colors.css";
 
 /* @todo: refactor this class name, and component: `sprite-selector` to `sprite` */
+.sprite-selector-item-wrapper {
+    position: relative;
+    height: 100%;
+}
+
 .sprite-selector-item {
     display: flex;
     flex-direction: column;
@@ -14,7 +19,8 @@
     border-width: 2px;
     border-style: solid;
     border-color: $ui-black-transparent;
-    border-radius: $space;
+    border-radius: $radius-panel;
+    transition: background-color $duration-micro $ease-standard, border-color $duration-micro $ease-standard;
 
     text-align: center;
     cursor: pointer;
@@ -23,18 +29,24 @@
 }
 
 .sprite-selector-item.is-selected {
-    box-shadow: 0px 0px 0px 4px $looks-transparent;
     border: 2px solid $looks-secondary;
     background: $ui-white;
 }
 
 .sprite-selector-item:hover {
-    border: 2px solid $looks-secondary;
+    border: 2px solid $ui-black-transparent;
+    background: $ui-tertiary;
+}
+
+/* Hover must not wash out the selected state the pointer is resting on. */
+.sprite-selector-item.is-selected:hover {
+    border-color: $looks-secondary;
     background: $ui-white;
 }
 
-.sprite-selector-item:hover .sprite-image, .is-selected .sprite-image {
-    filter: drop-shadow(0px 0px 2px  $ui-black-transparent);
+.sprite-selector-item:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: -2px;
 }
 
 /* Outer/Inner chicanery is to prevent layouts when sprite image changes */
@@ -63,8 +75,8 @@
 
 .sprite-info {
     padding: 0.25rem;
-    border-bottom-left-radius: 0.25rem;
-    border-bottom-right-radius: 0.25rem;
+    border-bottom-left-radius: $radius-panel;
+    border-bottom-right-radius: $radius-panel;
 
     font-size: 0.625rem;
     color: $text-primary;
@@ -88,8 +100,8 @@
 }
 
 .is-selected .sprite-info {
-    background: $looks-secondary;
-    color: #ffffff;
+    background: $ui-tertiary;
+    color: $text-primary;
 }
 
 .delete-button {

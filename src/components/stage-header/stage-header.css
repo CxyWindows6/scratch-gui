@@ -74,7 +74,12 @@
 }
 
 .stage-button:active {
-    background-color: $looks-transparent;
+    background-color: $ui-tertiary;
+}
+
+.stage-button:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 1px;
 }
 
 .stage-button-icon {

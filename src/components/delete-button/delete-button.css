@@ -1,7 +1,8 @@
 @import "../../css/colors.css";
 @import "../../css/units.css";
 
-/* wrapper to allow for touch slop if we decide to add it */
+/* Wrapper carries the touch slop: 44px hit box around the 28px visible
+   circle, negative margin keeps the circle itself in place. */
 .delete-button {
     display: flex;
     align-items: center;
@@ -9,6 +10,9 @@
     user-select: none;
     cursor: pointer;
     transition: all 0.15s ease-out;
+    padding: 0.5rem;
+    margin: -0.5rem;
+    box-sizing: content-box;
 }
 
 .delete-button-visible {

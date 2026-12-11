@@ -1,4 +1,5 @@
 @import "../../css/units.css";
+@import "../../css/colors.css";
 
 .target-pane {
     /* Makes columns for the sprite library selector + and the stage selector */
@@ -11,6 +12,7 @@
     display: flex;
     flex-basis: 72px;
     flex-shrink: 0;
+    border-inline-start: 1px solid $ui-black-transparent;
 }
 
 [dir="ltr"] .stage-selector-wrapper {
