@@ -1,4 +1,5 @@
 @import "../../css/colors.css";
+@import "../../css/units.css";
 
 .modal-content {
     max-width: 550px;
@@ -34,7 +35,7 @@
     justify-content: center;
 }
 .type-selector-button[data-active="true"] {
-    border-color: $looks-secondary;
+    border-color: $text-primary;
 }
 .type-selector-button:active {
     border-color: $looks-transparent;
@@ -44,7 +45,7 @@
 .text-code-input {
     width: 100%;
     border: 1px solid $ui-black-transparent;
-    border-radius: 0.25rem;
+    border-radius: $radius-control;
     padding: 0.5rem;
     font-size: inherit;
 }
@@ -69,7 +70,7 @@
 .trusted-extension,
 .unsandboxed-warning {
     padding: 0.5rem;
-    border-radius: 0.25rem;
+    border-radius: $radius-panel;
 }
 .trusted-extension {
     background-color: rgba(94, 255, 94, 0.25);
@@ -92,12 +93,12 @@
     font: inherit;
     color: inherit;
     padding: 0.75rem 1rem;
-    border-radius: 0.25rem;
+    border-radius: $radius-control;
     border: 1px solid $ui-black-transparent;
     font-weight: 600;
     font-size: 0.85rem;
-    color: white;
-    background: $looks-secondary;
+    color: $ui-primary;
+    background: $menu-bar-foreground;
 }
 .load-button:disabled {
     opacity: 0.8;

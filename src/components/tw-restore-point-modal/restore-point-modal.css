@@ -1,4 +1,5 @@
 @import "../../css/colors.css";
+@import "../../css/units.css";
 @import "../../css/filters.css";
 
 .modal-content {
@@ -31,7 +32,7 @@
     font: inherit;
     color: inherit;
     padding: 0.75rem 1rem;
-    border-radius: 0.25rem;
+    border-radius: $radius-control;
     border: 1px solid $ui-black-transparent;
     font-weight: 600;
     font-size: 0.85rem;
@@ -65,11 +66,11 @@
     align-items: center;
     border: 2px solid $ui-black-transparent;
     padding: 0.5rem;
-    border-radius: 0.5rem;
+    border-radius: $radius-panel;
     gap: 0.5rem;
 }
 .restore-point:hover {
-    border-color: $looks-secondary;
+    border-color: $text-primary;
 }
 .restore-point-title {
     font-weight: bold;
@@ -83,7 +84,7 @@
 }
 .thumbnail-image {
     display: block;
-    border-radius: 0.25rem;
+    border-radius: $radius-control;
     width: 100%;
     height: 100%;
 }
@@ -129,7 +130,7 @@
 
 .disabled {
     padding: 0.5rem;
-    border-radius: 0.5rem;
+    border-radius: $radius-panel;
     background-color: rgba(255, 0, 0, 0.18);
     border: 2px solid rgba(255, 0, 0, 0.568);
     font-weight: bold;

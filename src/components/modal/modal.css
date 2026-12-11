@@ -20,7 +20,7 @@
 .modal-content {
     margin: 100px auto;
     outline: none;
-    border: 4px solid $ui-white-transparent;
+    border: 1px solid $ui-black-transparent;
     padding: 0;
     border-radius: $radius-modal;
     user-select: none;
@@ -70,9 +70,11 @@ $sides: 20rem;
     background-color: $ui-modal-header-background;
     color: $ui-modal-header-foreground;
 
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 1rem;
+    /* Serif speaks: dialog titles are the modal's one title voice. */
+    font-family: Georgia, "Times New Roman", "Songti SC", SimSun, serif;
+    font-size: 1.25rem;
     font-weight: normal;
+    border-bottom: 1px solid $ui-black-transparent;
 }
 
 .header-item {

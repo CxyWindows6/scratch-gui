@@ -16,9 +16,9 @@
 .modal-content {
     margin: 100px auto;
     outline: none;
-    border: .25rem solid $ui-white-transparent;
+    border: 1px solid $ui-black-transparent;
     padding: 0;
-    border-radius: $space;
+    border-radius: $radius-panel;
     user-select: none;
     width: 500px;
 
@@ -54,6 +54,9 @@
 
 .title {
     text-align: center;
+    /* Serif speaks: dialog titles are the modal's one title voice. */
+    font-family: Georgia, "Times New Roman", "Songti SC", SimSun, serif;
+    font-weight: normal;
 }
 
 .desktop-settings-outer {
@@ -65,8 +68,8 @@
     font: inherit;
     font-weight: bold;
     padding: 0.75rem 1rem;
-    border-radius: 0.25rem;
+    border-radius: $radius-control;
     border: 1px solid $ui-black-transparent;
-    background-color: $looks-secondary;
-    color: white;
+    background-color: $menu-bar-foreground;
+    color: $ui-primary;
 }

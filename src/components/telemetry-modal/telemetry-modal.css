@@ -3,11 +3,11 @@
 @import "../../css/typography.css";
 @import "../../css/z-index.css";
 
-/* from scratch-www */
-$active-gray: hsla(0, 0%, 0%, .1);
-$ui-blue-10percent: hsla(215, 100%, 65%, .1);
-$ui-blue-25percent:  hsla(215, 100%, 65%, .25);
-$ui-gray: hsla(0, 0%, 95%, 1);
+/* Paper remap of the scratch-www locals: theme-aware ramp instead of fixed blues. */
+$active-gray: $ui-black-transparent;
+$ui-blue-10percent: $ui-secondary;
+$ui-blue-25percent:  $ui-tertiary;
+$ui-gray: $ui-secondary;
 
 .modal-overlay {
     position: fixed;
@@ -22,9 +22,9 @@ $ui-gray: hsla(0, 0%, 95%, 1);
 .modal-content {
     margin: 100px auto;
     outline: none;
-    border: .25rem solid $ui-white-transparent;
+    border: 1px solid $ui-black-transparent;
     padding: 0;
-    border-radius: $space;
+    border-radius: $radius-panel;
     user-select: none;
     width: 640px;
 
@@ -46,7 +46,7 @@ $ui-gray: hsla(0, 0%, 95%, 1);
 }
 
 .privacy-policy-link {
-    color: $looks-secondary;
+    color: $link-color;
     text-decoration: none;
 }
 
@@ -56,7 +56,7 @@ $ui-gray: hsla(0, 0%, 95%, 1);
     margin: 0.5rem;
     transition: all .125s ease;
     background-color: $ui-gray;
-    border-radius: .5rem;
+    border-radius: $radius-panel;
     margin: 0 auto 0.375rem;
     align-items: center;
     padding: 1rem 0;
@@ -127,11 +127,11 @@ $ui-gray: hsla(0, 0%, 95%, 1);
 }
 
 .button-row button {
-    border: 1px solid $looks-secondary;
-    border-radius: 0.25rem;
+    border: 1px solid $menu-bar-foreground;
+    border-radius: $radius-control;
     padding: 0.5rem 1.5rem;
-    color: white;
-    background: $looks-secondary;
+    color: $ui-primary;
+    background: $menu-bar-foreground;
     font-weight: bold;
     font-size: .875rem;
     cursor: pointer;

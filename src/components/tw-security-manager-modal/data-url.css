@@ -1,4 +1,5 @@
 @import "../../css/colors.css";
+@import "../../css/units.css";
 
 .code {
     display: block;
@@ -8,7 +9,7 @@
     height: 5rem;
     min-height: 3rem;
     border: 1px solid $ui-black-transparent;
-    border-radius: 0.25rem;
+    border-radius: $radius-control;
     padding: 0.25rem;
     font-size: 0.875rem;
     font-family: monospace;
