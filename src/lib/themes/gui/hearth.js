@@ -1,4 +1,5 @@
 const guiColors = {
+    /* CSS color-scheme keyword: only light/dark are valid; never rename with the gui key. */
     'color-scheme': 'dark',
 
     'ui-primary': '#1d1814',
@@ -27,6 +28,9 @@ const guiColors = {
     'input-background': '#231e19',
 
     'popover-background': '#2b251f',
+
+    'shadow': 'rgba(0,0,0,0.25)',
+    'focus-ring': 'var(--text-primary)',
 
     'badge-background': 'rgba(255, 107, 53, 0.2)',
     'badge-border': 'rgba(255, 107, 53, 0.35)',

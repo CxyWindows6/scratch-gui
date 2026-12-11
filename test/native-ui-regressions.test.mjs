@@ -130,15 +130,15 @@ test('Theme normalizes optional-hash short/full hex and rejects invalid colours'
         assert.equal(normalizeAccentColor(input), '', String(input));
     }
     const fallback = new Theme('invalid', 'invalid', 'invalid', 'invalid');
-    assert.deepEqual(settings(fallback), {...settings(Theme.light), customAccent: DEFAULT_CUSTOM_ACCENT_COLOR});
+    assert.deepEqual(settings(fallback), {...settings(Theme.lumen), customAccent: DEFAULT_CUSTOM_ACCENT_COLOR});
     assert.equal(fallback.set('customAccent', 'invalid'), fallback);
     assert.throws(() => fallback.set('unknown', 'anything'), /Unknown theme property/);
 });
 
-test('all four GUI themes preserve independent blocks and custom accent choices', () => {
+test('all three GUI themes preserve independent blocks and custom accent choices', () => {
     const {themes: {Theme, ACCENT_BLUE, ACCENT_CUSTOM, ACCENT_ORANGE}} = createHarness();
     const guiBackgrounds = new Set();
-    for (const gui of ['light', 'dark', 'midnight', 'ember']) {
+    for (const gui of ['lumen', 'onyx', 'hearth']) {
         for (const blocks of ['three', 'dark', 'high-contrast', 'custom']) {
             const original = new Theme(ACCENT_BLUE, gui, blocks, '#123456');
             const custom = original.set('customAccent', ' #AbC ');
@@ -147,10 +147,11 @@ test('all four GUI themes preserve independent blocks and custom accent choices'
             assert.deepEqual(settings(custom), {accent: ACCENT_CUSTOM, gui, blocks, customAccent: '#aabbcc'});
             assert.equal(custom.getGuiColors()['motion-primary'], '#aabbcc');
             assert.equal(custom.getBlockColors().checkboxActiveBackground, '#aabbcc');
-            assert.equal(custom.isDark(), gui !== 'light');
+            assert.equal(custom.isDark(), gui !== 'lumen');
+            assert.equal(custom.getGuiColors()['color-scheme'], gui === 'lumen' ? 'light' : 'dark');
             guiBackgrounds.add(custom.getGuiColors()['ui-primary']);
 
-            const alternateGui = gui === 'light' ? 'midnight' : 'light';
+            const alternateGui = gui === 'lumen' ? 'onyx' : 'lumen';
             assert.deepEqual(settings(custom.set('gui', alternateGui)), {...settings(custom), gui: alternateGui});
             const alternateBlocks = blocks === 'three' ? 'high-contrast' : 'three';
             assert.deepEqual(settings(custom.set('blocks', alternateBlocks)), {...settings(custom), blocks: alternateBlocks});
@@ -159,14 +160,14 @@ test('all four GUI themes preserve independent blocks and custom accent choices'
             assert.equal(preset.set('accent', ACCENT_CUSTOM).getGuiColors()['motion-primary'], '#aabbcc');
         }
     }
-    assert.equal(guiBackgrounds.size, 4, 'GUI modes must not collapse to one light/dark pair');
+    assert.equal(guiBackgrounds.size, 3, 'three GUI modes must not collapse to fewer than three distinct ui-primary backgrounds');
 });
 
 test('theme persistence round-trips every GUI, independent blocks and normalized custom accent', () => {
     const harness = createHarness();
     const {Theme, ACCENT_CUSTOM, ACCENT_BLUE} = harness.themes;
     const {persistTheme, detectTheme} = harness.persistence();
-    for (const gui of ['light', 'dark', 'midnight', 'ember']) {
+    for (const gui of ['lumen', 'onyx', 'hearth']) {
         const theme = new Theme(ACCENT_CUSTOM, gui, 'high-contrast', '#AbC');
         persistTheme(theme);
         assert.deepEqual(JSON.parse(harness.storage.getItem('tw:theme')), {
@@ -174,7 +175,7 @@ test('theme persistence round-trips every GUI, independent blocks and normalized
         });
         assert.deepEqual(settings(detectTheme()), settings(theme));
     }
-    const presetWithRememberedCustom = new Theme(ACCENT_BLUE, 'ember', 'dark', '#123456');
+    const presetWithRememberedCustom = new Theme(ACCENT_BLUE, 'hearth', 'dark', '#123456');
     persistTheme(presetWithRememberedCustom);
     assert.equal(JSON.parse(harness.storage.getItem('tw:theme')).customAccent, '#123456');
     assert.deepEqual(settings(detectTheme()), settings(presetWithRememberedCustom));
@@ -184,25 +185,30 @@ test('runtime-only custom blocks are neither persisted nor restored over system 
     const harness = createHarness({contrast: true});
     const {Theme, ACCENT_CUSTOM} = harness.themes;
     const {persistTheme, detectTheme} = harness.persistence();
-    persistTheme(new Theme(ACCENT_CUSTOM, 'midnight', 'custom', '#123456'));
+    persistTheme(new Theme(ACCENT_CUSTOM, 'onyx', 'custom', '#123456'));
     assert.equal(Object.hasOwn(JSON.parse(harness.storage.getItem('tw:theme')), 'blocks'), false);
+    assert.equal(detectTheme().gui, 'onyx');
     harness.storage.setItem('tw:theme', JSON.stringify({gui: 'ember', blocks: 'custom'}));
-    assert.equal(detectTheme().gui, 'ember');
+    assert.equal(detectTheme().gui, 'hearth');
     assert.equal(detectTheme().blocks, 'high-contrast');
+    harness.storage.setItem('tw:theme', JSON.stringify({gui: 'midnight'}));
+    assert.equal(detectTheme().gui, 'onyx');
+    harness.storage.setItem('tw:theme', 'dark');
+    assert.equal(detectTheme().gui, 'onyx');
 });
 
 test('legacy string preferences and malformed storage safely fall back to system preferences', () => {
     const harness = createHarness({dark: true, contrast: true});
     const {detectTheme} = harness.persistence();
-    for (const gui of ['light', 'dark']) {
-        harness.storage.setItem('tw:theme', gui);
-        assert.equal(detectTheme().gui, gui);
+    for (const [stored, expected] of [['light', 'lumen'], ['dark', 'onyx'], ['midnight', 'onyx'], ['ember', 'hearth'], ['lumen', 'lumen'], ['onyx', 'onyx'], ['hearth', 'hearth']]) {
+        harness.storage.setItem('tw:theme', stored);
+        assert.equal(detectTheme().gui, expected);
         assert.equal(detectTheme().blocks, 'high-contrast');
     }
     for (const stored of ['not json', 'null', '[]', '42']) {
         harness.storage.setItem('tw:theme', stored);
         assert.deepEqual(settings(detectTheme()), {
-            accent: harness.themes.Theme.dark.accent, gui: 'dark', blocks: 'high-contrast',
+            accent: harness.themes.Theme.onyx.accent, gui: 'onyx', blocks: 'high-contrast',
             customAccent: harness.themes.DEFAULT_CUSTOM_ACCENT_COLOR
         });
     }
@@ -218,7 +224,7 @@ test('legacy custom colour migrates once, saving replacement before removing old
     const harness = createHarness({storage});
     const {detectTheme} = harness.persistence();
     const migrated = detectTheme();
-    assert.deepEqual(settings(migrated), {accent: 'custom', gui: 'dark', blocks: 'dark', customAccent: '#aabbcc'});
+    assert.deepEqual(settings(migrated), {accent: 'custom', gui: 'onyx', blocks: 'dark', customAccent: '#aabbcc'});
     assert.deepEqual(JSON.parse(storage.getItem('tw:theme')), settings(migrated));
     assert.deepEqual(storage.operations, [
         ['set', 'tw:theme'],
@@ -242,7 +248,7 @@ test('legacy built-in and named custom palettes retain their colours during migr
             'surge:mdui-palette': palette
         })});
         assert.deepEqual(settings(harness.persistence().detectTheme()), {
-            accent, gui: 'ember', blocks: 'high-contrast', customAccent
+            accent, gui: 'hearth', blocks: 'high-contrast', customAccent
         });
     }
 });
@@ -254,13 +260,13 @@ test('failed migration writes preserve legacy data and do not prevent applying i
     storage.setItem = () => { throw new Error('quota exceeded'); };
     const harness = createHarness({storage});
     const {detectTheme, persistTheme} = harness.persistence();
-    assert.deepEqual(settings(detectTheme()), {accent: 'custom', gui: 'dark', blocks: 'three', customAccent: '#123456'});
+    assert.deepEqual(settings(detectTheme()), {accent: 'custom', gui: 'onyx', blocks: 'three', customAccent: '#123456'});
     assert.equal(storage.getItem('surge:mdui-custom-color'), '#123456');
     assert.deepEqual(storage.operations, [], 'legacy keys must survive until a replacement can be saved');
-    assert.doesNotThrow(() => persistTheme(harness.themes.Theme.light));
+    assert.doesNotThrow(() => persistTheme(harness.themes.Theme.lumen));
 
     storage.getItem = () => { throw new Error('storage unavailable'); };
-    assert.deepEqual(settings(detectTheme()), settings(harness.themes.Theme.light));
+    assert.deepEqual(settings(detectTheme()), settings(harness.themes.Theme.lumen));
 });
 
 test('AccentThemeMenu reset restores orange and the default custom colour without changing GUI or blocks', () => {
@@ -268,7 +274,7 @@ test('AccentThemeMenu reset restores orange and the default custom colour withou
     const {Theme, ACCENT_CUSTOM, ACCENT_ORANGE, DEFAULT_CUSTOM_ACCENT_COLOR} = harness.themes;
     // The identity connect stub gives us the actual default-exported component.
     const AccentThemeMenu = harness.menu('tw-theme-accent.jsx').default;
-    for (const gui of ['light', 'dark', 'midnight', 'ember']) {
+    for (const gui of ['lumen', 'onyx', 'hearth']) {
         for (const blocks of ['three', 'dark', 'high-contrast', 'custom']) {
             const current = new Theme(ACCENT_CUSTOM, gui, blocks, '#123456');
             const changed = [];

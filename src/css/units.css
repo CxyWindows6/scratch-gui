@@ -27,3 +27,21 @@ $menu-bar-large-font-size: 0.875rem;
 $menu-bar-button-size: 2rem;
 
 $menu-bar-item-max-width: 12rem;
+
+/* Round 5/stage1 追加：§5.3 变量块（$space 不变）。
+   消费阶段：gap 系与 gutter-window、radius 系自阶段 2 起被布局壳/组件消费；
+   radius-control 与 form-radius 同值，阶段 2 收敛为单一来源；
+   duration 与 ease 系自阶段 2/4 起消费，阶段 1 暂仅 duration-micro 经标题焦点路径预演。
+   未被消费的变量按阶段验收删除，不得以「预留」为由长期闲置。 */
+$gap-sm: 0.25rem;       /* 4px  紧邻元素 */
+$gap-md: $space;        /* 8px  面板内控件间距基准 */
+$gap-lg: 0.75rem;       /* 12px 面板内边距基准 */
+$gutter-window: 1rem;   /* 16px 窗口边距基准（仅阶段 2 壳层使用） */
+$radius-control: 0.25rem; /* 按钮/输入，与既有 $form-radius 对齐 */
+$radius-panel: 0.375rem;  /* 6px 面板/菜单/角色卡 */
+$radius-modal: 0.5rem;    /* 8px 弹窗 */
+$duration-micro: 120ms;      /* hover/focus/底色过渡 */
+$duration-indicator: 180ms;  /* 选中指示变化上限 */
+$duration-modal: 240ms;      /* 弹窗进场上限 */
+$ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
+$ease-exit: cubic-bezier(0.4, 0, 1, 1);

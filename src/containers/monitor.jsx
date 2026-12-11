@@ -279,7 +279,7 @@ Monitor.propTypes = {
     y: PropTypes.number
 };
 Monitor.defaultProps = {
-    theme: Theme.light
+    theme: Theme.lumen
 };
 const mapStateToProps = state => ({
     monitorLayout: state.scratchGui.monitorLayout,

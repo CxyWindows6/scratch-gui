@@ -13,12 +13,14 @@ const LEGACY_CUSTOM_PALETTES = {
     lagoon: '#00696d',
     fern: '#386a20'
 };
+// Round 5 GUI theme rename: migrate legacy storage keys to the new keys.
+const LEGACY_GUI_MAP = {light: 'lumen', dark: 'onyx', midnight: 'onyx', ember: 'hearth'};
 
 /**
  * @returns {Theme} detected theme
  */
 const systemPreferencesTheme = () => {
-    let theme = PREFERS_DARK_QUERY && PREFERS_DARK_QUERY.matches ? Theme.dark : Theme.light;
+    let theme = PREFERS_DARK_QUERY && PREFERS_DARK_QUERY.matches ? Theme.onyx : Theme.lumen;
     if (PREFERS_HIGH_CONTRAST_QUERY && PREFERS_HIGH_CONTRAST_QUERY.matches) {
         theme = theme.set('blocks', Theme.highContrast.blocks);
     }
@@ -45,7 +47,7 @@ const detectTheme = () => {
     try {
         const local = localStorage.getItem(STORAGE_KEY);
         let parsed = {};
-        if (local === 'dark' || local === 'light') {
+        if (['dark', 'light', 'lumen', 'onyx', 'hearth', 'midnight', 'ember'].includes(local)) {
             parsed.gui = local;
         } else {
             try {
@@ -70,6 +72,9 @@ const detectTheme = () => {
             parsed.customAccent = LEGACY_CUSTOM_PALETTES[legacyPalette];
         } else if (Object.prototype.hasOwnProperty.call(ACCENT_MAP, legacyPalette)) {
             parsed.accent = legacyPalette;
+        }
+        if (Object.prototype.hasOwnProperty.call(LEGACY_GUI_MAP, parsed.gui)) {
+            parsed.gui = LEGACY_GUI_MAP[parsed.gui];
         }
         if (legacyMode || legacyPalette || legacyColor) {
             // Remove the obsolete keys only after the replacement has been saved successfully.

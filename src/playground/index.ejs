@@ -28,9 +28,17 @@
       .splash-screen[hidden] {
         display: none;
       }
-      .splash-screen[data-theme="dark"] {
+      .splash-screen[data-theme="onyx"] {
         background-color: #333;
         color: white;
+      }
+      .splash-screen[data-theme="lumen"] {
+        background-color: #f2f3f5;
+        color: #3e4147;
+      }
+      .splash-screen[data-theme="hearth"] {
+        background-color: #1d1814;
+        color: #d4cdc6;
       }
       .splash-screen > * {
         max-width: 80%;
@@ -98,27 +106,27 @@
         'use strict';
 
         var theme = '';
-        var accent = '#ff4c4c';
 
         try {
           var themeSetting = localStorage.getItem('tw:theme');
         } catch (e) {
           // ignore
         }
-        if (themeSetting === 'light') {
-          theme = 'light';
-        } else if (themeSetting === 'dark') {
-          theme = 'dark';
+        if (themeSetting === 'light' || themeSetting === 'lumen') {
+          theme = 'lumen';
+        } else if (themeSetting === 'dark' || themeSetting === 'onyx' || themeSetting === 'midnight') {
+          theme = 'onyx';
+        } else if (themeSetting === 'hearth' || themeSetting === 'ember') {
+          theme = 'hearth';
         } else if (themeSetting) {
           try {
             var parsed = JSON.parse(themeSetting);
-            if (parsed.accent === 'purple') {
-              accent = '#855cd6';
-            } else if (parsed.accent === 'blue') {
-              accent = '#4c97ff';
-            }
-            if (parsed.gui === 'dark' || parsed.gui === 'light') {
-              theme = parsed.gui;
+            if (parsed.gui === 'dark' || parsed.gui === 'onyx' || parsed.gui === 'midnight') {
+              theme = 'onyx';
+            } else if (parsed.gui === 'light' || parsed.gui === 'lumen') {
+              theme = 'lumen';
+            } else if (parsed.gui === 'hearth' || parsed.gui === 'ember') {
+              theme = 'hearth';
             }
           } catch (e) {
             // ignore
@@ -126,19 +134,11 @@
         }
 
         if (!theme) {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'onyx' : 'lumen';
         }
 
         var splash = document.querySelector('.spash-waiting-for-js');
         splash.setAttribute('data-theme', theme);
-        if (theme !== 'dark') {
-          <% if (htmlWebpackPlugin.options.isEditor) { %>
-            splash.style.backgroundColor = accent;
-            splash.style.color = 'white';
-          <% } else { %>
-            splash.style.color = accent;
-          <% } %>
-        }
         splash.hidden = false;
 
         var splashErrorTitle = document.querySelector('.splash-error-title');

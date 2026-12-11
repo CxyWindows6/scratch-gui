@@ -40,10 +40,9 @@ can set a width for example or what it should do in a flex box (eg. grow).
 }
 
 .title-field:focus {
-    outline:none;
+    outline: 2px solid $focus-ring;
+    outline-offset: 1px;
     border: 1px solid $ui-transparent;
-    -webkit-box-shadow: 0 0 0 calc($space * .5) $ui-white-transparent-default;
-    box-shadow: 0 0 0 calc($space * .5) $ui-white-transparent-default;
     background-color: $ui-white;
     color: $text-primary;
 }

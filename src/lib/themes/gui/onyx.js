@@ -1,4 +1,5 @@
 const guiColors = {
+    /* CSS color-scheme keyword: only light/dark are valid; never rename with the gui key. */
     'color-scheme': 'dark',
 
     'ui-primary': '#111111',
@@ -16,8 +17,10 @@ const guiColors = {
     'ui-black-transparent': '#ffffff26',
 
     'text-primary': '#eeeeee',
+    'text-primary-transparent': '#eeeeeeb3',
 
     'menu-bar-background': '#333333',
+    'menu-bar-foreground': '#ffffff',
 
     'assets-background': '#111111',
 
@@ -25,8 +28,11 @@ const guiColors = {
 
     'popover-background': '#1e1e1e',
 
-    'badge-background': '#16202c',
-    'badge-border': '#203652',
+    'shadow': 'rgba(0,0,0,0.25)',
+    'focus-ring': 'var(--text-primary)',
+
+    'badge-background': '#1c1c1c',
+    'badge-border': '#3d3d3d',
 
     'fullscreen-background': '#111111',
     'fullscreen-accent': '#111111',

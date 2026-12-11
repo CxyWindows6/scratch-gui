@@ -36,7 +36,7 @@ const evaluateCSS = css => {
 const applyGuiColors = theme => {
     const doc = document.documentElement;
 
-    const defaultGuiColors = Theme.light.getGuiColors();
+    const defaultGuiColors = Theme.lumen.getGuiColors();
     for (const [name, value] of Object.entries(defaultGuiColors)) {
         doc.style.setProperty(`--${name}-default`, value);
     }

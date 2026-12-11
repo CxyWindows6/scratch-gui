@@ -797,7 +797,7 @@ Blocks.defaultOptions = {
 Blocks.defaultProps = {
     isVisible: true,
     options: Blocks.defaultOptions,
-    theme: Theme.light
+    theme: Theme.lumen
 };
 
 const mapStateToProps = state => ({

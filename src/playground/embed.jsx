@@ -63,7 +63,7 @@ render(<WrappedGUI
     onVmInit={onVmInit}
     onProjectLoaded={onProjectLoaded}
     routingStyle="none"
-    theme={Theme.light}
+    theme={Theme.lumen}
 />);
 
 if (urlParams.has('addons')) {

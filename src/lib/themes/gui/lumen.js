@@ -1,24 +1,25 @@
 const guiColors = {
+    /* CSS color-scheme keyword: only light/dark are valid; never rename with the gui key. */
     'color-scheme': 'light',
 
-    'ui-primary': 'hsla(215, 100%, 95%, 1)', /* #E5F0FF */
-    'ui-secondary': 'hsla(215, 75%, 95%, 1)', /* #E9F1FC */
-    'ui-tertiary': 'hsla(215, 50%, 90%, 1)', /* #D9E3F2 */
-    'ui-modal-overlay': 'var(--motion-primary-transparent)',
+    'ui-primary': 'hsla(220,6%,95%,1)',
+    'ui-secondary': 'hsla(220,6%,97%,1)',
+    'ui-tertiary': 'hsla(220,5%,90%,1)',
+    'ui-modal-overlay': 'hsla(220,6%,20%,0.45)',
     'ui-modal-background': 'hsla(0, 100%, 100%, 1)', /* #FFFFFF */
-    'ui-modal-foreground': 'hsla(225, 15%, 40%, 1)', /* #575E75 */
-    'ui-modal-header-background': 'var(--looks-secondary)',
-    'ui-modal-header-foreground': 'hsla(0, 100%, 100%, 1)', /* #FFFFFF */
+    'ui-modal-foreground': 'hsla(220,6%,32%,1)',
+    'ui-modal-header-background': 'var(--ui-secondary)',
+    'ui-modal-header-foreground': 'hsla(220,6%,25%,1)',
 
     'ui-white': 'hsla(0, 100%, 100%, 1)', /* #FFFFFF */
     'ui-white-dim': 'hsla(0, 100%, 100%, 0.75)', /* 25% transparent version of ui-white */
     'ui-white-transparent': 'hsla(0, 100%, 100%, 0.25)', /* 25% transparent version of ui-white */
     'ui-transparent': 'hsla(0, 100%, 100%, 0)', /* 25% transparent version of ui-white */
 
-    'ui-black-transparent': 'hsla(0, 0%, 0%, 0.15)', /* 15% transparent version of black */
+    'ui-black-transparent': 'hsla(220,6%,25%,0.14)',
 
-    'text-primary': 'hsla(225, 15%, 40%, 1)', /* #575E75 */
-    'text-primary-transparent': 'hsla(225, 15%, 40%, 0.75)',
+    'text-primary': 'hsla(220,6%,26%,1)',
+    'text-primary-transparent': 'hsla(220,6%,26%,0.82)',
 
     'motion-primary': 'hsla(215, 100%, 65%, 1)', /* #4C97FF */
     'motion-primary-transparent': 'hsla(215, 100%, 65%, 0.9)', /* 90% transparent version of motion-primary */
@@ -54,9 +55,9 @@ const guiColors = {
 
     'drop-highlight': 'hsla(215, 100%, 77%, 1)', /* lighter than motion-primary */
 
-    'menu-bar-background': 'var(--looks-secondary)',
+    'menu-bar-background': 'var(--ui-secondary)',
     'menu-bar-background-image': 'none',
-    'menu-bar-foreground': '#ffffff',
+    'menu-bar-foreground': 'hsla(220,6%,20%,1)',
 
     'assets-background': '#ffffff',
 
@@ -64,19 +65,20 @@ const guiColors = {
 
     'popover-background': '#ffffff',
 
-    'shadow': 'hsla(0, 0%, 0%, 0.15)',
+    'shadow': 'hsla(220,6%,25%,0.18)',
+    'focus-ring': 'var(--looks-secondary-dark)',
 
-    'badge-background': '#dbebff',
-    'badge-border': '#b9d6ff',
+    'badge-background': 'hsla(220,6%,94%,1)',
+    'badge-border': 'hsla(220,6%,80%,1)',
 
     'fullscreen-background': '#ffffff',
-    'fullscreen-accent': '#e8edf1',
+    'fullscreen-accent': 'hsla(220,6%,90%,1)',
 
     'page-background': '#ffffff',
     'page-foreground': '#000000',
 
-    'project-title-inactive': 'var(--ui-white-transparent)',
-    'project-title-hover': '#ffffff7f',
+    'project-title-inactive': 'hsla(220,6%,25%,0.08)',
+    'project-title-hover': 'hsla(220,6%,25%,0.16)',
 
     'link-color': '#2255dd',
 

@@ -5,8 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><%= htmlWebpackPlugin.options.title %></title>
     <style>
-      body[data-splash-theme="dark"] {
+      body[data-splash-theme="onyx"] {
         background: #111;
+      }
+      body[data-splash-theme="lumen"] {
+        background: #f2f3f5;
+      }
+      body[data-splash-theme="hearth"] {
+        background: #1d1814;
       }
 
       noscript {
@@ -28,15 +34,21 @@
         } catch (e) {
           // ignore
         }
-        if (themeSetting === 'light') {
-          theme = 'light';
-        } else if (themeSetting === 'dark') {
-          theme = 'dark';
+        if (themeSetting === 'light' || themeSetting === 'lumen') {
+          theme = 'lumen';
+        } else if (themeSetting === 'dark' || themeSetting === 'onyx' || themeSetting === 'midnight') {
+          theme = 'onyx';
+        } else if (themeSetting === 'hearth' || themeSetting === 'ember') {
+          theme = 'hearth';
         } else if (themeSetting) {
           try {
             var parsed = JSON.parse(themeSetting);
-            if (parsed.gui === 'dark' || parsed.gui === 'light') {
-              theme = parsed.gui;
+            if (parsed.gui === 'dark' || parsed.gui === 'onyx' || parsed.gui === 'midnight') {
+              theme = 'onyx';
+            } else if (parsed.gui === 'light' || parsed.gui === 'lumen') {
+              theme = 'lumen';
+            } else if (parsed.gui === 'hearth' || parsed.gui === 'ember') {
+              theme = 'hearth';
             }
           } catch (e) {
             // ignore
@@ -44,7 +56,7 @@
         }
 
         if (!theme) {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'onyx' : 'lumen';
         }
 
         document.body.setAttribute('data-splash-theme', theme);

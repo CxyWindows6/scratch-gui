@@ -23,7 +23,7 @@
 ## 当前 UI：React 原生控件与 themes
 
 - 当前 UI 使用现有 React 原生控件、react-tabs 标签页和 react-modal 弹窗；MDUI 包装层、bootstrap 与专属主题桥已移除。
-- 主题继续由 `scratch-gui/src/lib/themes/` 管理：light / dark / midnight / ember 四种 GUI 主题、预设及自定义 accent、积木主题与偏好持久化均保留。
+- 主题继续由 `scratch-gui/src/lib/themes/` 管理：lumen / onyx / hearth 三种 GUI 主题、预设及自定义 accent、积木主题与偏好持久化均保留。
 - `scratch-gui/docs/md3-*` 保留「弹窗体系 / 标签页 / 菜单栏 / 面板」改造的历史审计正文，索引在 `scratch-gui/docs/AGENTS.md`。这些审计与根层 `docs/MaterialDesign.md` 的 MDUI 约束仅作历史参考，其中的旧令牌脚本、覆盖率与缺陷计数均非现行门禁。
 
 ## 测试栈事实

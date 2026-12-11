@@ -8,10 +8,9 @@ import * as accentGray from './accent/gray';
 import * as accentOrange from './accent/orange';
 import {createCustomAccent, DEFAULT_CUSTOM_ACCENT_COLOR, normalizeAccentColor} from './accent/custom';
 
-import * as guiLight from './gui/light';
-import * as guiDark from './gui/dark';
-import * as guiMidnight from './gui/midnight';
-import * as guiEmber from './gui/ember';
+import * as guiLumen from './gui/lumen';
+import * as guiOnyx from './gui/onyx';
+import * as guiHearth from './gui/hearth';
 
 import * as blocksThree from './blocks/three';
 import * as blocksHighContrast from './blocks/high-contrast';
@@ -43,17 +42,15 @@ const ACCENT_SEED_COLORS = {
 };
 const ACCENT_DEFAULT = ACCENT_RED;
 
-const GUI_LIGHT = 'light';
-const GUI_DARK = 'dark';
-const GUI_MIDNIGHT = 'midnight';
-const GUI_EMBER = 'ember';
+const GUI_LUMEN = 'lumen';
+const GUI_ONYX = 'onyx';
+const GUI_HEARTH = 'hearth';
 const GUI_MAP = {
-    [GUI_LIGHT]: guiLight,
-    [GUI_DARK]: guiDark,
-    [GUI_MIDNIGHT]: guiMidnight,
-    [GUI_EMBER]: guiEmber
+    [GUI_LUMEN]: guiLumen,
+    [GUI_ONYX]: guiOnyx,
+    [GUI_HEARTH]: guiHearth
 };
-const GUI_DEFAULT = GUI_LIGHT;
+const GUI_DEFAULT = GUI_LUMEN;
 
 const BLOCKS_THREE = 'three';
 const BLOCKS_DARK = 'dark';
@@ -110,9 +107,8 @@ class Theme {
         this.blocks = Object.prototype.hasOwnProperty.call(BLOCKS_MAP, blocks) ? blocks : BLOCKS_DEFAULT;
     }
 
-    static light = new Theme(ACCENT_DEFAULT, GUI_LIGHT, BLOCKS_DEFAULT);
-    static dark = new Theme(ACCENT_DEFAULT, GUI_DARK, BLOCKS_DEFAULT);
-    static midnight = new Theme(ACCENT_DEFAULT, GUI_MIDNIGHT, BLOCKS_DEFAULT);
+    static lumen = new Theme(ACCENT_DEFAULT, GUI_LUMEN, BLOCKS_DEFAULT);
+    static onyx = new Theme(ACCENT_DEFAULT, GUI_ONYX, BLOCKS_DEFAULT);
     static highContrast = new Theme(ACCENT_DEFAULT, GUI_DEFAULT, BLOCKS_HIGH_CONTRAST);
 
     set (what, to) {
@@ -142,7 +138,7 @@ class Theme {
             {},
             this.getAccentColors().guiColors,
             GUI_MAP[this.gui].guiColors,
-            guiLight.guiColors
+            guiLumen.guiColors
         );
     }
 
@@ -195,10 +191,9 @@ export {
     ACCENT_SEED_COLORS,
     ACCENT_MAP,
 
-    GUI_LIGHT,
-    GUI_DARK,
-    GUI_MIDNIGHT,
-    GUI_EMBER,
+    GUI_LUMEN,
+    GUI_ONYX,
+    GUI_HEARTH,
     GUI_MAP,
 
     BLOCKS_THREE,

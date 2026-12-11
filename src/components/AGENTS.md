@@ -4,7 +4,7 @@
 
 ## 阅读顺序
 1. `scratch-gui/docs/ProjectOverview.md` — 当前 UI 使用 React 原生控件、react-tabs 与 react-modal；MDUI 包装层与专属主题桥已移除。
-2. `scratch-gui/src/lib/themes/` — 保留 light / dark / midnight / ember 四种 GUI 主题、预设及自定义 accent、积木主题与偏好持久化。
+2. `scratch-gui/src/lib/themes/` — 保留 lumen / onyx / hearth 三种 GUI 主题、预设及自定义 accent、积木主题与偏好持久化。
 3. `scratch-gui/docs/AGENTS.md` — 对应组件的 md3 审计索引；这些审计、根层 `docs/MaterialDesign.md` 的 MDUI 规则仅供回溯历史，非现行组件契约或门禁。
 
 ## 验证

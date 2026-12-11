@@ -18,7 +18,7 @@ $ui-transparent: var(--ui-transparent);
 $ui-black-transparent: var(--ui-black-transparent);
 
 $text-primary: var(--text-primary);
-$text-primary-transparent: var(--ui-text-primary-transparent);
+$text-primary-transparent: var(--text-primary-transparent);
 
 $motion-primary: var(--motion-primary);
 $motion-tertiary: var(--motion-tertiary);
@@ -78,3 +78,4 @@ $project-title-inactive: var(--project-title-inactive);
 $project-title-hover: var(--project-title-hover);
 
 $link-color: var(--link-color);
+$focus-ring: var(--focus-ring);

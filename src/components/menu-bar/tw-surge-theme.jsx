@@ -7,7 +7,7 @@ import {connect} from 'react-redux';
 import check from './check.svg';
 import dropdownCaret from './dropdown-caret.svg';
 import {MenuItem, Submenu} from '../menu/menu.jsx';
-import {GUI_DARK, GUI_EMBER, GUI_LIGHT, GUI_MIDNIGHT, Theme} from '../../lib/themes/index.js';
+import {GUI_HEARTH, GUI_LUMEN, GUI_ONYX, Theme} from '../../lib/themes/index.js';
 import {closeGuiThemeMenu, closeSettingsMenu, guiThemeMenuOpen, openGuiThemeMenu}
     from '../../reducers/menus';
 import {setTheme} from '../../reducers/theme';
@@ -17,19 +17,15 @@ import styles from './settings-menu.css';
 
 import lightIcon from './tw-sun.svg';
 import darkIcon from './tw-moon.svg';
-import midnightIcon from './tw-midnight.svg';
 import eveningIcon from './tw-evening.svg';
 
 const options = defineMessages({
-    [GUI_LIGHT]: {defaultMessage: 'Light', description: 'Name of the light GUI theme.', id: 'tw.guiTheme.light'},
-    [GUI_DARK]: {defaultMessage: 'Dark', description: 'Name of the dark GUI theme.', id: 'tw.guiTheme.dark'},
-    [GUI_MIDNIGHT]: {
-        defaultMessage: 'Midnight', description: 'Name of the midnight GUI theme.', id: 'tw.guiTheme.midnight'
-    },
-    [GUI_EMBER]: {defaultMessage: 'Evening', description: 'Name of the evening GUI theme.', id: 'tw.guiTheme.ember'}
+    [GUI_LUMEN]: {defaultMessage: 'Lumen', description: 'Name of the lumen GUI theme.', id: 'tw.guiTheme.lumen'},
+    [GUI_ONYX]: {defaultMessage: 'Onyx', description: 'Name of the onyx GUI theme.', id: 'tw.guiTheme.onyx'},
+    [GUI_HEARTH]: {defaultMessage: 'Hearth', description: 'Name of the hearth GUI theme.', id: 'tw.guiTheme.hearth'}
 });
 
-const icons = {[GUI_LIGHT]: lightIcon, [GUI_DARK]: darkIcon, [GUI_MIDNIGHT]: midnightIcon, [GUI_EMBER]: eveningIcon};
+const icons = {[GUI_LUMEN]: lightIcon, [GUI_ONYX]: darkIcon, [GUI_HEARTH]: eveningIcon};
 
 const ThemeIcon = ({id}) => (<img
     src={icons[id]}
@@ -72,7 +68,7 @@ const SurgeThemeMenu = ({isOpen, isRtl, onChangeTheme, onCloseMenu, onOpenMenu, 
             <span className={styles.submenuLabel}>
                 <FormattedMessage
                     defaultMessage="Theme"
-                    description="Label for menu to choose GUI theme, eg. light, dark, or midnight."
+                    description="Label for menu to choose GUI theme, eg. lumen, onyx, or hearth."
                     id="tw.menuBar.guiTheme"
                 />
             </span>
@@ -83,7 +79,7 @@ const SurgeThemeMenu = ({isOpen, isRtl, onChangeTheme, onCloseMenu, onOpenMenu, 
             />
         </div>
         <Submenu place={isRtl ? 'left' : 'right'}>
-            {[GUI_LIGHT, GUI_DARK, GUI_MIDNIGHT, GUI_EMBER].map(id => (
+            {[GUI_LUMEN, GUI_ONYX, GUI_HEARTH].map(id => (
                 <GuiThemeMenuItem
                     key={id}
                     id={id}
