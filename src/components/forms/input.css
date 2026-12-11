@@ -14,11 +14,11 @@
     border-width: 1px;
     border-style: solid;
     border-color: $ui-black-transparent;
-    border-radius: 2rem;
+    border-radius: $radius-control;
 
     outline: none;
     cursor: text;
-    transition: 0.25s ease-out; /* @todo: standardize with var */
+    transition: border-color $duration-micro $ease-standard, box-shadow $duration-micro $ease-standard;
     box-shadow: none;
 
     /*
@@ -33,12 +33,13 @@
 }
 
 .input-form:hover {
-    border-color: $looks-secondary;
+    border-color: $text-primary-transparent;
 }
 
 .input-form:focus {
-    border-color: $looks-secondary;
-    box-shadow: 0 0 0 0.25rem $looks-transparent;
+    border-color: $focus-ring;
+    outline: 2px solid $focus-ring;
+    outline-offset: 0;
 }
 
 .input-small {

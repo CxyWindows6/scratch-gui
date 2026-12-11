@@ -328,6 +328,11 @@
         display: none;
     }
 
+    /* Touch targets stay >=44px in the narrow band. */
+    .menu-bar-item {
+        min-height: 2.75rem;
+    }
+
     .help-icon {
         margin-right: 0;
     }

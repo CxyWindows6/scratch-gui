@@ -21,6 +21,22 @@
     fill: $popover-background !important;
 }
 
+/* Reduced motion: kill transitions/animations globally (modal close is not
+   CSS-timed — react-modal closeTimeoutMS is unset — so no exclusion needed;
+   loader block keyframes end on their visible natural state). */
+@media (prefers-reduced-motion: reduce) {
+    :global(*),
+    :global(*::before),
+    :global(*::after) {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 /* ScratchAdddons editor-dark-mode compatibility */
 :root {
     --editorDarkMode-primary: $looks-secondary;

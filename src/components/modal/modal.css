@@ -170,3 +170,11 @@ $sides: 20rem;
 [dir="rtl"] .help-button {
     padding-left: 0;
 }
+
+/* Narrow viewports: dialogs never exceed the visible width. Escalated
+   specificity so per-dialog .modal-content max-widths cannot win by order. */
+@media (max-width: 640px) {
+    .modal-overlay .modal-content {
+        max-width: calc(100vw - 32px);
+    }
+}

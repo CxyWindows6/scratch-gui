@@ -20,6 +20,25 @@ const ButtonComponent = ({
         onClick = function () {};
     }
 
+    // Native-button keyboard semantics for this span-based button:
+    // Enter activates on keydown, Space arms on keydown and activates on keyup.
+    const handleKeyDown = event => {
+        if (event.repeat || disabled) return;
+        if (event.key === ' ') {
+            event.preventDefault();
+        } else if (event.key === 'Enter') {
+            event.preventDefault();
+            onClick(event);
+        }
+    };
+    const handleKeyUp = event => {
+        if (disabled) return;
+        if (event.key === ' ') {
+            event.preventDefault();
+            onClick(event);
+        }
+    };
+
     const icon = iconSrc && (
         <img
             className={classNames(iconClassName, styles.icon)}
@@ -37,7 +56,12 @@ const ButtonComponent = ({
                 className
             )}
             role="button"
+            tabIndex={disabled ? -1 : 0}
             onClick={onClick}
+            // eslint-disable-next-line react/jsx-no-bind
+            onKeyDown={handleKeyDown}
+            // eslint-disable-next-line react/jsx-no-bind
+            onKeyUp={handleKeyUp}
             {...props}
         >
             {icon}

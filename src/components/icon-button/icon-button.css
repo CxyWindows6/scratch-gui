@@ -1,4 +1,5 @@
 @import "../../css/colors.css";
+@import "../../css/units.css";
 
 .container {
     display: flex;
@@ -7,8 +8,13 @@
     cursor: pointer;
     font-size: 0.75rem;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    color: $looks-secondary;
-    border-radius: 0.5rem;
+    color: $text-primary;
+    border-radius: $radius-panel;
+}
+
+.container:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 1px;
 }
 
 .container + .container {
@@ -26,5 +32,12 @@
 }
 
 .container:active {
-    background-color: $looks-light-transparent;
+    background-color: $ui-tertiary;
+}
+
+@media (max-width: 1100px) {
+    .container {
+        min-height: 44px;
+        justify-content: center;
+    }
 }

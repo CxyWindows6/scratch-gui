@@ -10,26 +10,50 @@ const IconButton = ({
     className,
     title,
     onClick
-}) => (
-    <div
-        className={classNames(
-            styles.container,
-            className,
-            disabled ? styles.disabled : null
-        )}
-        role="button"
-        onClick={disabled ? null : onClick}
-    >
-        <TWRenderRecoloredImage
-            className={styles.icon}
-            draggable={false}
-            src={img}
-        />
-        <div className={styles.title}>
-            {title}
+}) => {
+    // Native-button keyboard semantics (Enter on keydown, Space on keyup).
+    const handleKeyDown = event => {
+        if (event.repeat || disabled) return;
+        if (event.key === ' ') {
+            event.preventDefault();
+        } else if (event.key === 'Enter') {
+            event.preventDefault();
+            onClick(event);
+        }
+    };
+    const handleKeyUp = event => {
+        if (disabled) return;
+        if (event.key === ' ') {
+            event.preventDefault();
+            onClick(event);
+        }
+    };
+    return (
+        <div
+            className={classNames(
+                styles.container,
+                className,
+                disabled ? styles.disabled : null
+            )}
+            role="button"
+            tabIndex={disabled ? -1 : 0}
+            onClick={disabled ? null : onClick}
+            // eslint-disable-next-line react/jsx-no-bind
+            onKeyDown={handleKeyDown}
+            // eslint-disable-next-line react/jsx-no-bind
+            onKeyUp={handleKeyUp}
+        >
+            <TWRenderRecoloredImage
+                className={styles.icon}
+                draggable={false}
+                src={img}
+            />
+            <div className={styles.title}>
+                {title}
+            </div>
         </div>
-    </div>
-);
+    );
+};
 
 IconButton.propTypes = {
     className: PropTypes.string,

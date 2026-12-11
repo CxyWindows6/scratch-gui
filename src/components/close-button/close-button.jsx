@@ -9,44 +9,66 @@ import backIcon from '../../lib/assets/icon--back.svg';
 
 let closeIcons = {};
 
-const CloseButton = props => (
-    <div
-        aria-label="Close"
-        className={classNames(
-            styles.closeButton,
-            props.className,
-            {
-                [styles.small]: props.size === CloseButton.SIZE_SMALL,
-                [styles.large]: props.size === CloseButton.SIZE_LARGE,
-                [styles.orange]: props.color === CloseButton.COLOR_ORANGE
-            }
-        )}
-        role="button"
-        tabIndex="0"
-        onClick={props.onClick}
-    >
-        {props.buttonType === 'back' ?
-            <img
-                className={styles.backIcon}
-                src={backIcon}
-                draggable={false}
-            /> :
-            <img
-                className={classNames(
-                    styles.closeIcon,
-                    {
-                        [styles[props.color]]: (props.color !== CloseButton.COLOR_NEUTRAL)
-                    }
-                )}
-                src={(props.color && closeIcons[props.color]) ?
-                    closeIcons[props.color] :
-                    closeIcon
-                }
-                draggable={false}
-            />
+const CloseButton = props => {
+    // Native-button keyboard semantics (Enter on keydown, Space on keyup).
+    const handleKeyDown = event => {
+        if (event.repeat) return;
+        if (event.key === ' ') {
+            event.preventDefault();
+        } else if (event.key === 'Enter') {
+            event.preventDefault();
+            props.onClick(event);
         }
-    </div>
-);
+    };
+    const handleKeyUp = event => {
+        if (event.key === ' ') {
+            event.preventDefault();
+            props.onClick(event);
+        }
+    };
+    return (
+        <div
+            aria-label="Close"
+            className={classNames(
+                styles.closeButton,
+                props.className,
+                {
+                    [styles.small]: props.size === CloseButton.SIZE_SMALL,
+                    [styles.large]: props.size === CloseButton.SIZE_LARGE,
+                    [styles.orange]: props.color === CloseButton.COLOR_ORANGE
+                }
+            )}
+            role="button"
+            tabIndex="0"
+            onClick={props.onClick}
+            // eslint-disable-next-line react/jsx-no-bind
+            onKeyDown={handleKeyDown}
+            // eslint-disable-next-line react/jsx-no-bind
+            onKeyUp={handleKeyUp}
+        >
+            {props.buttonType === 'back' ?
+                <img
+                    className={styles.backIcon}
+                    src={backIcon}
+                    draggable={false}
+                /> :
+                <img
+                    className={classNames(
+                        styles.closeIcon,
+                        {
+                            [styles[props.color]]: (props.color !== CloseButton.COLOR_NEUTRAL)
+                        }
+                    )}
+                    src={(props.color && closeIcons[props.color]) ?
+                        closeIcons[props.color] :
+                        closeIcon
+                    }
+                    draggable={false}
+                />
+            }
+        </div>
+    );
+};
 
 CloseButton.SIZE_SMALL = 'small';
 CloseButton.SIZE_LARGE = 'large';
