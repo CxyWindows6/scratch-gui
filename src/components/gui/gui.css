@@ -79,7 +79,9 @@
     height: 80%;
     margin-bottom: 0;
 
-    border-radius: 1rem 1rem 0 0;
+    border-radius: $radius-panel $radius-panel 0 0;
+
+    transition: background-color $duration-micro $ease-standard, color $duration-micro $ease-standard;
     border: 1px solid $ui-black-transparent;
 
     padding: 0.125rem 1.25rem 0;
@@ -210,6 +212,7 @@
     display: flex;
     flex-direction: column;
     /* pad entire wrapper to the left and right; allow children to fill width */
+    /* keep at $space: .editor-wrapper's flex-basis calc is balanced against this padding (1024px minimum) */
     padding-left: $space;
     padding-right: $space;
 
@@ -222,7 +225,7 @@
     flex-grow: 1;
     flex-basis: 0;
 
-    padding-top: $space;
+    padding-top: $gap-lg;
     min-height: 0; /* this makes it work in Firefox */
 
     /*
@@ -241,9 +244,9 @@
     left: 0;
     right: 0;
     z-index: $z-index-extension-button;
-    background: $looks-secondary;
+    background: $ui-secondary;
 
-    border: 1px solid $looks-secondary;
+    border: 1px solid $ui-black-transparent;
     box-sizing: content-box; /* To match scratch-block vertical toolbox borders */
 }
 
@@ -312,7 +315,8 @@ $fade-out-distance: 15px;
     width: 100%;
     z-index: $z-index-alerts;
     position: absolute;
-    margin-top: 53px;
+    /* $menu-bar-height (48px) + 5px gap; was a literal 53px */
+    margin-top: calc($menu-bar-height + 0.3125rem);
     pointer-events: none;
 }
 
