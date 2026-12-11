@@ -30,6 +30,7 @@ const guiColors = {
     'popover-background': '#1e1e1e',
 
     'shadow': 'rgba(0,0,0,0.25)',
+    'shadow-drag': 'rgba(0,0,0,0.45)',
     'focus-ring': '#90c3f6',
 
     'badge-background': '#1c1c1c',

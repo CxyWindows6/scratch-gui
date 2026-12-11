@@ -31,8 +31,8 @@
     padding: 0.25rem;
     border: 2px solid $looks-secondary;
     background: $ui-white;
-    border-radius: 0.5rem;
+    border-radius: $radius-panel;
 
-    /* Use the same drop shadow as stage dragging */
-    box-shadow: 5px 5px 5px $shadow;
+    /* Drag elevation is stronger than chrome float shadow by design. */
+    box-shadow: 5px 5px 5px $shadow-drag;
 }

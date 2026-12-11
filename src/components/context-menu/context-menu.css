@@ -10,10 +10,10 @@
     text-align: left;
     background-color: $ui-white;
     border: 1px solid $ui-black-transparent;
-    border-radius: calc($space / 2);
-    box-shadow: 0px 0px 5px 1px $shadow;
+    border-radius: $radius-panel;
+    box-shadow: 0 4px 20px $shadow;
     pointer-events: none;
-    transition: opacity 0.2s ease;
+    transition: opacity $duration-micro $ease-standard;
     z-index: $z-index-context-menu;
 }
 
@@ -21,18 +21,27 @@
     padding: 8px 12px;
     white-space: nowrap;
     cursor: pointer;
-    transition: 0.1s ease;
+    transition: background-color $duration-micro $ease-standard, color $duration-micro $ease-standard;
 }
 
 .menu-item:hover {
-    background: $looks-secondary;
-    color: white;
+    background: $ui-tertiary;
+    color: $text-primary;
+    box-shadow: inset 3px 0 0 $looks-secondary;
 }
 
 .menu-item-bordered {
     border-top: 1px solid $ui-black-transparent;
 }
 
+/* Destructive items are identifiable at rest (darkened error text + bar),
+   not only while hovered. */
+.menu-item-danger {
+    color: $error-tertiary;
+    box-shadow: inset 3px 0 0 $error-primary;
+}
+
 .menu-item-danger:hover {
     background: $error-primary;
+    color: #141413;
 }

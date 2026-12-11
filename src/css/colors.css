@@ -43,6 +43,7 @@ $pen-transparent: var(--pen-transparent);
 $pen-tertiary: var(--pen-tertiary);
 
 $error-primary: var(--error-primary);
+$error-tertiary: var(--error-tertiary);
 $error-light: var(--error-light);
 $error-transparent: var(--error-transparent);
 
@@ -67,6 +68,7 @@ $fullscreen-accent: var(--fullscreen-accent);
 $popover-background: var(--popover-background);
 
 $shadow: var(--shadow);
+$shadow-drag: var(--shadow-drag);
 
 $badge-background: var(--badge-background);
 $badge-border: var(--badge-border);

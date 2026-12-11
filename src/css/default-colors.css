@@ -41,6 +41,7 @@ $pen-transparent-default: var(--pen-transparent-default);
 $pen-tertiary-default: var(--pen-tertiary-default);
 
 $error-primary-default: var(--error-primary-default);
+$error-tertiary-default: var(--error-tertiary-default);
 $error-light-default: var(--error-light-default);
 $error-transparent-default: var(--error-transparent-default);
 
@@ -61,6 +62,7 @@ $input-background-default: var(--input-background-default);
 $popover-background-default: var(--popover-background-default);
 
 $shadow-default: var(--shadow-default);
+$shadow-drag-default: var(--shadow-drag-default);
 
 $badge-background-default: var(--badge-background-default);
 $badge-border-default: var(--badge-border-default);

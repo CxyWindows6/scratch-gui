@@ -4,18 +4,25 @@
 
 .blocks {
     height: 100%;
+    position: relative;
 }
 
-.drag-over:after {
+/* Always-rendered wash whose opacity actually transitions on drag-over. */
+.blocks:after {
     content: '';
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    opacity: 0.75;
+    opacity: 0;
+    pointer-events: none;
     background-color: $drop-highlight;
-    transition: all 0.25s ease;
+    transition: opacity $duration-micro $ease-standard;
+}
+
+.drag-over:after {
+    opacity: 0.75;
 }
 
 .blocks :global(.injectionDiv){
@@ -25,15 +32,15 @@
     bottom: 0;
     left: 0;
     border: 1px solid $ui-black-transparent;
-    border-top-right-radius: $space;
-    border-bottom-right-radius: $space;
+    border-top-right-radius: $radius-panel;
+    border-bottom-right-radius: $radius-panel;
 }
 
 [dir="rtl"] .blocks :global(.injectionDiv) {
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
-    border-top-left-radius: $space;
-    border-bottom-left-radius: $space;
+    border-top-left-radius: $radius-panel;
+    border-bottom-left-radius: $radius-panel;
 }
 
 .blocks :global(.blocklyMainBackground) {
