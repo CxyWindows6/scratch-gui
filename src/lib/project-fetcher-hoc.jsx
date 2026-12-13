@@ -19,6 +19,7 @@ import {
     activateTab,
     BLOCKS_TAB_INDEX
 } from '../reducers/editor-tab';
+import {clearInitialTab} from '../reducers/workspace-page';
 
 import log from './log';
 import storage from './storage';
@@ -99,7 +100,12 @@ const ProjectFetcherHOC = function (WrappedComponent) {
                 this.props.onProjectUnchanged();
             }
             if (this.props.isShowingProject && (prevProps.isLoadingProject || prevProps.isCreatingNew)) {
-                this.props.onActivateTab(BLOCKS_TAB_INDEX);
+                const tab = this.props.initialTab === null || typeof this.props.initialTab === 'undefined' ?
+                    BLOCKS_TAB_INDEX : this.props.initialTab;
+                this.props.onActivateTab(tab);
+                if (this.props.initialTab !== null && typeof this.props.initialTab !== 'undefined') {
+                    this.props.onClearInitialTab();
+                }
             }
         }
         fetchProject (projectId, loadingState) {
@@ -179,6 +185,8 @@ const ProjectFetcherHOC = function (WrappedComponent) {
                 setProjectId: setProjectIdProp,
                 /* eslint-enable no-unused-vars */
                 isFetchingWithId: isFetchingWithIdProp,
+                initialTab: _initialTabProp,
+                onClearInitialTab: _onClearInitialTabProp,
                 ...componentProps
             } = this.props;
             return (
@@ -195,12 +203,14 @@ const ProjectFetcherHOC = function (WrappedComponent) {
         intl: intlShape.isRequired,
         isCreatingNew: PropTypes.bool,
         isFetchingWithId: PropTypes.bool,
+        initialTab: PropTypes.number,
         isLoadingProject: PropTypes.bool,
         isShowingProject: PropTypes.bool,
         loadingState: PropTypes.oneOf(LoadingStates),
         onActivateTab: PropTypes.func,
         onError: PropTypes.func,
         onFetchedProjectData: PropTypes.func,
+        onClearInitialTab: PropTypes.func,
         onProjectUnchanged: PropTypes.func,
         projectHost: PropTypes.string,
         projectToken: PropTypes.string,
@@ -217,6 +227,7 @@ const ProjectFetcherHOC = function (WrappedComponent) {
     const mapStateToProps = state => ({
         isCreatingNew: getIsCreatingNew(state.scratchGui.projectState.loadingState),
         isFetchingWithId: getIsFetchingWithId(state.scratchGui.projectState.loadingState),
+        initialTab: state.scratchGui.workspacePage.initialTab,
         isLoadingProject: getIsLoading(state.scratchGui.projectState.loadingState),
         isShowingProject: getIsShowingProject(state.scratchGui.projectState.loadingState),
         loadingState: state.scratchGui.projectState.loadingState,
@@ -228,6 +239,7 @@ const ProjectFetcherHOC = function (WrappedComponent) {
         onError: error => dispatch(projectError(error)),
         onFetchedProjectData: (projectData, loadingState) =>
             dispatch(onFetchedProjectData(projectData, loadingState)),
+        onClearInitialTab: () => dispatch(clearInitialTab()),
         setProjectId: projectId => dispatch(setProjectId(projectId)),
         onProjectUnchanged: () => dispatch(setProjectUnchanged())
     });

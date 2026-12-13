@@ -1,10 +1,3 @@
-import {
-    STAGE_DISPLAY_SCALE_METADATA,
-    STAGE_SIZE_MODES,
-    STAGE_DISPLAY_SIZES,
-    FIXED_WIDTH
-} from '../lib/layout-constants';
-
 const maxScaleParam = typeof URLSearchParams !== 'undefined' && new URLSearchParams(location.search).get('scale');
 
 /**
@@ -12,8 +5,8 @@ const maxScaleParam = typeof URLSearchParams !== 'undefined' && new URLSearchPar
  * @property {int} height - the height to be used for the stage in the current situation.
  * @property {int} width - the width to be used for the stage in the current situation.
  * @property {number} scale - the scale factor from the stage's default size to its current size.
- * @property {int} heightDefault - the height of the stage in its default (large) size.
- * @property {int} widthDefault - the width of the stage in its default (large) size.
+ * @property {int} heightDefault - the height of the stage in its default size.
+ * @property {int} widthDefault - the width of the stage in its default size.
  */
 
 const STAGE_DIMENSION_DEFAULTS = {
@@ -23,68 +16,46 @@ const STAGE_DIMENSION_DEFAULTS = {
     fullScreenSpacingBorderAdjustment: 8,
     // referencing css/units.css,
     // menuHeightAdjustment = $stage-menu-height
-    menuHeightAdjustment: 44
+    menuHeightAdjustment: 44,
+    // 1px border on each side of the stage (stage.css box-sizing: content-box)
+    borderWidth: 2,
+    // Do not render more than 2x backing pixels even on higher DPR screens.
+    maxDevicePixelRatio: 2
 };
 
-/**
- * Resolve the current GUI and browser state to an actual stage size enum value.
- * @param {STAGE_SIZE_MODES} stageSizeMode - the state of the stage size toggle button.
- * @param {boolean} isUnconstrained - true if the window is large enough for the full stage at its full size.
- * @return {STAGE_DISPLAY_SIZES} - the stage size enum value we should use in this situation.
- */
-const resolveStageSize = (stageSizeMode, isUnconstrained) => {
-    if (stageSizeMode === STAGE_SIZE_MODES.full && !isUnconstrained) {
-        return STAGE_DISPLAY_SIZES.constrained;
-    }
-    return stageSizeMode;
-};
+const createStageDimensions = customStageSize => ({
+    heightDefault: customStageSize.height,
+    widthDefault: customStageSize.width,
+    height: 0,
+    width: 0,
+    scale: 0
+});
 
 /**
- * Retrieve info used to determine the actual stage size based on the current GUI and browser state.
- * @param {STAGE_DISPLAY_SIZES} stageSize - the current fully-resolved stage size.
+ * Compute the dimensions of the stage when it is presented outside of the
+ * editor (player, embed, browser fullscreen): fill the viewport height first,
+ * then clamp to the viewport width / optional `scale` URL parameter.
  * @param {{width: number, height: number}} customStageSize Custom stage size
- * @param {boolean} isFullScreen - true if full-screen mode is enabled.
- * @return {StageDimensions} - an object describing the dimensions of the stage.
+ * @returns {StageDimensions} - an object describing the dimensions of the stage.
  */
-const getStageDimensions = (stageSize, customStageSize, isFullScreen) => {
-    const stageDimensions = {
-        heightDefault: customStageSize.height,
-        widthDefault: customStageSize.width,
-        height: 0,
-        width: 0,
-        scale: 0
-    };
+const getFullScreenStageDimensions = customStageSize => {
+    const stageDimensions = createStageDimensions(customStageSize);
 
-    if (isFullScreen) {
-        stageDimensions.height = window.innerHeight -
-            STAGE_DIMENSION_DEFAULTS.menuHeightAdjustment -
-            STAGE_DIMENSION_DEFAULTS.fullScreenSpacingBorderAdjustment;
+    stageDimensions.height = window.innerHeight -
+        STAGE_DIMENSION_DEFAULTS.menuHeightAdjustment -
+        STAGE_DIMENSION_DEFAULTS.fullScreenSpacingBorderAdjustment;
 
-        stageDimensions.width = stageDimensions.height * (customStageSize.width / customStageSize.height);
+    stageDimensions.width = stageDimensions.height * (customStageSize.width / customStageSize.height);
 
-        const maxWidth = maxScaleParam ? (
-            Math.min(window.innerWidth, maxScaleParam * customStageSize.width)
-        ) : window.innerWidth;
-        if (stageDimensions.width > maxWidth) {
-            stageDimensions.width = maxWidth;
-            stageDimensions.height = stageDimensions.width * (customStageSize.height / customStageSize.width);
-        }
-
-        stageDimensions.scale = stageDimensions.width / stageDimensions.widthDefault;
-    } else {
-        const metadata = STAGE_DISPLAY_SCALE_METADATA[stageSize];
-        if (metadata.width) {
-            // Uses a fixed width.
-            stageDimensions.width = metadata.width;
-            stageDimensions.scale = stageDimensions.width / stageDimensions.widthDefault;
-            stageDimensions.height = stageDimensions.scale * stageDimensions.heightDefault;
-        } else {
-            // Uses a width relative to the current size.
-            stageDimensions.scale = metadata.scale;
-            stageDimensions.height = stageDimensions.scale * stageDimensions.heightDefault;
-            stageDimensions.width = stageDimensions.scale * stageDimensions.widthDefault;
-        }
+    const maxWidth = maxScaleParam ? (
+        Math.min(window.innerWidth, maxScaleParam * customStageSize.width)
+    ) : window.innerWidth;
+    if (stageDimensions.width > maxWidth) {
+        stageDimensions.width = maxWidth;
+        stageDimensions.height = stageDimensions.width * (customStageSize.height / customStageSize.width);
     }
+
+    stageDimensions.scale = stageDimensions.width / stageDimensions.widthDefault;
 
     // Round off dimensions to prevent resampling/blurriness
     stageDimensions.height = Math.round(stageDimensions.height);
@@ -94,15 +65,25 @@ const getStageDimensions = (stageSize, customStageSize, isFullScreen) => {
 };
 
 /**
- * @param {STAGE_DISPLAY_SIZES} stageSize - the current fully-resolved stage size.
- * @returns {number} Minimum width to display the stage area of the screen at. May be wider than the stage's actual size
+ * Compute the dimensions of the fluid stage inside the editor.
+ * The stage fills the available column width and keeps the project's aspect
+ * ratio; the caller passes the column width measured from the DOM so the
+ * renderer and the monitor overlay always agree with CSS layout.
+ * @param {number} availableWidth - width available to the stage, in CSS pixels.
+ * @param {{width: number, height: number}} customStageSize Custom stage size
+ * @returns {StageDimensions} - an object describing the dimensions of the stage.
  */
-const getMinWidth = stageSize => {
-    const metadata = STAGE_DISPLAY_SCALE_METADATA[stageSize];
-    if (metadata.width) {
-        return metadata.width;
-    }
-    return FIXED_WIDTH * metadata.scale;
+const getFluidStageDimensions = (availableWidth, customStageSize) => {
+    const stageDimensions = createStageDimensions(customStageSize);
+
+    // The stage element is content-box with a 1px border on each side, so
+    // remove the borders from the measured column width.
+    const width = Math.max(0, Math.floor((availableWidth || 0) - STAGE_DIMENSION_DEFAULTS.borderWidth));
+    stageDimensions.width = width;
+    stageDimensions.height = Math.round(width * (customStageSize.height / customStageSize.width));
+    stageDimensions.scale = customStageSize.width ? stageDimensions.width / customStageSize.width : 0;
+
+    return stageDimensions;
 };
 
 /**
@@ -126,9 +107,28 @@ const stageSizeToTransform = ({width, height, widthDefault, heightDefault}) => {
     return {transform: `scale(${scaleX},${scaleY})`};
 };
 
+/**
+ * scratch-render's resize() multiplies the requested size by
+ * window.devicePixelRatio. Passing a size pre-adjusted by
+ * min(dpr, 2) / dpr caps the canvas backing store at 2x while keeping the
+ * same CSS layout size. At the common DPR 1/2 values this is a no-op.
+ * @param {number} width - CSS width in pixels.
+ * @param {number} height - CSS height in pixels.
+ * @returns {{width: number, height: number}} size to pass to renderer.resize()
+ */
+const getRendererResizeDimensions = (width, height) => {
+    const pixelRatio = window.devicePixelRatio || 1;
+    const cappedPixelRatio = Math.min(pixelRatio, STAGE_DIMENSION_DEFAULTS.maxDevicePixelRatio);
+    const adjustment = cappedPixelRatio / pixelRatio;
+    return {
+        width: width * adjustment,
+        height: height * adjustment
+    };
+};
+
 export {
-    getStageDimensions,
-    getMinWidth,
-    resolveStageSize,
+    getFluidStageDimensions,
+    getFullScreenStageDimensions,
+    getRendererResizeDimensions,
     stageSizeToTransform
 };

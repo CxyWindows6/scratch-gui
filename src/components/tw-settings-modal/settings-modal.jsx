@@ -432,6 +432,95 @@ Header.propTypes = {
     children: PropTypes.node
 };
 
+const SettingsModalBody = props => (
+    <Box className={styles.body}>
+        <Header>
+            <FormattedMessage
+                defaultMessage="Featured"
+                description="Settings modal section"
+                id="tw.settingsModal.featured"
+            />
+        </Header>
+        <CustomFPS
+            framerate={props.framerate}
+            onChange={props.onFramerateChange}
+            onCustomizeFramerate={props.onCustomizeFramerate}
+        />
+        <Interpolation
+            value={props.interpolation}
+            onChange={props.onInterpolationChange}
+        />
+        <HighQualityPen
+            value={props.highQualityPen}
+            onChange={props.onHighQualityPenChange}
+        />
+        <WarpTimer
+            value={props.warpTimer}
+            onChange={props.onWarpTimerChange}
+        />
+        <Header>
+            <FormattedMessage
+                defaultMessage="Remove Limits"
+                description="Settings modal section"
+                id="tw.settingsModal.removeLimits"
+            />
+        </Header>
+        <InfiniteClones
+            value={props.infiniteClones}
+            onChange={props.onInfiniteClonesChange}
+        />
+        <RemoveFencing
+            value={props.removeFencing}
+            onChange={props.onRemoveFencingChange}
+        />
+        <RemoveMiscLimits
+            value={props.removeLimits}
+            onChange={props.onRemoveLimitsChange}
+        />
+        <Header>
+            <FormattedMessage
+                defaultMessage="Danger Zone"
+                description="Settings modal section"
+                id="tw.settingsModal.dangerZone"
+            />
+        </Header>
+        {!props.isEmbedded && (
+            <CustomStageSize
+                {...props}
+            />
+        )}
+        <DisableCompiler
+            value={props.disableCompiler}
+            onChange={props.onDisableCompilerChange}
+        />
+        {!props.isEmbedded && (
+            <StoreProjectOptions
+                {...props}
+            />
+        )}
+    </Box>
+);
+SettingsModalBody.propTypes = {
+    framerate: PropTypes.number,
+    onFramerateChange: PropTypes.func,
+    onCustomizeFramerate: PropTypes.func,
+    interpolation: PropTypes.bool,
+    onInterpolationChange: PropTypes.func,
+    highQualityPen: PropTypes.bool,
+    onHighQualityPenChange: PropTypes.func,
+    warpTimer: PropTypes.bool,
+    onWarpTimerChange: PropTypes.func,
+    infiniteClones: PropTypes.bool,
+    onInfiniteClonesChange: PropTypes.func,
+    removeFencing: PropTypes.bool,
+    onRemoveFencingChange: PropTypes.func,
+    removeLimits: PropTypes.bool,
+    onRemoveLimitsChange: PropTypes.func,
+    disableCompiler: PropTypes.bool,
+    onDisableCompilerChange: PropTypes.func,
+    isEmbedded: PropTypes.bool
+};
+
 const SettingsModalComponent = props => (
     <Modal
         className={styles.modalContent}
@@ -439,72 +528,7 @@ const SettingsModalComponent = props => (
         contentLabel={props.intl.formatMessage(messages.title)}
         id="settingsModal"
     >
-        <Box className={styles.body}>
-            <Header>
-                <FormattedMessage
-                    defaultMessage="Featured"
-                    description="Settings modal section"
-                    id="tw.settingsModal.featured"
-                />
-            </Header>
-            <CustomFPS
-                framerate={props.framerate}
-                onChange={props.onFramerateChange}
-                onCustomizeFramerate={props.onCustomizeFramerate}
-            />
-            <Interpolation
-                value={props.interpolation}
-                onChange={props.onInterpolationChange}
-            />
-            <HighQualityPen
-                value={props.highQualityPen}
-                onChange={props.onHighQualityPenChange}
-            />
-            <WarpTimer
-                value={props.warpTimer}
-                onChange={props.onWarpTimerChange}
-            />
-            <Header>
-                <FormattedMessage
-                    defaultMessage="Remove Limits"
-                    description="Settings modal section"
-                    id="tw.settingsModal.removeLimits"
-                />
-            </Header>
-            <InfiniteClones
-                value={props.infiniteClones}
-                onChange={props.onInfiniteClonesChange}
-            />
-            <RemoveFencing
-                value={props.removeFencing}
-                onChange={props.onRemoveFencingChange}
-            />
-            <RemoveMiscLimits
-                value={props.removeLimits}
-                onChange={props.onRemoveLimitsChange}
-            />
-            <Header>
-                <FormattedMessage
-                    defaultMessage="Danger Zone"
-                    description="Settings modal section"
-                    id="tw.settingsModal.dangerZone"
-                />
-            </Header>
-            {!props.isEmbedded && (
-                <CustomStageSize
-                    {...props}
-                />
-            )}
-            <DisableCompiler
-                value={props.disableCompiler}
-                onChange={props.onDisableCompilerChange}
-            />
-            {!props.isEmbedded && (
-                <StoreProjectOptions
-                    {...props}
-                />
-            )}
-        </Box>
+        <SettingsModalBody {...props} />
     </Modal>
 );
 
@@ -531,4 +555,7 @@ SettingsModalComponent.propTypes = {
     onDisableCompilerChange: PropTypes.func
 };
 
+export {
+    SettingsModalBody
+};
 export default injectIntl(SettingsModalComponent);

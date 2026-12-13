@@ -1,21 +1,15 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import {defineMessages, injectIntl, intlShape} from 'react-intl';
+import {defineMessages, FormattedMessage, injectIntl, intlShape} from 'react-intl';
 
 import Box from '../box/box.jsx';
 import SpriteInfo from '../../containers/sprite-info.jsx';
 import SpriteList from './sprite-list.jsx';
-import ActionMenu from '../action-menu/action-menu.jsx';
+import AddAssetButton from './add-asset-button.jsx';
 import {STAGE_DISPLAY_SIZES} from '../../lib/layout-constants';
 import {isRtl} from '@turbowarp/scratch-l10n';
 
 import styles from './sprite-selector.css';
-
-import fileUploadIcon from '../action-menu/icon--file-upload.svg';
-import paintIcon from '../action-menu/icon--paint.svg';
-import spriteIcon from '../action-menu/icon--sprite.svg';
-import surpriseIcon from '../action-menu/icon--surprise.svg';
-import searchIcon from '../action-menu/icon--search.svg';
 
 const messages = defineMessages({
     addSpriteFromLibrary: {
@@ -37,11 +31,35 @@ const messages = defineMessages({
         id: 'gui.spriteSelector.addSpriteFromFile',
         description: 'Button to add a sprite in the target pane from file',
         defaultMessage: 'Upload Sprite'
+    },
+    addBackdropFromLibrary: {
+        id: 'gui.spriteSelector.addBackdropFromLibrary',
+        description: 'Button to add a backdrop in the target pane from library',
+        defaultMessage: 'Choose a Backdrop'
+    },
+    addBackdropFromPaint: {
+        id: 'gui.stageSelector.addBackdropFromPaint',
+        description: 'Button to add a backdrop in the target pane from paint',
+        defaultMessage: 'Paint'
+    },
+    addBackdropFromSurprise: {
+        id: 'gui.stageSelector.addBackdropFromSurprise',
+        description: 'Button to add a random backdrop in the target pane',
+        defaultMessage: 'Surprise'
+    },
+    addBackdropFromFile: {
+        id: 'gui.stageSelector.addBackdropFromFile',
+        description: 'Button to add a backdrop in the target pane from file',
+        defaultMessage: 'Upload Backdrop'
     }
 });
 
+const spriteFileAccept = '.svg, .png, .bmp, .jpg, .jpeg, .jfif, .webp, .sprite2, .sprite3, .gif';
+const backdropFileAccept = '.svg, .png, .bmp, .jpg, .jpeg, .jfif, .webp, .gif';
+
 const SpriteSelectorComponent = function (props) {
     const {
+        backdropFileInput,
         editingTarget,
         hoveredTarget,
         intl,
@@ -52,19 +70,25 @@ const SpriteSelectorComponent = function (props) {
         onChangeSpriteVisibility,
         onChangeSpriteX,
         onChangeSpriteY,
+        onBackdropFileUpload,
+        onBackdropFileUploadClick,
         onDrop,
         onDeleteSprite,
         onDuplicateSprite,
+        onEmptyBackdropClick,
         onExportSprite,
         onFileUploadClick,
+        onNewBackdropClick,
         onNewSpriteClick,
         onPaintSpriteClick,
         onSelectSprite,
         onSpriteUpload,
+        onSurpriseBackdropClick,
         onSurpriseSpriteClick,
         raised,
         selectedId,
         spriteFileInput,
+        spriteInfoRef,
         sprites,
         stageSize,
         ...componentProps
@@ -75,6 +99,79 @@ const SpriteSelectorComponent = function (props) {
         selectedSprite = {};
         spriteInfoDisabled = true;
     }
+
+    const menuPlace = isRtl(intl.locale) ? 'right' : 'left';
+    const spriteMenuItems = [
+        {
+            key: 'library',
+            label: intl.formatMessage(messages.addSpriteFromLibrary),
+            handleClick: onNewSpriteClick
+        },
+        {
+            key: 'paint',
+            label: intl.formatMessage(messages.addSpriteFromPaint),
+            handleClick: onPaintSpriteClick
+        },
+        {
+            key: 'surprise',
+            label: intl.formatMessage(messages.addSpriteFromSurprise),
+            handleClick: onSurpriseSpriteClick
+        },
+        {
+            key: 'file',
+            label: intl.formatMessage(messages.addSpriteFromFile),
+            handleClick: onFileUploadClick
+        }
+    ];
+    const backdropMenuItems = [
+        {
+            key: 'library',
+            label: intl.formatMessage(messages.addBackdropFromLibrary),
+            handleClick: onNewBackdropClick
+        },
+        {
+            key: 'paint',
+            label: intl.formatMessage(messages.addBackdropFromPaint),
+            handleClick: onEmptyBackdropClick
+        },
+        {
+            key: 'surprise',
+            label: intl.formatMessage(messages.addBackdropFromSurprise),
+            handleClick: onSurpriseBackdropClick
+        },
+        {
+            key: 'file',
+            label: intl.formatMessage(messages.addBackdropFromFile),
+            handleClick: onBackdropFileUploadClick
+        }
+    ];
+    const headerActions = (
+        <React.Fragment>
+            <AddAssetButton
+                label={(
+                    <FormattedMessage
+                        defaultMessage="Sprite"
+                        description="Sprite info label"
+                        id="gui.SpriteInfo.sprite"
+                    />
+                )}
+                menuItems={spriteMenuItems}
+                menuPlace={menuPlace}
+                title={intl.formatMessage(messages.addSpriteFromLibrary)}
+            />
+            <AddAssetButton
+                label={intl.formatMessage({
+                    id: 'gui.stageSelector.backdrops',
+                    defaultMessage: 'Backdrops',
+                    description: 'Label for the backdrops in the stage selector'
+                })}
+                menuItems={backdropMenuItems}
+                menuPlace={menuPlace}
+                title={intl.formatMessage(messages.addBackdropFromLibrary)}
+            />
+        </React.Fragment>
+    );
+
     return (
         <Box
             className={styles.spriteSelector}
@@ -82,8 +179,10 @@ const SpriteSelectorComponent = function (props) {
         >
 
             <SpriteInfo
+                componentRef={spriteInfoRef}
                 direction={selectedSprite.direction}
                 disabled={spriteInfoDisabled}
+                headerActions={headerActions}
                 name={selectedSprite.name}
                 rotationStyle={selectedSprite.rotationStyle}
                 size={selectedSprite.size}
@@ -112,41 +211,28 @@ const SpriteSelectorComponent = function (props) {
                 onExportSprite={onExportSprite}
                 onSelectSprite={onSelectSprite}
             />
-            <ActionMenu
-                className={styles.addButton}
-                img={spriteIcon}
-                moreButtons={[
-                    {
-                        title: intl.formatMessage(messages.addSpriteFromFile),
-                        img: fileUploadIcon,
-                        onClick: onFileUploadClick,
-                        fileAccept: '.svg, .png, .bmp, .jpg, .jpeg, .jfif, .webp, .sprite2, .sprite3, .gif',
-                        fileChange: onSpriteUpload,
-                        fileInput: spriteFileInput,
-                        fileMultiple: true
-                    }, {
-                        title: intl.formatMessage(messages.addSpriteFromSurprise),
-                        img: surpriseIcon,
-                        onClick: onSurpriseSpriteClick // TODO need real function for this
-                    }, {
-                        title: intl.formatMessage(messages.addSpriteFromPaint),
-                        img: paintIcon,
-                        onClick: onPaintSpriteClick // TODO need real function for this
-                    }, {
-                        title: intl.formatMessage(messages.addSpriteFromLibrary),
-                        img: searchIcon,
-                        onClick: onNewSpriteClick
-                    }
-                ]}
-                title={intl.formatMessage(messages.addSpriteFromLibrary)}
-                tooltipPlace={isRtl(intl.locale) ? 'right' : 'left'}
-                onClick={onNewSpriteClick}
+            <input
+                accept={spriteFileAccept}
+                className={styles.fileInput}
+                multiple
+                ref={spriteFileInput}
+                type="file"
+                onChange={onSpriteUpload}
+            />
+            <input
+                accept={backdropFileAccept}
+                className={styles.fileInput}
+                multiple
+                ref={backdropFileInput}
+                type="file"
+                onChange={onBackdropFileUpload}
             />
         </Box>
     );
 };
 
 SpriteSelectorComponent.propTypes = {
+    backdropFileInput: PropTypes.func,
     editingTarget: PropTypes.string,
     hoveredTarget: PropTypes.shape({
         hoveredSprite: PropTypes.string,
@@ -160,8 +246,12 @@ SpriteSelectorComponent.propTypes = {
     onChangeSpriteVisibility: PropTypes.func,
     onChangeSpriteX: PropTypes.func,
     onChangeSpriteY: PropTypes.func,
+    onBackdropFileUpload: PropTypes.func,
+    onBackdropFileUploadClick: PropTypes.func,
     onDeleteSprite: PropTypes.func,
     onDrop: PropTypes.func,
+    onEmptyBackdropClick: PropTypes.func,
+    onNewBackdropClick: PropTypes.func,
     onDuplicateSprite: PropTypes.func,
     onExportSprite: PropTypes.func,
     onFileUploadClick: PropTypes.func,
@@ -169,10 +259,12 @@ SpriteSelectorComponent.propTypes = {
     onPaintSpriteClick: PropTypes.func,
     onSelectSprite: PropTypes.func,
     onSpriteUpload: PropTypes.func,
+    onSurpriseBackdropClick: PropTypes.func,
     onSurpriseSpriteClick: PropTypes.func,
     raised: PropTypes.bool,
     selectedId: PropTypes.string,
     spriteFileInput: PropTypes.func,
+    spriteInfoRef: PropTypes.func,
     sprites: PropTypes.shape({
         id: PropTypes.shape({
             costume: PropTypes.shape({

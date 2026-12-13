@@ -10,36 +10,25 @@ import TargetHighlight from '../../containers/target-highlight.jsx';
 import GreenFlagOverlay from '../../containers/green-flag-overlay.jsx';
 import Question from '../../containers/question.jsx';
 import MicIndicator from '../mic-indicator/mic-indicator.jsx';
-import {STAGE_DISPLAY_SIZES} from '../../lib/layout-constants.js';
-import {getStageDimensions, getMinWidth} from '../../lib/screen-utils.js';
 import styles from './stage.css';
 
 const StageComponent = props => {
     const {
         canvas,
-        customStageSize,
         dragRef,
         isColorPicking,
         isFullScreen,
-        isPlayerOnly,
         isStarted,
-        isRtl,
         colorInfo,
         micIndicator,
         question,
-        stageSize,
+        stageDimensions,
         useEditorDragStyle,
         onDeactivateColorPicker,
         onDoubleClick,
         onQuestionAnswered,
         ...boxProps
     } = props;
-
-    const stageDimensions = getStageDimensions(stageSize, customStageSize, isFullScreen);
-    const minWidth = getMinWidth(stageSize);
-    const transformStyle = stageDimensions.width < minWidth && !isFullScreen ? {
-        transform: `translateX(${(minWidth - stageDimensions.width) / (isRtl ? -2 : 2)}px)`
-    } : {};
 
     return (
         <React.Fragment>
@@ -48,10 +37,6 @@ const StageComponent = props => {
                     styles.stageWrapper,
                     {[styles.withColorPicker]: !isFullScreen && isColorPicking})}
                 onDoubleClick={onDoubleClick}
-                style={isPlayerOnly ? null : {
-                    // add 2 because a 1px border is shown around each side of the stage
-                    minWidth: `${minWidth + 2}px`
-                }}
             >
                 <Box
                     className={classNames(
@@ -60,8 +45,7 @@ const StageComponent = props => {
                     )}
                     style={{
                         height: stageDimensions.height,
-                        width: stageDimensions.width,
-                        ...transformStyle
+                        width: stageDimensions.width
                     }}
                 >
                     <DOMElementRenderer
@@ -99,7 +83,6 @@ const StageComponent = props => {
                         styles.stageOverlays,
                         {[styles.fullScreen]: isFullScreen}
                     )}
-                    style={transformStyle}
                 >
                     <div
                         className={styles.stageBottomWrapper}
@@ -151,24 +134,24 @@ const StageComponent = props => {
 };
 StageComponent.propTypes = {
     canvas: PropTypes.instanceOf(Element).isRequired,
-    customStageSize: PropTypes.shape({
+    stageDimensions: PropTypes.shape({
         width: PropTypes.number,
-        height: PropTypes.number
-    }),
+        height: PropTypes.number,
+        widthDefault: PropTypes.number,
+        heightDefault: PropTypes.number,
+        scale: PropTypes.number
+    }).isRequired,
     overlay: PropTypes.instanceOf(Element).isRequired,
     colorInfo: Loupe.propTypes.colorInfo,
     dragRef: PropTypes.func,
     isColorPicking: PropTypes.bool,
     isFullScreen: PropTypes.bool.isRequired,
-    isPlayerOnly: PropTypes.bool,
-    isRtl: PropTypes.bool,
     isStarted: PropTypes.bool,
     micIndicator: PropTypes.bool,
     onDeactivateColorPicker: PropTypes.func,
     onDoubleClick: PropTypes.func,
     onQuestionAnswered: PropTypes.func,
     question: PropTypes.string,
-    stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired,
     useEditorDragStyle: PropTypes.bool
 };
 StageComponent.defaultProps = {

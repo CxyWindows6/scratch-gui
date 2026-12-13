@@ -3,12 +3,16 @@
 @import "../../css/z-index.css";
 
 .modal-overlay {
-    position: fixed;
+    position: absolute;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: $z-index-modal;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: $gap-lg;
     background-color: $ui-modal-overlay;
     color: $ui-modal-foreground;
 }
@@ -18,11 +22,14 @@
 }
 
 .modal-content {
-    margin: 100px auto;
+    margin: 0;
+    max-width: min(48rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
     outline: none;
-    border: 1px solid $ui-black-transparent;
     padding: 0;
     border-radius: $radius-modal;
+    background-color: $ui-modal-background;
+    box-shadow: 0 8px 24px $shadow;
     user-select: none;
 
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -35,12 +42,15 @@
     display: flex;
     height: 100%;
     width: 100%;
+    max-width: none;
+    max-height: none;
 
     overflow-y: auto;
     -webkit-overflow-scrolling: 'touch';
     user-select: none;
 
     background-color: $ui-secondary;
+    box-shadow: none;
 
     /* Default modal resets */
     margin: 0;
@@ -73,8 +83,7 @@ $sides: 20rem;
     /* Serif speaks: dialog titles are the modal's one title voice. */
     font-family: Georgia, "Times New Roman", "Songti SC", SimSun, serif;
     font-size: 1.25rem;
-    font-weight: normal;
-    border-bottom: 1px solid $ui-black-transparent;
+    font-weight: var(--font-weight-normal);
 }
 
 .header-item {
@@ -136,7 +145,7 @@ $sides: 20rem;
 }
 
 .back-button {
-    font-weight: normal;
+    font-weight: var(--font-weight-normal);
     padding-right: 0;
     padding-left: 0;
 }
@@ -159,7 +168,7 @@ $sides: 20rem;
 }
 
 .help-button {
-    font-weight: normal;
+    font-weight: var(--font-weight-normal);
     font-size: 0.75rem;
 }
 

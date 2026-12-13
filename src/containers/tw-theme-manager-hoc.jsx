@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import {connect} from 'react-redux';
 import bindAll from 'lodash.bindall';
 import {applyGuiColors} from '../lib/themes/guiHelpers';
-import {BLOCKS_CUSTOM, Theme} from '../lib/themes';
+import {BLOCKS_CUSTOM, Theme, onUiContrastChange} from '../lib/themes';
 import {detectTheme, onSystemPreferenceChange} from '../lib/themes/themePersistance';
 import {setTheme} from '../reducers/theme';
 
@@ -12,12 +12,14 @@ const TWThemeManagerHOC = function (WrappedComponent) {
         constructor (props) {
             super(props);
             bindAll(this, [
-                'handleSystemThemeChange'
+                'handleSystemThemeChange',
+                'handleUiContrastChange'
             ]);
             applyGuiColors(props.reduxTheme);
         }
         componentDidMount () {
             this.removeListeners = onSystemPreferenceChange(this.handleSystemThemeChange);
+            this.removeUiContrastListener = onUiContrastChange(this.handleUiContrastChange);
         }
         componentDidUpdate (prevProps) {
             if (prevProps.reduxTheme !== this.props.reduxTheme) {
@@ -25,7 +27,11 @@ const TWThemeManagerHOC = function (WrappedComponent) {
             }
         }
         componentWillUnmount () {
-            this.removeListeners();
+            if (this.removeListeners) this.removeListeners();
+            if (this.removeUiContrastListener) this.removeUiContrastListener();
+        }
+        handleUiContrastChange () {
+            applyGuiColors(this.props.reduxTheme);
         }
         handleSystemThemeChange () {
             let newTheme = detectTheme();

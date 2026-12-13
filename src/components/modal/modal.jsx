@@ -21,7 +21,16 @@ const ModalComponent = props => (
         })}
         contentLabel={props.contentLabel}
         overlayClassName={styles.modalOverlay}
-        onRequestClose={props.onRequestClose}
+        ariaHideApp={false}
+        // eslint-disable-next-line react/jsx-no-bind
+        parentSelector={() => {
+            if (typeof document === 'undefined') return null;
+            return document.querySelector('[data-right-workspace-host]') || document.body;
+        }}
+        // eslint-disable-next-line react/jsx-no-bind
+        onRequestClose={props.onRequestClose ? () => props.onRequestClose() : null}
+        shouldCloseOnEsc={props.shouldCloseOnEsc}
+        shouldCloseOnOverlayClick={props.shouldCloseOnOverlayClick}
     >
         <Box
             dir={props.isRtl ? 'rtl' : 'ltr'}
@@ -107,7 +116,14 @@ ModalComponent.propTypes = {
     headerImage: PropTypes.string,
     isRtl: PropTypes.bool,
     onHelp: PropTypes.func,
-    onRequestClose: PropTypes.func
+    onRequestClose: PropTypes.func,
+    shouldCloseOnEsc: PropTypes.bool,
+    shouldCloseOnOverlayClick: PropTypes.bool
+};
+
+ModalComponent.defaultProps = {
+    shouldCloseOnEsc: true,
+    shouldCloseOnOverlayClick: true
 };
 
 export default ModalComponent;

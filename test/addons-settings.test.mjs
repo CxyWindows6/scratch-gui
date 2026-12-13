@@ -1,6 +1,12 @@
 import {test, beforeEach, mock} from 'node:test';
 import assert from 'node:assert/strict';
 import SettingStore from '../src/addons/settings-store.js';
+import Channels, {
+    addChangeListener,
+    addReloadListener,
+    postChange,
+    postReload
+} from '../src/addons/channels.js';
 import upstreamMeta from '../src/addons/generated/upstream-meta.json' with {type: 'json'};
 
 class LocalStorageShim {
@@ -704,4 +710,69 @@ test('Settings migration 4 -> 5', () => {
     });
     store.readLocalStorage();
     assert.equal(store.getAddonSetting('fullscreen', 'toolbar'), 'hide');
+});
+
+const waitFor = async (condition, timeout = 1000) => {
+    const deadline = Date.now() + timeout;
+    while (!condition()) {
+        if (Date.now() >= deadline) {
+            throw new Error('Timed out waiting for a BroadcastChannel message');
+        }
+        await new Promise(resolve => setTimeout(resolve, 10));
+    }
+};
+
+test('addon change publisher reaches the editor receiver in the same window', async () => {
+    assert.notEqual(Channels.changeChannel, Channels.changePublisher);
+    const messages = [];
+    const unsubscribe = addChangeListener(event => messages.push(event.data));
+    const message = {version: 'test-version', store: {}};
+    try {
+        postChange(message);
+        await waitFor(() => messages.length === 1);
+        assert.deepEqual(messages[0], message);
+    } finally {
+        unsubscribe();
+    }
+});
+
+test('addon reload publisher reaches the editor receiver in the same window', async () => {
+    assert.notEqual(Channels.reloadChannel, Channels.reloadPublisher);
+    const messages = [];
+    const unsubscribe = addReloadListener(event => messages.push(event.data));
+    try {
+        postReload();
+        await waitFor(() => messages.length === 1);
+        assert.equal(messages[0], 0);
+    } finally {
+        unsubscribe();
+    }
+});
+
+test('addon channel listeners can be cleaned up', async () => {
+    let changeCalls = 0;
+    let reloadCalls = 0;
+    const unsubscribeChange = addChangeListener(() => {
+        changeCalls++;
+    });
+    const unsubscribeReload = addReloadListener(() => {
+        reloadCalls++;
+    });
+    try {
+        postChange({version: 'before-cleanup', store: {}});
+        postReload();
+        await waitFor(() => changeCalls === 1 && reloadCalls === 1);
+
+        unsubscribeChange();
+        unsubscribeReload();
+        postChange({version: 'after-cleanup', store: {}});
+        postReload();
+        await new Promise(resolve => setTimeout(resolve, 100));
+
+        assert.equal(changeCalls, 1);
+        assert.equal(reloadCalls, 1);
+    } finally {
+        unsubscribeChange();
+        unsubscribeReload();
+    }
 });

@@ -5,10 +5,8 @@ import {FormattedMessage} from 'react-intl';
 import LanguageMenu from './language-menu.jsx';
 import MenuBarMenu, {MenuLabel} from './menu-bar-menu.jsx';
 import {MenuSection} from '../menu/menu.jsx';
-import TWAccentThemeMenu from './tw-theme-accent.jsx';
 import TWBlocksThemeMenu from './tw-theme-blocks.jsx';
 import TWSurgeThemeMenu from './tw-surge-theme.jsx';
-import TWMenuBarAlignmentMenu from './tw-menu-bar-alignment.jsx';
 import TWDesktopSettings from './tw-desktop-settings.jsx';
 
 import menuBarStyles from './menu-bar.css';
@@ -64,8 +62,6 @@ const SettingsMenu = ({
                         <TWBlocksThemeMenu
                             onOpenCustomSettings={onOpenCustomSettings}
                         />
-                        <TWAccentThemeMenu />
-                        <TWMenuBarAlignmentMenu />
                     </React.Fragment>
                 )}
                 {onClickDesktopSettings && <TWDesktopSettings onClick={onClickDesktopSettings} />}

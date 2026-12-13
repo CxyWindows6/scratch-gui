@@ -24,58 +24,50 @@ import messagesByLocale from '../generated/l10n-settings-entries';
 import settingsTranslationsEnglish from './en.json';
 import settingsTranslationsOther from './translations.json';
 import upstreamMeta from '../generated/upstream-meta.json';
-import {detectLocale} from '../../lib/detect-locale';
 import SettingsStore from '../settings-store-singleton';
 import Channels from '../channels';
 import extensionImage from './icons/extension.svg';
 import brushImage from './icons/brush.svg';
 import undoImage from './icons/undo.svg';
-import expandImageBlack from './icons/expand.svg';
 import infoImage from './icons/info.svg';
 import TWFancyCheckbox from '../../components/tw-fancy-checkbox/checkbox.jsx';
 import styles from './settings.css';
-import {detectTheme} from '../../lib/themes/themePersistance.js';
-import {applyGuiColors} from '../../lib/themes/guiHelpers.js';
 import {APP_NAME} from '../../lib/brand.js';
-import '../../lib/normalize.css';
 
 /* eslint-disable no-alert */
 /* eslint-disable no-console */
 /* eslint-disable react/no-multi-comp */
 /* eslint-disable react/jsx-no-bind */
 
-// messagesByLocale only has the non-English strings, so we have to add English as a supported
-// locale so that a non-English device with their editor language set to English gets English.
-const locale = detectLocale(['en', ...Object.keys(messagesByLocale)]);
-document.documentElement.lang = locale;
+const normalizeLocale = localeCode => (localeCode || 'en').toLowerCase();
 
-const addonTranslations = messagesByLocale[locale] ? messagesByLocale[locale]() : {};
+// Return fresh objects for each settings instance. In particular, never merge translations into
+// the imported English object: one embedded locale must not change another instance's strings.
+export const getAddonTranslations = localeCode => {
+    const normalizedLocale = normalizeLocale(localeCode);
+    const loadMessages = messagesByLocale[normalizedLocale] || messagesByLocale[normalizedLocale.split('-')[0]];
+    return loadMessages ? {...loadMessages()} : {};
+};
 
-const settingsTranslations = settingsTranslationsEnglish;
-if (locale !== 'en') {
-    const messages = settingsTranslationsOther[locale] || settingsTranslationsOther[locale.split('-')[0]];
-    if (messages) {
-        Object.assign(settingsTranslations, messages);
-    }
-}
+export const getSettingsTranslations = localeCode => {
+    const normalizedLocale = normalizeLocale(localeCode);
+    const messages = settingsTranslationsOther[normalizedLocale] ||
+        settingsTranslationsOther[normalizedLocale.split('-')[0]];
+    return {
+        ...settingsTranslationsEnglish,
+        ...(messages || {})
+    };
+};
 
-document.title = `${settingsTranslations.title} - ${APP_NAME}`;
-// Page boot: the theme is read from storage, so an accent here is not a fresh
-// user action. See applyGuiColors().
-const theme = detectTheme();
-applyGuiColors(theme, {userInitiated: false});
-
-let _throttleTimeout;
-const postThrottledSettingsChange = store => {
-    if (_throttleTimeout) {
-        clearTimeout(_throttleTimeout);
-    }
-    _throttleTimeout = setTimeout(() => {
-        Channels.changeChannel.postMessage({
-            version: upstreamMeta.commit,
-            store
-        });
-    }, 100);
+const addonTranslationsPropTypes = {
+    addonTranslations: PropTypes.objectOf(PropTypes.string).isRequired
+};
+const settingsTranslationsPropTypes = {
+    settingsTranslations: PropTypes.objectOf(PropTypes.string).isRequired
+};
+const translationPropTypes = {
+    ...addonTranslationsPropTypes,
+    ...settingsTranslationsPropTypes
 };
 
 const filterAddonsBySupport = () => {
@@ -95,7 +87,7 @@ const filterAddonsBySupport = () => {
 };
 const {supported: supportedAddons, unsupported: unsupportedAddons} = filterAddonsBySupport();
 
-const groupAddons = () => {
+const groupAddons = settingsTranslations => {
     const groups = {
         new: {
             label: settingsTranslations.groupNew,
@@ -126,19 +118,18 @@ const groupAddons = () => {
     }
     return groups;
 };
-const groupedAddons = groupAddons();
+const getInitialSearch = ({embedded, initialAddonId}, addonTranslations) => {
+    // Embedded instances belong to the editor and must never inspect its URL hash.
+    const hash = embedded ? initialAddonId : (initialAddonId || location.hash.substring(1));
 
-const getInitialSearch = () => {
-    const hash = location.hash.substring(1);
-    
     // If the query is an addon ID, it's a better user experience to show the name of the addon
     // in the search bar instead of a ID they won't understand.
-    if (Object.prototype.hasOwnProperty.call(importedAddons, hash)) {
+    if (hash && Object.prototype.hasOwnProperty.call(importedAddons, hash)) {
         const manifest = importedAddons[hash];
         return addonTranslations[`${hash}/@name`] || manifest.name;
     }
 
-    return hash;
+    return embedded ? '' : hash;
 };
 
 const clearHash = () => {
@@ -191,7 +182,9 @@ const Switch = ({onChange, value, ...props}) => (
         tabIndex="0"
         onClick={() => onChange(!value)}
         {...props}
-    />
+    >
+        {value ? '✓' : '+'}
+    </button>
 );
 Switch.propTypes = {
     onChange: PropTypes.func,
@@ -228,7 +221,7 @@ Select.propTypes = {
     }))
 };
 
-const Tags = ({manifest}) => (
+const Tags = ({manifest, settingsTranslations}) => (
     <span className={styles.tagContainer}>
         {manifest.tags.includes('recommended') && (
             <span className={classNames(styles.tag, styles.tagRecommended)}>
@@ -260,7 +253,8 @@ const Tags = ({manifest}) => (
 Tags.propTypes = {
     manifest: PropTypes.shape({
         tags: PropTypes.arrayOf(PropTypes.string.isRequired).isRequired
-    }).isRequired
+    }).isRequired,
+    ...settingsTranslationsPropTypes
 };
 
 class TextInput extends React.Component {
@@ -352,7 +346,8 @@ ColorInput.propTypes = {
 const ResetButton = ({
     addonId,
     settingId,
-    forTextInput
+    forTextInput,
+    settingsTranslations
 }) => (
     <button
         className={classNames(styles.button, styles.resetSettingButton)}
@@ -370,13 +365,16 @@ const ResetButton = ({
 ResetButton.propTypes = {
     addonId: PropTypes.string,
     settingId: PropTypes.string,
-    forTextInput: PropTypes.bool
+    forTextInput: PropTypes.bool,
+    ...settingsTranslationsPropTypes
 };
 
 const Setting = ({
     addonId,
     setting,
-    value
+    value,
+    addonTranslations,
+    settingsTranslations
 }) => {
     if (!SettingsStore.evaluateCondition(addonId, setting.if)) {
         return null;
@@ -421,6 +419,7 @@ const Setting = ({
                     <ResetButton
                         addonId={addonId}
                         settingId={settingId}
+                        settingsTranslations={settingsTranslations}
                         forTextInput
                     />
                 </React.Fragment>
@@ -437,6 +436,7 @@ const Setting = ({
                     <ResetButton
                         addonId={addonId}
                         settingId={settingId}
+                        settingsTranslations={settingsTranslations}
                         forTextInput
                     />
                 </React.Fragment>
@@ -452,6 +452,7 @@ const Setting = ({
                     <ResetButton
                         addonId={addonId}
                         settingId={settingId}
+                        settingsTranslations={settingsTranslations}
                     />
                 </React.Fragment>
             )}
@@ -491,7 +492,8 @@ Setting.propTypes = {
             settings: PropTypes.object
         })
     }),
-    value: PropTypes.oneOfType([PropTypes.string, PropTypes.bool, PropTypes.number])
+    value: PropTypes.oneOfType([PropTypes.string, PropTypes.bool, PropTypes.number]),
+    ...translationPropTypes
 };
 
 const Notice = ({
@@ -520,7 +522,9 @@ Notice.propTypes = {
 
 const Presets = ({
     addonId,
-    presets
+    presets,
+    addonTranslations,
+    settingsTranslations
 }) => (
     <div className={classNames(styles.setting, styles.presets)}>
         <div className={styles.settingLabel}>
@@ -550,32 +554,21 @@ Presets.propTypes = {
         id: PropTypes.string,
         description: PropTypes.string,
         values: PropTypes.shape({})
-    }))
+    })),
+    ...translationPropTypes
 };
 
 const Addon = ({
     id,
     settings,
     manifest,
-    extended
+    extended,
+    addonTranslations,
+    settingsTranslations
 }) => (
     <div className={classNames(styles.addon, {[styles.addonDirty]: settings.dirty})}>
         <div className={styles.addonHeader}>
-            <label className={styles.addonTitle}>
-                <div className={styles.addonSwitch}>
-                    <Switch
-                        value={settings.enabled}
-                        onChange={value => {
-                            if (
-                                !value ||
-                                !manifest.tags.includes('danger') ||
-                                confirm(settingsTranslations.enableDangerous)
-                            ) {
-                                SettingsStore.setAddonEnabled(id, value);
-                            }
-                        }}
-                    />
-                </div>
+            <div className={styles.addonTitle}>
                 {manifest.tags.includes('theme') ? (
                     <img
                         className={styles.extensionImage}
@@ -599,14 +592,31 @@ const Addon = ({
                         {`(${id})`}
                     </div>
                 )}
-            </label>
-            <Tags manifest={manifest} />
+            </div>
+            <Tags
+                manifest={manifest}
+                settingsTranslations={settingsTranslations}
+            />
             {!settings.enabled && (
                 <div className={styles.inlineDescription}>
                     {addonTranslations[`${id}/@description`] || manifest.description}
                 </div>
             )}
             <div className={styles.addonOperations}>
+                <div className={styles.addonSwitch}>
+                    <Switch
+                        value={settings.enabled}
+                        onChange={value => {
+                            if (
+                                !value ||
+                                !manifest.tags.includes('danger') ||
+                                confirm(settingsTranslations.enableDangerous)
+                            ) {
+                                SettingsStore.setAddonEnabled(id, value);
+                            }
+                        }}
+                    />
+                </div>
                 {settings.enabled && manifest.settings && (
                     <button
                         className={styles.resetButton}
@@ -659,12 +669,16 @@ const Addon = ({
                                 addonId={id}
                                 setting={setting}
                                 value={settings[setting.id]}
+                                addonTranslations={addonTranslations}
+                                settingsTranslations={settingsTranslations}
                             />
                         ))}
                         {manifest.presets && (
                             <Presets
                                 addonId={id}
                                 presets={manifest.presets}
+                                addonTranslations={addonTranslations}
+                                settingsTranslations={settingsTranslations}
                             />
                         )}
                     </div>
@@ -693,17 +707,18 @@ Addon.propTypes = {
         tags: PropTypes.arrayOf(PropTypes.string),
         noCompiler: PropTypes.bool
     }),
-    extended: PropTypes.bool
+    extended: PropTypes.bool,
+    ...translationPropTypes
 };
 
-const Dirty = props => (
+const Dirty = ({onReloadNow, settingsTranslations}) => (
     <div className={styles.dirtyOuter}>
         <div className={styles.dirtyInner}>
             {settingsTranslations.dirty}
-            {props.onReloadNow && (
+            {onReloadNow && (
                 <button
                     className={classNames(styles.button, styles.dirtyButton)}
-                    onClick={props.onReloadNow}
+                    onClick={onReloadNow}
                 >
                     {settingsTranslations.dirtyButton}
                 </button>
@@ -712,10 +727,11 @@ const Dirty = props => (
     </div>
 );
 Dirty.propTypes = {
-    onReloadNow: PropTypes.func
+    onReloadNow: PropTypes.func,
+    ...settingsTranslationsPropTypes
 };
 
-const UnsupportedAddons = ({addons: addonList}) => (
+const UnsupportedAddons = ({addons: addonList, addonTranslations, settingsTranslations}) => (
     <div className={styles.unsupportedContainer}>
         <span className={styles.unsupportedText}>
             {settingsTranslations.unsupported}
@@ -739,76 +755,39 @@ UnsupportedAddons.propTypes = {
         manifest: PropTypes.shape({
             name: PropTypes.string
         })
-    }))
+    })),
+    ...translationPropTypes
 };
 
-const InternalAddonList = ({addons, extended}) => (
-    addons.map(({id, manifest, state}) => (
-        <Addon
-            key={id}
-            id={id}
-            settings={state}
-            manifest={manifest}
-            extended={extended}
-        />
-    ))
+const InternalAddonList = ({addons, extended, addonTranslations, settingsTranslations}) => (
+    // Plugin page card grid (ui-rewrite-plan §1.3, Codex morphology): the
+    // addon entries lay out as two-column cards; each Addon keeps its own
+    // enable switch and expandable settings region unchanged.
+    <div className={styles.addonGrid}>
+        {addons.map(({id, manifest, state}) => (
+            <Addon
+                key={id}
+                id={id}
+                settings={state}
+                manifest={manifest}
+                extended={extended}
+                addonTranslations={addonTranslations}
+                settingsTranslations={settingsTranslations}
+            />
+        ))}
+    </div>
 );
-
-class AddonGroup extends React.Component {
-    constructor (props) {
-        super(props);
-        this.state = {
-            open: props.open
-        };
-    }
-    render () {
-        if (this.props.addons.length === 0) {
-            return null;
-        }
-        return (
-            <div className={styles.addonGroup}>
-                <button
-                    className={styles.addonGroupName}
-                    onClick={() => {
-                        this.setState({
-                            open: !this.state.open
-                        });
-                    }}
-                >
-                    <div
-                        className={styles.addonGroupExpandContainer}
-                    >
-                        <img
-                            className={styles.addonGroupExpandIcon}
-                            src={expandImageBlack}
-                            data-open={this.state.open}
-                            alt=""
-                        />
-                    </div>
-                    {this.props.label.replace('{number}', this.props.addons.length)}
-                </button>
-                {this.state.open && (
-                    <InternalAddonList
-                        addons={this.props.addons}
-                        extended={this.props.extended}
-                    />
-                )}
-            </div>
-        );
-    }
-}
-AddonGroup.propTypes = {
-    label: PropTypes.string,
-    open: PropTypes.bool,
+InternalAddonList.propTypes = {
     addons: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
         state: PropTypes.shape({}).isRequired,
         manifest: PropTypes.shape({}).isRequired
     })).isRequired,
-    extended: PropTypes.bool.isRequired
+    extended: PropTypes.bool.isRequired,
+    ...translationPropTypes
 };
 
-const addonToSearchItem = ({id, manifest}) => {
+const addonToSearchItem = ({id, manifest}, addonTranslations, settingsTranslations) => {
     const texts = new Set();
     const addText = (score, text) => {
         if (text) {
@@ -855,43 +834,57 @@ const addonToSearchItem = ({id, manifest}) => {
 class AddonList extends React.Component {
     constructor (props) {
         super(props);
-        this.search = new Search(this.props.addons.map(addonToSearchItem));
-        this.groups = [];
+        this.createSearch(props);
+    }
+    createSearch (props) {
+        this.searchLocale = props.locale;
+        this.search = new Search(props.addons.map(addon => (
+            addonToSearchItem(addon, props.addonTranslations, props.settingsTranslations)
+        )));
     }
     render () {
-        if (this.props.search) {
-            const addons = this.search.search(this.props.search)
-                .slice(0, 20)
-                .map(({index}) => this.props.addons[index]);
-            if (addons.length === 0) {
-                return (
-                    <div className={styles.noResults}>
-                        {settingsTranslations.noResults}
-                    </div>
-                );
-            }
-            return (
-                <div>
-                    <InternalAddonList
-                        addons={addons}
-                        extended={this.props.extended}
-                    />
-                </div>
-            );
+        if (this.searchLocale !== this.props.locale) {
+            this.createSearch(this.props);
         }
-        return (
-            <div>
-                {Object.entries(groupedAddons).map(([id, {label, addons, open}]) => (
-                    <AddonGroup
-                        key={id}
-                        label={label}
-                        open={open}
-                        addons={addons.map(index => this.props.addons[index])}
-                        extended={this.props.extended}
-                    />
-                ))}
+        const statusFilter = this.props.statusFilter || 'all';
+        const applyStatusFilter = addons => (statusFilter === 'all' ? addons :
+            addons.filter(({state}) => state && (statusFilter === 'enabled' ? state.enabled : !state.enabled)));
+        const renderGrid = (addons, heading) => (addons.length === 0 ? (
+            <div className={styles.noResults}>
+                {this.props.settingsTranslations.noResults}
             </div>
-        );
+        ) : (
+            <div>
+                {heading && (
+                    <div className={styles.featuredHeading}>
+                        {this.props.settingsTranslations.featured}
+                    </div>
+                )}
+                <InternalAddonList
+                    addons={addons}
+                    extended={this.props.extended}
+                    addonTranslations={this.props.addonTranslations}
+                    settingsTranslations={this.props.settingsTranslations}
+                />
+            </div>
+        ));
+        if (this.props.search) {
+            const addons = applyStatusFilter(this.search.search(this.props.search)
+                .map(({index}) => this.props.addons[index]));
+            return renderGrid(addons, false);
+        }
+        const groupFilter = this.props.groupFilter || 'all';
+        if (groupFilter !== 'all') {
+            const group = this.props.groups[groupFilter];
+            const addons = group ?
+                applyStatusFilter(group.addons.map(index => this.props.addons[index])) : [];
+            return renderGrid(addons, false);
+        }
+        // Default landing view: one flat Featured grid (new, then others,
+        // dangerous last) instead of collapsed group accordions.
+        const ordered = [...this.props.groups.new.addons, ...this.props.groups.others.addons,
+            ...this.props.groups.danger.addons].map(index => this.props.addons[index]);
+        return renderGrid(applyStatusFilter(ordered), statusFilter === 'all');
     }
 }
 AddonList.propTypes = {
@@ -901,49 +894,117 @@ AddonList.propTypes = {
         manifest: PropTypes.shape({}).isRequired
     })).isRequired,
     search: PropTypes.string.isRequired,
-    extended: PropTypes.bool.isRequired
+    extended: PropTypes.bool.isRequired,
+    locale: PropTypes.string.isRequired,
+    groups: PropTypes.objectOf(PropTypes.shape({
+        addons: PropTypes.arrayOf(PropTypes.number).isRequired
+    })).isRequired,
+    groupFilter: PropTypes.string,
+    statusFilter: PropTypes.string,
+    ...translationPropTypes
 };
 
 class AddonSettingsComponent extends React.Component {
     constructor (props) {
         super(props);
         this.handleSettingStoreChanged = this.handleSettingStoreChanged.bind(this);
+        this.handleChangeChannelMessage = this.handleChangeChannelMessage.bind(this);
         this.handleReloadNow = this.handleReloadNow.bind(this);
         this.handleResetAll = this.handleResetAll.bind(this);
         this.handleExport = this.handleExport.bind(this);
         this.handleImport = this.handleImport.bind(this);
         this.handleKeyDown = this.handleKeyDown.bind(this);
         this.handleSearch = this.handleSearch.bind(this);
+        this.handleGroupFilter = this.handleGroupFilter.bind(this);
+        this.handleStatusFilter = this.handleStatusFilter.bind(this);
+        this.handleFeaturedEnable = this.handleFeaturedEnable.bind(this);
         this.handleClickSearchButton = this.handleClickSearchButton.bind(this);
         this.handleClickVersion = this.handleClickVersion.bind(this);
         this.searchRef = this.searchRef.bind(this);
         this.searchBar = null;
+        this.settingsChangeTimeout = null;
+        this.removeChangeListener = null;
+        this.unmounted = false;
+        this.lastReportedDirty = null;
+        this.lastDirtyCallback = null;
         this.state = {
             loading: false,
             dirty: false,
-            search: getInitialSearch(),
+            search: getInitialSearch(props, getAddonTranslations(props.locale)),
+            lastInitialAddonId: props.initialAddonId,
+            groupFilter: 'all',
+            statusFilter: 'all',
+            featuredIndex: 0,
             extended: false,
             ...this.readFullAddonState()
         };
-        if (Channels.changeChannel) {
-            Channels.changeChannel.addEventListener('message', () => {
-                SettingsStore.readLocalStorage();
-                this.setState(this.readFullAddonState());
-            });
+    }
+    static getDerivedStateFromProps (props, state) {
+        if (!props.embedded || props.initialAddonId === state.lastInitialAddonId) {
+            return null;
         }
+        return {
+            lastInitialAddonId: props.initialAddonId,
+            search: getInitialSearch(props, getAddonTranslations(props.locale))
+        };
     }
     componentDidMount () {
         SettingsStore.addEventListener('setting-changed', this.handleSettingStoreChanged);
-        document.body.addEventListener('keydown', this.handleKeyDown);
+        this.removeChangeListener = Channels.addChangeListener(this.handleChangeChannelMessage);
+        if (!this.props.embedded) {
+            document.body.addEventListener('keydown', this.handleKeyDown);
+        }
+        this.reportDirtyChange(this.state.dirty);
     }
     componentDidUpdate (prevProps, prevState) {
-        if (this.state.search !== prevState.search) {
+        if (prevProps.embedded !== this.props.embedded) {
+            if (this.props.embedded) {
+                document.body.removeEventListener('keydown', this.handleKeyDown);
+            } else {
+                document.body.addEventListener('keydown', this.handleKeyDown);
+            }
+        }
+        if (prevState.dirty !== this.state.dirty || prevProps.onDirtyChange !== this.props.onDirtyChange) {
+            this.reportDirtyChange(this.state.dirty);
+        }
+        if (!this.props.embedded && this.state.search !== prevState.search) {
             clearHash();
         }
     }
     componentWillUnmount () {
+        this.unmounted = true;
         SettingsStore.removeEventListener('setting-changed', this.handleSettingStoreChanged);
-        document.body.removeEventListener('keydown', this.handleKeyDown);
+        if (this.removeChangeListener) {
+            this.removeChangeListener();
+            this.removeChangeListener = null;
+        }
+        if (!this.props.embedded) {
+            document.body.removeEventListener('keydown', this.handleKeyDown);
+        }
+        if (this.settingsChangeTimeout) {
+            clearTimeout(this.settingsChangeTimeout);
+            this.settingsChangeTimeout = null;
+        }
+        if (this.lastReportedDirty) {
+            this.reportDirtyChange(false);
+        }
+    }
+    reportDirtyChange (dirty, force = false) {
+        const callback = this.props.onDirtyChange;
+        if (!force && dirty === this.lastReportedDirty && callback === this.lastDirtyCallback) {
+            return;
+        }
+        this.lastReportedDirty = dirty;
+        this.lastDirtyCallback = callback;
+        if (callback) {
+            callback(dirty);
+        }
+    }
+    handleChangeChannelMessage () {
+        SettingsStore.readLocalStorage();
+        if (!this.unmounted) {
+            this.setState(this.readFullAddonState());
+        }
     }
     readFullAddonState () {
         const result = {};
@@ -980,27 +1041,53 @@ class AddonSettingsComponent extends React.Component {
             return newState;
         });
         if (!reloadRequired) {
-            postThrottledSettingsChange(SettingsStore.store);
+            this.scheduleSettingsChange();
         }
     }
-    handleReloadNow () {
-        // Value posted does not matter
-        Channels.reloadChannel.postMessage(0);
-        this.setState({
-            dirty: false
-        });
-        for (const addonId of Object.keys(supportedAddons)) {
-            if (this.state[addonId].dirty) {
-                this.setState(state => ({
-                    [addonId]: {
+    scheduleSettingsChange () {
+        if (this.settingsChangeTimeout) {
+            clearTimeout(this.settingsChangeTimeout);
+        }
+        this.settingsChangeTimeout = setTimeout(() => {
+            this.settingsChangeTimeout = null;
+            Channels.postChange({
+                version: upstreamMeta.commit,
+                store: SettingsStore.store
+            });
+        }, 100);
+    }
+    async handleReloadNow () {
+        let shouldReload = false;
+        if (this.props.onReloadRequest) {
+            try {
+                shouldReload = await this.props.onReloadRequest();
+            } catch (e) {
+                console.error(e);
+                return;
+            }
+        } else {
+            // Standalone pages reload directly. Embedded pages must provide an authorization callback.
+            shouldReload = !this.props.embedded && Boolean(Channels.reloadChannel);
+        }
+        if (!shouldReload || this.unmounted) {
+            return;
+        }
+        Channels.postReload();
+        this.setState(state => {
+            const newState = {dirty: false};
+            for (const addonId of Object.keys(supportedAddons)) {
+                if (state[addonId] && state[addonId].dirty) {
+                    newState[addonId] = {
                         ...state[addonId],
                         dirty: false
-                    }
-                }));
+                    };
+                }
             }
-        }
+            return newState;
+        });
     }
     handleResetAll () {
+        const settingsTranslations = getSettingsTranslations(this.props.locale);
         if (confirm(settingsTranslations.confirmResetAll)) {
             SettingsStore.resetAllAddons();
             this.setState({
@@ -1010,7 +1097,7 @@ class AddonSettingsComponent extends React.Component {
     }
     handleExport () {
         const exportedData = SettingsStore.export({
-            theme
+            theme: this.props.theme
         });
         this.props.onExportSettings(exportedData);
     }
@@ -1045,6 +1132,21 @@ class AddonSettingsComponent extends React.Component {
             search: value
         });
     }
+    handleGroupFilter (e) {
+        this.setState({
+            groupFilter: e.target.value
+        });
+    }
+    handleStatusFilter (e) {
+        this.setState({
+            statusFilter: e.target.value
+        });
+    }
+    handleFeaturedEnable (id) {
+        // Same path as the card switch: the store change event refreshes
+        // state (and marks the session dirty for reload) exactly once.
+        SettingsStore.setAddonEnabled(id, true);
+    }
     handleClickSearchButton () {
         this.setState({
             search: ''
@@ -1059,8 +1161,8 @@ class AddonSettingsComponent extends React.Component {
     searchRef (searchBar) {
         this.searchBar = searchBar;
 
-        // Only focus search bar if we have no initial search
-        if (searchBar && this.state.search === '') {
+        // Standalone pages focus search on entry; embedded pages must not steal editor focus.
+        if (!this.props.embedded && searchBar && this.state.search === '') {
             searchBar.focus();
         }
     }
@@ -1077,6 +1179,10 @@ class AddonSettingsComponent extends React.Component {
         }
     }
     render () {
+        const settingsTranslations = getSettingsTranslations(this.props.locale);
+        const addonTranslations = getAddonTranslations(this.props.locale);
+        const groupedAddons = groupAddons(settingsTranslations);
+        const canReload = Boolean(this.props.onReloadRequest || (!this.props.embedded && Channels.reloadChannel));
         const addonState = Object.entries(supportedAddons).map(([id, manifest]) => ({
             id,
             manifest,
@@ -1086,8 +1192,30 @@ class AddonSettingsComponent extends React.Component {
             id,
             manifest
         }));
+        // Featured hero (Codex plugin-page morphology): the first
+        // recommended addon gets the wide banner slot. Hidden while
+        // searching/filtering so results stay uncluttered.
+        const featuredAddons = Object.entries(supportedAddons)
+            .filter(([, manifest]) => manifest.tags && manifest.tags.includes('recommended') &&
+                !manifest.tags.includes('danger'));
+        const featuredEntry = featuredAddons.length ?
+            featuredAddons[this.state.featuredIndex % featuredAddons.length] : null;
+        const featuredEnabled = featuredEntry && this.state[featuredEntry[0]] &&
+            this.state[featuredEntry[0]].enabled;
+        const featuredName = featuredEntry ?
+            (addonTranslations[`${featuredEntry[0]}/@name`] || featuredEntry[1].name) : '';
+        const featuredDesc = featuredEntry ?
+            (addonTranslations[`${featuredEntry[0]}/@description`] || featuredEntry[1].description) : '';
         return (
             <div className={styles.container}>
+                <div className={styles.pageHead}>
+                    <h1 className={styles.pageTitle}>
+                        {settingsTranslations.pageHeading.replace('{APP_NAME}', APP_NAME)}
+                    </h1>
+                    <p className={styles.pageSub}>
+                        {settingsTranslations.pageSubheading}
+                    </p>
+                </div>
                 <div className={styles.header}>
                     <div className={styles.section}>
                         <div className={styles.searchContainer}>
@@ -1095,8 +1223,8 @@ class AddonSettingsComponent extends React.Component {
                                 className={styles.searchInput}
                                 value={this.state.search}
                                 onChange={this.handleSearch}
-                                placeholder={settingsTranslations.search}
-                                aria-label={settingsTranslations.search}
+                                placeholder={settingsTranslations.searchPlugins}
+                                aria-label={settingsTranslations.searchPlugins}
                                 ref={this.searchRef}
                                 spellCheck="false"
                             />
@@ -1105,6 +1233,40 @@ class AddonSettingsComponent extends React.Component {
                                 onClick={this.handleClickSearchButton}
                             />
                         </div>
+                        <select
+                            className={styles.groupFilter}
+                            value={this.state.groupFilter}
+                            aria-label={settingsTranslations.filter}
+                            onChange={this.handleGroupFilter}
+                        >
+                            <option value="all">
+                                {settingsTranslations.filterAll}
+                            </option>
+                            {Object.entries(groupedAddons).map(([id, group]) => (
+                                <option
+                                    key={id}
+                                    value={id}
+                                >
+                                    {group.label.replace('{number}', group.addons.length)}
+                                </option>
+                            ))}
+                        </select>
+                        <select
+                            className={styles.groupFilter}
+                            value={this.state.statusFilter}
+                            aria-label={settingsTranslations.statusFilter}
+                            onChange={this.handleStatusFilter}
+                        >
+                            <option value="all">
+                                {settingsTranslations.filterAll}
+                            </option>
+                            <option value="enabled">
+                                {settingsTranslations.statusEnabled}
+                            </option>
+                            <option value="disabled">
+                                {settingsTranslations.statusDisabled}
+                            </option>
+                        </select>
                         <a
                             href="https://scratch.mit.edu/users/GarboMuffin/#comments"
                             target="_blank"
@@ -1118,17 +1280,65 @@ class AddonSettingsComponent extends React.Component {
                     </div>
                     {this.state.dirty && (
                         <Dirty
-                            onReloadNow={Channels.reloadChannel ? this.handleReloadNow : null}
+                            onReloadNow={canReload ? this.handleReloadNow : null}
+                            settingsTranslations={settingsTranslations}
                         />
                     )}
                 </div>
                 <div className={styles.addons}>
                     {!this.state.loading && (
                         <div className={styles.section}>
+                            {featuredEntry && !this.state.search && this.state.groupFilter === 'all' &&
+                            this.state.statusFilter === 'all' && (
+                                <div className={styles.featuredHero}>
+                                    <div className={styles.featuredCapsule}>
+                                        <img
+                                            className={styles.featuredCapsuleIcon}
+                                            src={featuredEntry[1].tags.includes('theme') ? brushImage : extensionImage}
+                                            draggable={false}
+                                            alt=""
+                                        />
+                                        <span className={styles.featuredCapsuleText}>
+                                            {`${featuredName}——${featuredDesc}`}
+                                        </span>
+                                    </div>
+                                    <button
+                                        className={styles.featuredButton}
+                                        disabled={featuredEnabled}
+                                        onClick={() => this.handleFeaturedEnable(featuredEntry[0])}
+                                    >
+                                        {featuredEnabled ?
+                                            settingsTranslations.featuredEnabled :
+                                            settingsTranslations.featuredEnable}
+                                    </button>
+                                    {featuredAddons.length > 1 && (
+                                        <div className={styles.featuredDots}>
+                                            {featuredAddons.map(([id], index) => (
+                                                <button
+                                                    key={id}
+                                                    className={classNames(styles.featuredDot, {
+                                                        [styles.featuredDotSelected]:
+                                                            index === this.state.featuredIndex % featuredAddons.length
+                                                    })}
+                                                    aria-label={addonTranslations[`${id}/@name`] ||
+                                                        supportedAddons[id].name}
+                                                    onClick={() => this.setState({featuredIndex: index})}
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                             <AddonList
                                 addons={addonState}
                                 search={this.state.search}
                                 extended={this.state.extended}
+                                locale={this.props.locale}
+                                groups={groupedAddons}
+                                addonTranslations={addonTranslations}
+                                settingsTranslations={settingsTranslations}
+                                groupFilter={this.state.groupFilter}
+                                statusFilter={this.state.statusFilter}
                             />
                             <div className={styles.footerButtons}>
                                 <button
@@ -1154,6 +1364,8 @@ class AddonSettingsComponent extends React.Component {
                                 {unsupported.length ? (
                                     <UnsupportedAddons
                                         addons={unsupported}
+                                        addonTranslations={addonTranslations}
+                                        settingsTranslations={settingsTranslations}
                                     />
                                 ) : null}
                                 <span
@@ -1175,7 +1387,22 @@ class AddonSettingsComponent extends React.Component {
     }
 }
 AddonSettingsComponent.propTypes = {
-    onExportSettings: PropTypes.func
+    locale: PropTypes.string.isRequired,
+    theme: PropTypes.shape({
+        isDark: PropTypes.func.isRequired
+    }).isRequired,
+    embedded: PropTypes.bool,
+    initialAddonId: PropTypes.string,
+    onExportSettings: PropTypes.func.isRequired,
+    onReloadRequest: PropTypes.func,
+    onDirtyChange: PropTypes.func
+};
+
+AddonSettingsComponent.defaultProps = {
+    embedded: false,
+    initialAddonId: '',
+    onReloadRequest: null,
+    onDirtyChange: null
 };
 
 export default AddonSettingsComponent;

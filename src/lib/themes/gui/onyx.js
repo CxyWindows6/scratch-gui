@@ -1,51 +1,63 @@
 const guiColors = {
     /* CSS color-scheme keyword: only light/dark are valid; never rename with the gui key. */
     'color-scheme': 'dark',
+    'font-weight-normal': '360',
+    'font-weight-medium': '460',
+    'font-weight-bold': '660',
 
-    /* Slate dark-paper ramp (claude-design warm grays, dark side). */
-    'ui-primary': '#141413',
-    'ui-secondary': '#1f1e1d',
-    'ui-tertiary': '#30302e',
+    /* A: neutral dark ramp with 1%-3% lightness layers and a restrained blue accent. */
+    'ui-primary': '#0b0b0a',
+    'ui-secondary': '#151515',
+    'ui-tertiary': '#1a1a19',
 
-    'ui-modal-overlay': '#333333aa',
-    'ui-modal-background': '#1f1e1d',
-    'ui-modal-foreground': '#d8d8d2',
-    'ui-modal-header-background': '#262624',
-    'ui-modal-header-foreground': '#faf9f5',
+    'ui-modal-overlay': 'rgba(11,11,10,0.58)',
+    'ui-modal-background': '#20201e',
+    'ui-modal-foreground': '#f5f5f3',
+    'ui-modal-header-background': '#1a1a19',
+    'ui-modal-header-foreground': '#fcfcfb',
 
-    'ui-white': '#141413',
+    'ui-white': '#0b0b0a',
+    'ui-white-dim': 'rgba(245,245,243,0.75)',
+    'ui-white-transparent': 'rgba(245,245,243,0.25)',
+    'ui-transparent': 'rgba(245,245,243,0)',
 
-    'ui-black-transparent': '#ffffff26',
+    'ui-black-transparent': 'rgba(245,245,243,0.03)',
 
-    'text-primary': '#faf9f5',
-    'text-primary-transparent': '#faf9f5b3',
+    'text-primary': '#f5f5f3',
+    'text-primary-transparent': 'rgba(245,245,243,0.70)',
 
-    'menu-bar-background': '#1f1e1d',
-    'menu-bar-foreground': '#ffffff',
+    'looks-secondary': '#73a7ff',
+    'looks-transparent': 'rgba(115,167,255,0.35)',
+    'looks-light-transparent': 'rgba(115,167,255,0.15)',
+    'looks-secondary-dark': '#4c86d9',
 
-    'assets-background': '#111111',
+    'menu-bar-background': '#151515',
+    'menu-bar-background-image': 'none',
+    'menu-bar-foreground': '#f5f5f3',
 
-    'input-background': '#1e1e1e',
+    'assets-background': '#0b0b0a',
 
-    'popover-background': '#1e1e1e',
+    'input-background': '#151515',
 
-    'shadow': 'rgba(0,0,0,0.25)',
-    'shadow-drag': 'rgba(0,0,0,0.45)',
-    'focus-ring': '#90c3f6',
+    'popover-background': '#20201e',
 
-    'badge-background': '#1c1c1c',
-    'badge-border': '#3d3d3d',
+    'shadow': 'rgba(11,11,10,0.35)',
+    'shadow-drag': 'rgba(11,11,10,0.55)',
+    'focus-ring': '#9bc7ff',
 
-    'fullscreen-background': '#111111',
-    'fullscreen-accent': '#111111',
+    'badge-background': '#151515',
+    'badge-border': 'rgba(245,245,243,0.03)',
 
-    'page-background': '#111111',
-    'page-foreground': '#eeeeee',
+    'fullscreen-background': '#0b0b0a',
+    'fullscreen-accent': '#0b0b0a',
+
+    'page-background': '#0b0b0a',
+    'page-foreground': '#f5f5f3',
 
     'project-title-inactive': 'var(--ui-secondary)',
-    'project-title-hover': '#ffffff3f',
+    'project-title-hover': 'rgba(245,245,243,0.03)',
 
-    'link-color': '#44aaff',
+    'link-color': '#8bbcff',
 
     'filter-icon-black': 'invert(100%)',
     'filter-icon-gray': 'grayscale(100%) brightness(1.7)',
@@ -55,29 +67,29 @@ const guiColors = {
 };
 
 const blockColors = {
-    insertionMarker: '#cccccc',
-    workspace: '#1e1e1e',
-    toolboxSelected: '#1e1e1e',
-    toolboxText: '#cccccc',
-    toolbox: '#111111',
-    flyout: '#111111',
-    scrollbar: '#666666',
-    valueReportBackground: '#1e1e1e',
-    valueReportBorder: '#333333',
-    valueReportForeground: '#eeeeee',
-    contextMenuBackground: '#111111',
-    contextMenuBorder: '#ffffff26',
-    contextMenuForeground: '#eeeeee',
-    contextMenuActiveBackground: '#2e2e2e',
-    contextMenuDisabledForeground: '#666666',
-    flyoutLabelColor: '#cccccc',
-    checkboxInactiveBackground: '#222222',
-    checkboxInactiveBorder: '#c8c8c8',
-    buttonBorder: '#c6c6c6',
-    buttonActiveBackground: '#222222',
-    buttonForeground: '#cccccc',
+    insertionMarker: '#f5f5f3',
+    workspace: '#151515',
+    toolboxSelected: '#1a1a19',
+    toolboxText: '#f5f5f3',
+    toolbox: '#0b0b0a',
+    flyout: '#0b0b0a',
+    scrollbar: '#3a3a38',
+    valueReportBackground: '#151515',
+    valueReportBorder: 'rgba(245,245,243,0.03)',
+    valueReportForeground: '#f5f5f3',
+    contextMenuBackground: '#151515',
+    contextMenuBorder: 'rgba(245,245,243,0.03)',
+    contextMenuForeground: '#f5f5f3',
+    contextMenuActiveBackground: '#20201e',
+    contextMenuDisabledForeground: 'rgba(245,245,243,0.45)',
+    flyoutLabelColor: '#f5f5f3',
+    checkboxInactiveBackground: '#1a1a19',
+    checkboxInactiveBorder: 'rgba(245,245,243,0.03)',
+    buttonBorder: 'rgba(245,245,243,0.03)',
+    buttonActiveBackground: '#151515',
+    buttonForeground: '#f5f5f3',
     zoomIconFilter: 'invert(100%)',
-    gridColor: '#484848'
+    gridColor: '#20201e'
 };
 
 export {

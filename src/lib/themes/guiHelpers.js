@@ -1,4 +1,5 @@
 import {Theme} from '.';
+import {applyUiContrast, detectUiContrast} from './uiContrast';
 import AddonHooks from '../../addons/hooks';
 import './global-styles.css';
 
@@ -32,16 +33,18 @@ const evaluateCSS = css => {
 
 /**
  * @param {Theme} theme the theme
+ * @param {object} [options] application options
+ * @param {number} [options.contrast] UI-only neutral contrast, 0-100
  */
-const applyGuiColors = theme => {
+const applyGuiColors = (theme, {contrast = detectUiContrast()} = {}) => {
     const doc = document.documentElement;
 
-    const defaultGuiColors = Theme.lumen.getGuiColors();
+    const defaultGuiColors = applyUiContrast(Theme.lumen.getGuiColors(), contrast);
     for (const [name, value] of Object.entries(defaultGuiColors)) {
         doc.style.setProperty(`--${name}-default`, value);
     }
 
-    const guiColors = theme.getGuiColors();
+    const guiColors = applyUiContrast(theme.getGuiColors(), contrast);
     for (const [name, value] of Object.entries(guiColors)) {
         doc.style.setProperty(`--${name}`, value);
     }

@@ -18,7 +18,6 @@ const SET_HAS_CLOUD_VARIABLES = 'tw/SET_HAS_CLOUD_VARIABLES';
 const SET_CLOUD_HOST = 'tw/SET_CLOUD_HOST';
 const SET_PLATFORM_MISMATCH_DETAILS = 'tw/SET_PLATFORM_MISMATCH_DETAILS';
 const SET_PROJECT_ERROR = 'tw/SET_PROJECT_ERROR';
-const SET_MENUBAR_ALIGNMENT = 'tw/SET_MENUBAR_ALIGNMENT';
 
 export const initialState = {
     framerate: 30,
@@ -55,16 +54,7 @@ export const initialState = {
         platform: null,
         callback: null
     },
-    projectError: null,
-    menuBarAlignment: (() => {
-        try {
-            const stored = localStorage.getItem('tw:menuBarAlignment');
-            if (stored === 'center' || stored === 'right') return stored;
-        } catch (e) {
-            // ignore
-        }
-        return 'left';
-    })()
+    projectError: null
 };
 
 const reducer = function (state, action) {
@@ -155,10 +145,6 @@ const reducer = function (state, action) {
     case SET_PROJECT_ERROR:
         return Object.assign({}, state, {
             projectError: action.projectError
-        });
-    case SET_MENUBAR_ALIGNMENT:
-        return Object.assign({}, state, {
-            menuBarAlignment: action.alignment
         });
     default:
         return state;
@@ -298,13 +284,6 @@ const setPlatformMismatchDetails = function (platform, callback) {
     };
 };
 
-const setMenuBarAlignment = function (alignment) {
-    return {
-        type: SET_MENUBAR_ALIGNMENT,
-        alignment: alignment
-    };
-};
-
 const setProjectError = function (projectError) {
     return {
         type: SET_PROJECT_ERROR,
@@ -334,6 +313,5 @@ export {
     setHasCloudVariables,
     setCloudHost,
     setPlatformMismatchDetails,
-    setProjectError,
-    setMenuBarAlignment
+    setProjectError
 };

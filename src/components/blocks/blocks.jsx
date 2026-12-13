@@ -6,6 +6,7 @@ import styles from './blocks.css';
 
 const BlocksComponent = props => {
     const {
+        blockLibraryFolded,
         containerRef,
         dragOver,
         ...componentProps
@@ -13,7 +14,8 @@ const BlocksComponent = props => {
     return (
         <Box
             className={classNames(styles.blocks, {
-                [styles.dragOver]: dragOver
+                [styles.dragOver]: dragOver,
+                [styles.folded]: blockLibraryFolded
             })}
             {...componentProps}
             componentRef={containerRef}
@@ -21,6 +23,7 @@ const BlocksComponent = props => {
     );
 };
 BlocksComponent.propTypes = {
+    blockLibraryFolded: PropTypes.bool,
     containerRef: PropTypes.func,
     dragOver: PropTypes.bool
 };

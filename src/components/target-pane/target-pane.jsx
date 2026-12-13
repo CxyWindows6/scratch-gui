@@ -16,91 +16,127 @@ import styles from './target-pane.css';
  * @param {object} props Props for the component
  * @returns {React.Component} rendered component
  */
-const TargetPane = ({
-    editingTarget,
-    fileInputRef,
-    hoveredTarget,
-    spriteLibraryVisible,
-    onActivateBlocksTab,
-    onChangeSpriteDirection,
-    onChangeSpriteName,
-    onChangeSpriteRotationStyle,
-    onChangeSpriteSize,
-    onChangeSpriteVisibility,
-    onChangeSpriteX,
-    onChangeSpriteY,
-    onDeleteSprite,
-    onDrop,
-    onDuplicateSprite,
-    onExportSprite,
-    onFileUploadClick,
-    onNewSpriteClick,
-    onPaintSpriteClick,
-    onRequestCloseSpriteLibrary,
-    onSelectSprite,
-    onSpriteUpload,
-    onSurpriseSpriteClick,
-    raiseSprites,
-    stage,
-    stageSize,
-    sprites,
-    vm,
-    ...componentProps
-}) => (
-    <div
-        className={styles.targetPane}
-        {...componentProps}
-    >
+const TargetPane = props => {
+    const {
+        backdropFileInputRef,
+        editingTarget,
+        fileInputRef,
+        hoveredTarget,
+        spriteLibraryVisible,
+        onActivateBlocksTab,
+        onBackdropFileUpload,
+        onBackdropFileUploadClick,
+        onChangeSpriteDirection,
+        onChangeSpriteName,
+        onChangeSpriteRotationStyle,
+        onChangeSpriteSize,
+        onChangeSpriteVisibility,
+        onChangeSpriteX,
+        onChangeSpriteY,
+        onDeleteSprite,
+        onDrop,
+        onDuplicateSprite,
+        onEmptyBackdropClick,
+        onExportSprite,
+        onFileUploadClick,
+        onNewBackdropClick,
+        onNewSpriteClick,
+        onPaintSpriteClick,
+        onRequestCloseSpriteLibrary,
+        onSelectSprite,
+        onSpriteUpload,
+        onSurpriseBackdropClick,
+        onSurpriseSpriteClick,
+        raiseSprites,
+        stage,
+        stageSize,
+        sprites,
+        vm,
+        ...componentProps
+    } = props;
+    const spriteInfoRef = React.useRef(null);
+    const [headerHeight, setHeaderHeight] = React.useState(0);
 
-        <SpriteSelectorComponent
-            editingTarget={editingTarget}
-            hoveredTarget={hoveredTarget}
-            raised={raiseSprites}
-            selectedId={editingTarget}
-            spriteFileInput={fileInputRef}
-            sprites={sprites}
-            stageSize={stageSize}
-            onChangeSpriteDirection={onChangeSpriteDirection}
-            onChangeSpriteName={onChangeSpriteName}
-            onChangeSpriteRotationStyle={onChangeSpriteRotationStyle}
-            onChangeSpriteSize={onChangeSpriteSize}
-            onChangeSpriteVisibility={onChangeSpriteVisibility}
-            onChangeSpriteX={onChangeSpriteX}
-            onChangeSpriteY={onChangeSpriteY}
-            onDeleteSprite={onDeleteSprite}
-            onDrop={onDrop}
-            onDuplicateSprite={onDuplicateSprite}
-            onExportSprite={onExportSprite}
-            onFileUploadClick={onFileUploadClick}
-            onNewSpriteClick={onNewSpriteClick}
-            onPaintSpriteClick={onPaintSpriteClick}
-            onSelectSprite={onSelectSprite}
-            onSpriteUpload={onSpriteUpload}
-            onSurpriseSpriteClick={onSurpriseSpriteClick}
-        />
-        <div className={styles.stageSelectorWrapper}>
-            {stage.id && <StageSelector
-                asset={
-                    stage.costume &&
-                    stage.costume.asset
-                }
-                backdropCount={stage.costumeCount}
-                id={stage.id}
-                selected={stage.id === editingTarget}
-                onSelect={onSelectSprite}
-            />}
-            <div>
-                {spriteLibraryVisible ? (
-                    <SpriteLibrary
-                        vm={vm}
-                        onActivateBlocksTab={onActivateBlocksTab}
-                        onRequestClose={onRequestCloseSpriteLibrary}
-                    />
-                ) : null}
+    React.useEffect(() => {
+        const header = spriteInfoRef.current;
+        if (!header) return;
+        const updateHeight = () => {
+            setHeaderHeight(Math.ceil(header.getBoundingClientRect().height));
+        };
+        updateHeight();
+        if (typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(updateHeight);
+        observer.observe(header);
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <div
+            className={styles.targetPane}
+            {...componentProps}
+            style={{
+                ...componentProps.style,
+                '--target-pane-header-height': `${headerHeight}px`
+            }}
+        >
+
+            <SpriteSelectorComponent
+                backdropFileInput={backdropFileInputRef}
+                editingTarget={editingTarget}
+                hoveredTarget={hoveredTarget}
+                raised={raiseSprites}
+                selectedId={editingTarget}
+                spriteFileInput={fileInputRef}
+                spriteInfoRef={spriteInfoRef}
+                sprites={sprites}
+                stageSize={stageSize}
+                onChangeSpriteDirection={onChangeSpriteDirection}
+                onChangeSpriteName={onChangeSpriteName}
+                onChangeSpriteRotationStyle={onChangeSpriteRotationStyle}
+                onChangeSpriteSize={onChangeSpriteSize}
+                onChangeSpriteVisibility={onChangeSpriteVisibility}
+                onChangeSpriteX={onChangeSpriteX}
+                onChangeSpriteY={onChangeSpriteY}
+                onBackdropFileUpload={onBackdropFileUpload}
+                onBackdropFileUploadClick={onBackdropFileUploadClick}
+                onDeleteSprite={onDeleteSprite}
+                onDrop={onDrop}
+                onDuplicateSprite={onDuplicateSprite}
+                onEmptyBackdropClick={onEmptyBackdropClick}
+                onExportSprite={onExportSprite}
+                onFileUploadClick={onFileUploadClick}
+                onNewBackdropClick={onNewBackdropClick}
+                onNewSpriteClick={onNewSpriteClick}
+                onPaintSpriteClick={onPaintSpriteClick}
+                onSelectSprite={onSelectSprite}
+                onSpriteUpload={onSpriteUpload}
+                onSurpriseBackdropClick={onSurpriseBackdropClick}
+                onSurpriseSpriteClick={onSurpriseSpriteClick}
+            />
+            <div className={styles.stageSelectorWrapper}>
+                {stage.id && <StageSelector
+                    asset={
+                        stage.costume &&
+                        stage.costume.asset
+                    }
+                    backdropCount={stage.costumeCount}
+                    id={stage.id}
+                    selected={stage.id === editingTarget}
+                    onSelect={onSelectSprite}
+                />}
+                <div>
+                    {spriteLibraryVisible ? (
+                        <SpriteLibrary
+                            vm={vm}
+                            onActivateBlocksTab={onActivateBlocksTab}
+                            onRequestClose={onRequestCloseSpriteLibrary}
+                        />
+                    ) : null}
+                </div>
             </div>
         </div>
-    </div>
-);
+    );
+};
 
 const spriteShape = PropTypes.shape({
     costume: PropTypes.shape({
@@ -126,6 +162,7 @@ const spriteShape = PropTypes.shape({
 });
 
 TargetPane.propTypes = {
+    backdropFileInputRef: PropTypes.func,
     editingTarget: PropTypes.string,
     extensionLibraryVisible: PropTypes.bool,
     fileInputRef: PropTypes.func,
@@ -134,6 +171,8 @@ TargetPane.propTypes = {
         receivedBlocks: PropTypes.bool
     }),
     onActivateBlocksTab: PropTypes.func.isRequired,
+    onBackdropFileUpload: PropTypes.func,
+    onBackdropFileUploadClick: PropTypes.func,
     onChangeSpriteDirection: PropTypes.func,
     onChangeSpriteName: PropTypes.func,
     onChangeSpriteRotationStyle: PropTypes.func,
@@ -144,14 +183,17 @@ TargetPane.propTypes = {
     onDeleteSprite: PropTypes.func,
     onDrop: PropTypes.func,
     onDuplicateSprite: PropTypes.func,
+    onEmptyBackdropClick: PropTypes.func,
     onExportSprite: PropTypes.func,
     onFileUploadClick: PropTypes.func,
+    onNewBackdropClick: PropTypes.func,
     onNewSpriteClick: PropTypes.func,
     onPaintSpriteClick: PropTypes.func,
     onRequestCloseExtensionLibrary: PropTypes.func,
     onRequestCloseSpriteLibrary: PropTypes.func,
     onSelectSprite: PropTypes.func,
     onSpriteUpload: PropTypes.func,
+    onSurpriseBackdropClick: PropTypes.func,
     onSurpriseSpriteClick: PropTypes.func,
     raiseSprites: PropTypes.bool,
     spriteLibraryVisible: PropTypes.bool,

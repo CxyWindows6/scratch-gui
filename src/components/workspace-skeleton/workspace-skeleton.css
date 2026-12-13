@@ -1,0 +1,52 @@
+@import "../../css/colors.css";
+@import "../../css/units.css";
+
+.skeleton {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    background-color: $ui-primary;
+    color: $text-primary-transparent;
+}
+
+.header {
+    height: $workspace-header-height;
+    display: flex;
+    align-items: center;
+    padding: 0 $gap-lg;
+    background-color: $ui-secondary;
+    font-size: 0.85rem;
+}
+
+.body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: $gap-md;
+    padding: $gap-lg;
+}
+
+.block {
+    border-radius: $radius-panel;
+    background-color: $ui-secondary;
+    animation: skeleton-pulse 1.4s $ease-standard infinite alternate;
+}
+
+.sidebar {
+    flex: 0 0 22%;
+}
+
+.canvas {
+    flex: 1;
+}
+
+.stage {
+    flex: 0 0 34%;
+}
+
+@keyframes skeleton-pulse {
+    from { opacity: 0.55; }
+    to { opacity: 1; }
+}

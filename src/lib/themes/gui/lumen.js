@@ -1,34 +1,37 @@
 const guiColors = {
     /* CSS color-scheme keyword: only light/dark are valid; never rename with the gui key. */
     'color-scheme': 'light',
+    'font-weight-normal': '400',
+    'font-weight-medium': '500',
+    'font-weight-bold': '700',
 
-    /* Paper editorial ramp (claude-design warm grays): ivory ground, slate ink. */
-    'ui-primary': '#faf9f5',
-    'ui-secondary': '#f5f4ed',
-    'ui-tertiary': '#e8e6dc',
-    'ui-modal-overlay': 'rgba(31,30,29,0.45)',
-    'ui-modal-background': 'hsla(0, 100%, 100%, 1)', /* #FFFFFF */
-    'ui-modal-foreground': '#3d3d3a',
-    'ui-modal-header-background': '#faf9f5',
-    'ui-modal-header-foreground': '#141413',
+    /* Neutral paper ramp; separation comes from 1%-3% lightness layers, not hard borders. */
+    'ui-primary': '#fcfcfb',
+    'ui-secondary': '#f5f5f3',
+    'ui-tertiary': '#f0f0ee',
+    'ui-modal-overlay': 'rgba(11,11,10,0.45)',
+    'ui-modal-background': '#fcfcfb',
+    'ui-modal-foreground': '#30302e',
+    'ui-modal-header-background': '#f5f5f3',
+    'ui-modal-header-foreground': '#20201e',
 
-    'ui-white': 'hsla(0, 100%, 100%, 1)', /* #FFFFFF */
-    'ui-white-dim': 'hsla(0, 100%, 100%, 0.75)', /* 25% transparent version of ui-white */
-    'ui-white-transparent': 'hsla(0, 100%, 100%, 0.25)', /* 25% transparent version of ui-white */
-    'ui-transparent': 'hsla(0, 100%, 100%, 0)', /* 25% transparent version of ui-white */
+    'ui-white': '#fcfcfb',
+    'ui-white-dim': 'rgba(252,252,251,0.75)',
+    'ui-white-transparent': 'rgba(252,252,251,0.25)',
+    'ui-transparent': 'rgba(252,252,251,0)',
 
-    'ui-black-transparent': 'rgba(31,30,29,0.15)',
+    'ui-black-transparent': 'rgba(32,32,30,0.03)',
 
-    'text-primary': '#141413',
-    'text-primary-transparent': 'rgba(20,19,19,0.82)',
+    'text-primary': '#20201e',
+    'text-primary-transparent': 'rgba(32,32,30,0.72)',
 
     'motion-primary': 'hsla(215, 100%, 65%, 1)', /* #4C97FF */
     'motion-primary-transparent': 'hsla(215, 100%, 65%, 0.9)', /* 90% transparent version of motion-primary */
     'motion-tertiary': 'hsla(215, 60%, 50%, 1)', /* #3373CC */
 
     'looks-secondary': 'hsla(260, 60%, 60%, 1)', /* #855CD6 */
-    'looks-transparent': 'hsla(260, 60%, 60%, 0.35)', /* 35% transparent version of looks-tertiary */
-    'looks-light-transparent': 'hsla(260, 60%, 60%, 0.15)', /* 15% transparent version of looks-tertiary */
+    'looks-transparent': 'hsla(260, 60%, 60%, 0.35)', /* 35% transparent version of looks-secondary */
+    'looks-light-transparent': 'hsla(260, 60%, 60%, 0.15)', /* 15% transparent version of looks-secondary */
     'looks-secondary-dark': 'hsla(260, 42%, 51%, 1)', /* #714EB6 */
 
     'red-primary': 'hsla(20, 100%, 55%, 1)', /* #FF661A */
@@ -52,35 +55,35 @@ const guiColors = {
     'extensions-primary': 'hsla(163, 85%, 40%, 1)', /* #0FBD8C */
     'extensions-tertiary': 'hsla(163, 85%, 30%, 1)', /* #0B8E69 */
     'extensions-transparent': 'hsla(163, 85%, 40%, 0.35)', /* 35% transparent version of extensions-primary */
-    'extensions-light': 'hsla(163, 57%, 85%, 1)', /* opaque version of extensions-transparent, on white bg */
+    'extensions-light': 'hsla(163, 57%, 85%, 1)', /* opaque version of extensions-transparent, on a light bg */
 
     'drop-highlight': 'hsla(215, 100%, 77%, 1)', /* lighter than motion-primary */
 
     'menu-bar-background': 'var(--ui-secondary)',
     'menu-bar-background-image': 'none',
-    'menu-bar-foreground': '#141413',
+    'menu-bar-foreground': '#20201e',
 
-    'assets-background': '#ffffff',
+    'assets-background': '#fcfcfb',
 
-    'input-background': '#ffffff',
+    'input-background': '#fcfcfb',
 
-    'popover-background': '#ffffff',
+    'popover-background': '#fcfcfb',
 
-    'shadow': 'rgba(31,30,29,0.12)',
-    'shadow-drag': 'rgba(31,30,29,0.35)',
+    'shadow': 'rgba(11,11,10,0.10)',
+    'shadow-drag': 'rgba(11,11,10,0.28)',
     'focus-ring': '#154c92',
 
-    'badge-background': '#f0eee6',
-    'badge-border': '#e8e6dc',
+    'badge-background': '#f5f5f3',
+    'badge-border': 'rgba(32,32,30,0.03)',
 
-    'fullscreen-background': '#ffffff',
-    'fullscreen-accent': '#f0eee6',
+    'fullscreen-background': '#fcfcfb',
+    'fullscreen-accent': '#f5f5f3',
 
-    'page-background': '#ffffff',
-    'page-foreground': '#000000',
+    'page-background': '#fcfcfb',
+    'page-foreground': '#20201e',
 
-    'project-title-inactive': 'rgba(20,19,19,0.06)',
-    'project-title-hover': 'rgba(20,19,19,0.10)',
+    'project-title-inactive': 'rgba(32,32,30,0.02)',
+    'project-title-hover': 'rgba(32,32,30,0.03)',
 
     'link-color': '#154c92',
 

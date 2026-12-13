@@ -21,23 +21,23 @@
 
     box-sizing: border-box;
     height: 100%;
+    min-width: 0;
     min-height: 0;
 
-    flex-shrink: 0;
+    /* Stage 1: the rail width now comes from gui.css .sidebar (fluid
+       clamp), so the bar itself may shrink with its pane instead of
+       forcing overflow. Internal items keep their own min sizes. */
+    flex-shrink: 1;
     padding: $gap-lg 0 $gap-sm;
 
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-size: $menu-bar-standard-font-size;
-    font-weight: bold;
+    font-weight: var(--font-weight-bold);
     background-color: $menu-bar-background;
     background-image: $menu-bar-background-image;
     color: $menu-bar-foreground;
 }
 
-/*
-    Surge Editor: the menu bar alignment preference translates this wrapper
-    instead of the bar itself, so the background keeps filling the width.
-*/
 .menu-bar-inner {
     display: flex;
     flex-direction: column;
@@ -47,9 +47,137 @@
     min-width: 0;
     width: 100%;
     height: 100%;
-    /* The alignment preference (menu-bar.jsx updateAlignment) is inert in
-       rail mode: updateAlignment early-returns when the computed flex
-       direction is column, so no inline transform is ever written here. */
+}
+
+.brand-row {
+    order: 0;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: $gap-sm;
+    min-width: 0;
+    padding: $gap-sm $gap-lg $gap-md;
+    font-family: Georgia, "Times New Roman", "Songti SC", SimSun, serif;
+    font-size: 1.05rem;
+    font-weight: var(--font-weight-normal);
+}
+
+.brand-logo {
+    width: 1.75rem;
+    height: 1.75rem;
+    object-fit: contain;
+}
+
+.project-block {
+    order: 1;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: $gap-sm;
+    padding: $gap-md $gap-lg;
+    background-color: color-mix(in srgb, currentColor 2%, $menu-bar-background);
+}
+
+.project-status {
+    display: flex;
+    align-items: center;
+    gap: $gap-sm;
+    color: $text-primary-transparent;
+    font-size: 0.75rem;
+}
+
+.status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-radius: 50%;
+    background-color: $pen-primary;
+}
+
+.status-dirty {
+    background-color: $control-primary;
+}
+
+.status-saving {
+    background-color: $motion-primary;
+}
+
+.nav-button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.sidebar-mode .menu-bar-item {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: start;
+    gap: $gap-md;
+}
+
+.sidebar-mode .menu-bar-item img {
+    flex: none;
+}
+
+.nav-accordion-sidebar .menu-bar-menu {
+    position: static;
+    width: 100%;
+}
+
+.nav-accordion-sidebar .menu-bar-menu > ul {
+    position: static;
+    max-height: none;
+    margin-top: $gap-sm;
+    border-radius: $radius-panel;
+    background-color: $ui-secondary;
+    box-shadow: 0 4px 12px $shadow;
+    overflow: visible;
+}
+
+.backpack-dock {
+    order: 4;
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 40%;
+    padding: $gap-sm $gap-md;
+    background-color: color-mix(in srgb, currentColor 2%, $menu-bar-background);
+    overflow: hidden;
+}
+
+.sidebar-mode .account-info-group {
+    display: none;
+}
+
+.sidebar-footer {
+    order: 5;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: $gap-sm;
+    padding: $gap-md $gap-lg;
+    background-color: color-mix(in srgb, currentColor 2%, $menu-bar-background);
+    color: $text-primary-transparent;
+    font-size: 0.75rem;
+}
+
+.footer-button {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.footer-button:hover {
+    color: $text-primary;
+}
+
+.version {
+    margin-top: $gap-sm;
+    font-variant-numeric: tabular-nums;
 }
 
 .main-menu {
@@ -60,6 +188,14 @@
     align-items: stretch;
     flex-grow: 0;
     gap: $gap-sm;
+}
+
+.sidebar-mode .main-menu {
+    order: 2;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 $gap-sm $gap-sm;
+    overflow-y: auto;
 }
 
 .inactive {
@@ -90,15 +226,20 @@
     padding: 0.375rem $gap-sm;
     border-radius: $radius-panel;
     min-height: 2.5rem;
+    height: auto;
+    white-space: normal;
 }
 
 .menu-bar-item.hoverable {
     cursor: pointer;
 }
 
-.menu-bar-item.active,
 .menu-bar-item.hoverable:hover {
-    background-color: $ui-black-transparent;
+    background-color: color-mix(in srgb, currentColor 2%, $menu-bar-background);
+}
+
+.menu-bar-item.active {
+    background-color: color-mix(in srgb, currentColor 3%, $menu-bar-background);
 }
 
 .menu-bar-item.growable {
@@ -163,7 +304,10 @@
 }
 
 .feedback-button {
-    background-color: white;
+    /* Stage 1: was hard-coded pure white, which painted a glaring white
+       slab across the fluid sidebar in dark themes (known defect, §1.1).
+       Use a theme surface token instead; the footer rebuild is stage 3. */
+    background-color: color-mix(in srgb, currentColor 3%, $menu-bar-background);
     color: inherit;
     height: auto;
     min-height: 2rem;
@@ -174,8 +318,8 @@
 }
 
 .menu-bar :focus-visible {
-    outline: 2px solid $focus-ring;
-    outline-offset: -2px;
+    outline: none;
+    box-shadow: inset 0 0 0 1px $focus-ring, inset 0 0 0 3px $focus-ring;
 }
 
 .divider {
@@ -183,7 +327,7 @@
     width: 2rem;
     margin: 0 auto;
     border: 0;
-    border-top: 1px solid $ui-black-transparent;
+    background-color: color-mix(in srgb, currentColor 3%, $menu-bar-background);
     flex: none;
 }
 
@@ -229,7 +373,7 @@
 }
 
 .remix-button {
-    background-color: $pen-primary
+    background-color: $pen-primary;
 }
 
 .remix-button-icon {
@@ -319,6 +463,38 @@
 
 .collapsible-label {
     margin: 0 .25rem;
+    /* Stage 1 sidebar shrink (menubar audit P1): long unbroken localized
+       words must wrap inside the fluid sidebar instead of painting out
+       of the item box. */
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    max-width: 100%;
+    line-height: 1.2;
+    text-align: center;
+}
+
+/* Stage 2 slice E: all five rail labels (settings / file / edit / addons /
+   advanced) stay readable at 1024. settings-menu.css hides its own label
+   below 1124px; override it from the rail root with higher specificity
+   (local boundary: settings-menu.css is a sibling module, not this file).
+   Labels wrap to two lines instead of truncating or dropping to icon-only. */
+.menu-bar [class*="settings-menu_dropdown-label"] {
+    display: inline;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    max-width: 100%;
+    line-height: 1.2;
+    text-align: center;
+}
+
+/* Stage 1 audit P1: the author row is a flex row whose text block has no
+   min-width floor of its own; let it shrink (ellipsis already handles
+   truncation) instead of forcing sidebar overflow on long titles. */
+.menu-bar .author-info {
+    min-width: 0;
+    max-width: 100%;
 }
 
 @media only screen and (max-width: 1124px) {

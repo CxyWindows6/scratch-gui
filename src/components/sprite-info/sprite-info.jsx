@@ -15,8 +15,6 @@ import {isWideLocale} from '../../lib/locale-utils.js';
 
 import styles from './sprite-info.css';
 
-import xIcon from './icon--x.svg';
-import yIcon from './icon--y.svg';
 import showIcon from '!../../lib/tw-recolor/build!./icon--show.svg';
 import hideIcon from '!../../lib/tw-recolor/build!./icon--hide.svg';
 import ToggleButtons from '../toggle-buttons/toggle-buttons.jsx';
@@ -49,6 +47,8 @@ class SpriteInfo extends React.Component {
             this.props.name !== nextProps.name ||
             this.props.stageSize !== nextProps.stageSize ||
             this.props.visible !== nextProps.visible ||
+            this.props.headerActions !== nextProps.headerActions ||
+            this.props.intl.locale !== nextProps.intl.locale ||
             // Only update these if rounded value has changed
             Math.round(this.props.direction) !== Math.round(nextProps.direction) ||
             Math.round(this.props.size) !== Math.round(nextProps.size) ||
@@ -58,23 +58,10 @@ class SpriteInfo extends React.Component {
     }
     render () {
         const {
+            componentRef,
             stageSize
         } = this.props;
 
-        const sprite = (
-            <FormattedMessage
-                defaultMessage="Sprite"
-                description="Sprite info label"
-                id="gui.SpriteInfo.sprite"
-            />
-        );
-        const showLabel = (
-            <FormattedMessage
-                defaultMessage="Show"
-                description="Sprite info show label"
-                id="gui.SpriteInfo.show"
-            />
-        );
         const sizeLabel = (
             <FormattedMessage
                 defaultMessage="Size"
@@ -87,12 +74,7 @@ class SpriteInfo extends React.Component {
 
         const spriteNameInput = (
             <BufferedInput
-                className={classNames(
-                    styles.spriteInput,
-                    {
-                        [styles.columnInput]: labelAbove
-                    }
-                )}
+                className={styles.spriteInput}
                 disabled={this.props.disabled}
                 placeholder={this.props.intl.formatMessage(messages.spritePlaceholder)}
                 tabIndex="0"
@@ -104,18 +86,6 @@ class SpriteInfo extends React.Component {
 
         const xPosition = (
             <div className={styles.group}>
-                {
-                    (stageSize === STAGE_DISPLAY_SIZES.full || stageSize === STAGE_DISPLAY_SIZES.large) ?
-                        <div className={styles.iconWrapper}>
-                            <img
-                                aria-hidden="true"
-                                className={classNames(styles.xIcon, styles.icon)}
-                                src={xIcon}
-                                draggable={false}
-                            />
-                        </div> :
-                        null
-                }
                 <Label text="x">
                     <BufferedInput
                         small
@@ -132,18 +102,6 @@ class SpriteInfo extends React.Component {
 
         const yPosition = (
             <div className={styles.group}>
-                {
-                    (stageSize === STAGE_DISPLAY_SIZES.full || stageSize === STAGE_DISPLAY_SIZES.large) ?
-                        <div className={styles.iconWrapper}>
-                            <img
-                                aria-hidden="true"
-                                className={classNames(styles.yIcon, styles.icon)}
-                                src={yIcon}
-                                draggable={false}
-                            />
-                        </div> :
-                        null
-                }
                 <Label text="y">
                     <BufferedInput
                         small
@@ -158,11 +116,20 @@ class SpriteInfo extends React.Component {
             </div>
         );
 
+        const headerActions = this.props.headerActions ? (
+            <div className={styles.headerActions}>
+                {this.props.headerActions}
+            </div>
+        ) : null;
+
         if (stageSize === STAGE_DISPLAY_SIZES.small) {
             return (
-                <Box className={styles.spriteInfo}>
+                <Box
+                    className={styles.spriteInfo}
+                    componentRef={componentRef}
+                >
                     <div className={classNames(styles.row, styles.rowPrimary)}>
-                        <div className={styles.group}>
+                        <div className={classNames(styles.group, styles.nameGroup)}>
                             {spriteNameInput}
                         </div>
                     </div>
@@ -170,34 +137,25 @@ class SpriteInfo extends React.Component {
                         {xPosition}
                         {yPosition}
                     </div>
+                    {headerActions}
                 </Box>
             );
         }
 
         return (
-            <Box className={styles.spriteInfo}>
+            <Box
+                className={styles.spriteInfo}
+                componentRef={componentRef}
+            >
                 <div className={classNames(styles.row, styles.rowPrimary)}>
-                    <div className={styles.group}>
-                        <Label
-                            above={labelAbove}
-                            text={sprite}
-                        >
-                            {spriteNameInput}
-                        </Label>
+                    <div className={classNames(styles.group, styles.nameGroup)}>
+                        {spriteNameInput}
                     </div>
                     {xPosition}
                     {yPosition}
                 </div>
                 <div className={classNames(styles.row, styles.rowSecondary)}>
                     <div className={labelAbove ? styles.column : styles.group}>
-                        {
-                            stageSize === STAGE_DISPLAY_SIZES.full || stageSize === STAGE_DISPLAY_SIZES.large ?
-                                <Label
-                                    secondary
-                                    text={showLabel}
-                                /> :
-                                null
-                        }
                         <ToggleButtons
                             buttons={[
                                 {
@@ -244,6 +202,7 @@ class SpriteInfo extends React.Component {
                         />
                     </div>
                 </div>
+                {headerActions}
             </Box>
         );
     }
@@ -254,7 +213,9 @@ SpriteInfo.propTypes = {
         PropTypes.string,
         PropTypes.number
     ]),
+    componentRef: PropTypes.func,
     disabled: PropTypes.bool,
+    headerActions: PropTypes.node,
     intl: intlShape,
     name: PropTypes.string,
     onChangeDirection: PropTypes.func,

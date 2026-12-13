@@ -27,6 +27,15 @@ import {
     closeTelemetryModal,
     openExtensionLibrary
 } from '../reducers/modals';
+import {
+    closeWorkspacePage,
+    openWorkspacePage,
+    setSettingsSection,
+    setInitialTab,
+    clearInitialTab,
+    WORKSPACE_PAGE,
+    SETTINGS_SECTION
+} from '../reducers/workspace-page';
 
 import FontLoaderHOC from '../lib/font-loader-hoc.jsx';
 import LocalizationHOC from '../lib/localization-hoc.jsx';
@@ -43,6 +52,8 @@ import GUIComponent from '../components/gui/gui.jsx';
 import {setIsScratchDesktop} from '../lib/isScratchDesktop.js';
 import TWFullScreenResizerHOC from '../lib/tw-fullscreen-resizer-hoc.jsx';
 import TWThemeManagerHOC from './tw-theme-manager-hoc.jsx';
+import {setTheme} from '../reducers/theme';
+import {persistTheme} from '../lib/themes/themePersistance';
 
 const {RequestMetadata, setMetadata, unsetMetadata} = storage.scratchFetch;
 
@@ -112,6 +123,7 @@ class GUI extends React.Component {
         return (
             <GUIComponent
                 loading={fetchingProject || isLoading || loadingStateVisible}
+                projectId={this.props.projectId}
                 {...componentProps}
             >
                 {children}
@@ -159,6 +171,10 @@ const mapStateToProps = state => {
     const loadingState = state.scratchGui.projectState.loadingState;
     return {
         activeTabIndex: state.scratchGui.editorTab.activeTabIndex,
+        activePage: state.scratchGui.workspacePage.activePage,
+        addonFocusId: state.scratchGui.workspacePage.addonFocusId,
+        settingsSection: state.scratchGui.workspacePage.settingsSection,
+        initialTab: state.scratchGui.workspacePage.initialTab,
         alertsVisible: state.scratchGui.alerts.visible,
         backdropLibraryVisible: state.scratchGui.modals.backdropLibrary,
         blocksTabVisible: state.scratchGui.editorTab.activeTabIndex === BLOCKS_TAB_INDEX,
@@ -172,9 +188,11 @@ const mapStateToProps = state => {
         isFullScreen: state.scratchGui.mode.isFullScreen || state.scratchGui.mode.isEmbedded,
         isPlayerOnly: state.scratchGui.mode.isPlayerOnly,
         isRtl: state.locales.isRtl,
+        locale: state.locales.locale,
         isShowingProject: getIsShowingProject(loadingState),
         loadingStateVisible: state.scratchGui.modals.loadingProject,
         projectId: state.scratchGui.projectState.projectId,
+        projectChanged: state.scratchGui.projectChanged,
         soundsTabVisible: state.scratchGui.editorTab.activeTabIndex === SOUNDS_TAB_INDEX,
         targetIsStage: (
             state.scratchGui.targets.stage &&
@@ -199,7 +217,23 @@ const mapDispatchToProps = dispatch => ({
     onActivateSoundsTab: () => dispatch(activateTab(SOUNDS_TAB_INDEX)),
     onRequestCloseBackdropLibrary: () => dispatch(closeBackdropLibrary()),
     onRequestCloseCostumeLibrary: () => dispatch(closeCostumeLibrary()),
-    onRequestCloseTelemetryModal: () => dispatch(closeTelemetryModal())
+    onRequestCloseTelemetryModal: () => dispatch(closeTelemetryModal()),
+    onOpenSettingsPage: (section = SETTINGS_SECTION.LANGUAGE) =>
+        dispatch(openWorkspacePage(WORKSPACE_PAGE.SETTINGS, {section})),
+    onOpenAdvancedSettings: () => dispatch(openWorkspacePage(WORKSPACE_PAGE.SETTINGS, {
+        section: SETTINGS_SECTION.ADVANCED
+    })),
+    onClickAddonSettings: addonId => dispatch(openWorkspacePage(WORKSPACE_PAGE.ADDONS, {
+        addonFocusId: typeof addonId === 'string' ? addonId : null
+    })),
+    onCloseWorkspacePage: () => dispatch(closeWorkspacePage()),
+    onSetSettingsSection: section => dispatch(setSettingsSection(section)),
+    onSetInitialTab: tab => dispatch(setInitialTab(tab)),
+    onClearInitialTab: () => dispatch(clearInitialTab()),
+    onChangeTheme: (theme, guiMode) => {
+        dispatch(setTheme(theme));
+        persistTheme(theme, guiMode);
+    }
 });
 
 const ConnectedGUI = injectIntl(connect(

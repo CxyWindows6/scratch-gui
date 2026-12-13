@@ -17,57 +17,183 @@
 @import "../../css/colors.css";
 @import "../../css/filters.css";
 
-body {
+.container {
     background-color: $page-background;
     color: $page-foreground;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    margin: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
 }
 
-a[href] {
+.container a[href] {
     color: $link-color;
     text-decoration: underline;
 }
-a:active, a:focus {
+.container a:active, .container a:focus {
     outline: none;
     box-shadow: 0 0 0 3px $looks-transparent;
 }
 
-.container {
-    position: absolute;
-    top: 0;
-    left: 0;
+.container .section {
     width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-.section {
     max-width: 1280px;
     margin: auto;
+    box-sizing: border-box;
 }
 
-.header {
+.container .header {
     position: relative;
+    flex: none;
     padding: 8px 20px;
     background-color: $ui-secondary;
     box-shadow: 0 2px 5px $shadow;
 }
 @media (max-width: 700px) {
-    .header {
+    .container .header {
         padding-left: 5px;
         padding-right: 5px;
     }
 }
-.header .section {
+.container .header .section {
     display: flex;
     flex-direction: row;
     align-items: center;
 }
 
-.button {
+/* Codex plugin-page morphology (ui-rewrite-plan §1.3): centered page
+   title block above the search/filter tool row. */
+.container .page-head {
+    flex: none;
+    text-align: center;
+    padding: 28px 20px 6px;
+}
+.container .page-title {
+    margin: 0 0 6px;
+    font-size: 28px;
+    font-weight: 600;
+}
+.container .page-sub {
+    margin: 0;
+    opacity: 0.7;
+    font-size: 14px;
+}
+.container .group-filter {
+    height: 36px;
+    margin-left: 10px;
+    padding: 0 8px;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 4px;
+    background-color: $ui-secondary;
+    color: inherit;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+/* Featured wide banner slot: first recommended addon, one-line pitch,
+   single enable action. All surfaces are theme tokens. */
+.container .featured-hero {
+    margin: 14px 0 18px;
+    padding: 26px 22px;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 16px;
+    background: linear-gradient(135deg, $ui-tertiary, $ui-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    position: relative;
+}
+/* Prompt capsule: inverted theme tokens keep it contrasting in both
+   themes without ever using pure black/white. */
+.container .featured-capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background-color: $text-primary;
+    color: $ui-primary;
+    box-shadow: 0 2px 8px $shadow;
+}
+.container .featured-capsule-icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+}
+.container .featured-capsule-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.container .featured-dots {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.container .featured-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border-radius: 50%;
+    border: none;
+    background-color: $ui-black-transparent;
+    cursor: pointer;
+}
+.container .featured-dot-selected {
+    background-color: $text-primary;
+}
+.container .featured-heading {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 4px 0 10px;
+}
+.container .featured-tag {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+.container .featured-name {
+    font-size: 20px;
+    font-weight: 600;
+}
+.container .featured-desc {
+    opacity: 0.8;
+    max-width: 640px;
+}
+.container .featured-button {
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 1px solid $ui-black-transparent;
+    /* Dark CTA pill in light theme, light in dark theme (inverted tokens). */
+    background-color: $text-primary;
+    color: $ui-primary;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.container .featured-button:not(:disabled):hover {
+    background-color: $ui-tertiary;
+}
+.container .featured-button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.container .button {
     color: inherit;
     background: $ui-secondary;
     border: 1px solid $ui-black-transparent;
@@ -82,23 +208,23 @@ a:active, a:focus {
     display: flex;
     align-items: center;
 }
-.button:hover {
+.container .button:hover {
     background: $ui-tertiary;
 }
-.button:active, .button:focus-within {
+.container .button:active, .container .button:focus-within {
     box-shadow: 0 0 0 3px $looks-transparent;
 }
 
-.search-container {
+.container .search-container {
     display: flex;
     background-color: $ui-secondary;
     border: 1px solid $ui-black-transparent;
     border-radius: 4px;
 }
-.search-container:focus-within {
+.container .search-container:focus-within {
     box-shadow: 0 0 0 3px $looks-transparent;
 }
-.search-input {
+.container .search-input {
     color: inherit;
     width: 150px;
     height: 16px;
@@ -109,10 +235,10 @@ a:active, a:focus {
     font-size: 14px;
 }
 /* legacy edge */
-.search-input::-ms-clear {
+.container .search-input::-ms-clear {
     display: none;
 }
-.search-button {
+.container .search-button {
     height: 36px;
     width: 36px;
     border: none;
@@ -124,11 +250,11 @@ a:active, a:focus {
     background-position: center;
     filter: $filter-icon-black;
 }
-.search-input:not([value=""]) ~ .search-button {
+.container .search-input:not([value=""]) ~ .search-button {
     background-image: url("./icons/clear.svg") !important;
 }
 
-.feedback-button-outer {
+.container .feedback-button-outer {
     background: $ui-secondary;
     border: 1px solid $ui-black-transparent;
     color: inherit !important; /* override <a> colors */
@@ -143,246 +269,272 @@ a:active, a:focus {
     align-items: center;
     text-decoration: none !important;
 }
-.feedback-button-outer:active, .feedback-button-outer:focus-within {
+.container .feedback-button-outer:active, .container .feedback-button-outer:focus-within {
     box-shadow: 0 0 0 3px $looks-transparent;
 }
-.feedback-button-inner {
+.container .feedback-button-inner {
     text-decoration: none;
     font-weight: bold;
     text-align: center;
 }
 
-.addons {
+.container .addons {
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
     padding: 10px 20px;
-    height: 100%;
 }
 @media (max-width: 700px) {
-    .addons {
+    .container .addons {
         padding-left: 5px;
         padding-right: 5px;
     }
 }
 
-.addon-group {
+.container .addon-group {
     margin: 0 0 10px 0;
 }
-.addon-group-name {
+
+/* Plugin page morphology (ui-rewrite-plan §1.3): two-column card grid in
+   the spirit of the Codex plugin list (icon + name + one-line description
+   + status control at the card edge). The per-addon enable switch and
+   expandable settings stay inside each card. One column when narrow. */
+.container .addon-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: start;
+}
+@media (max-width: 900px) {
+    .container .addon-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Search spans the header row (Codex tool-row morphology) instead of a
+   fixed 150px box; the feedback/action button keeps its size. */
+.container .header .search-container {
+    flex: 1;
+    min-width: 0;
+}
+.container .header .search-input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+}
+.container .addon-group-name {
     background: none;
     border: none;
     width: 100%;
     display: flex;
     align-items: center;
 }
-.addon-group-name::after {
+.container .addon-group-name::after {
     margin-left: 16px;
     content: '';
     border-top: 1px solid $ui-black-transparent;
     width: 100px;
     flex: 1;
 }
-.addon-group-expand-container {
+.container .addon-group-expand-container {
     margin-right: 8px;
     border-radius: 5px;
     width: 24px;
     height: 24px;
 }
-.addon-group-name:hover .addon-group-expand-container {
+.container .addon-group-name:hover .addon-group-expand-container {
     background: $ui-black-transparent;
 }
-.addon-group-expand-icon {
+.container .addon-group-expand-icon {
     width: 100%;
     height: 100%;
     filter: $filter-icon-black;
 }
-.addon-group-expand-icon[data-open="true"] {
+.container .addon-group-expand-icon[data-open="true"] {
     transform: scaleY(-1);
 }
 
-.addon {
+.container .addon {
     box-shadow: 0 2px 5px $shadow;
     border: 1px solid $ui-black-transparent;
-    border-radius: 5px;
-    margin: 10px 0 10px 0;
+    border-radius: 10px;
+    /* Grid gap owns spacing now (see .addon-grid); min-width 0 lets long
+       addon names/settings shrink inside their card instead of blowing
+       out the column. */
+    margin: 0;
+    min-width: 0;
     font-size: 14px;
 }
-.addon-dirty {
+.container .addon-dirty {
     background-color: $ui-tertiary;
 }
 
-.addon-header {
-    padding: 0 10px;
-    height: 50px;
+.container .addon-header {
+    padding: 10px 12px;
+    min-height: 50px;
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
 }
 
-.extension-image {
+.container .extension-image {
     height: 16px;
     width: 16px;
     margin-right: 8px;
     filter: $filter-icon-black;
 }
 
-.addon-title {
+.container .addon-title {
     cursor: pointer;
     display: flex;
     align-items: center;
     white-space: nowrap;
 }
-.addon-switch {
+.container .addon-switch {
     margin-right: 8px;
 }
-.addon-title-text {
-
+.container .addon-title-text {
+    font-weight: 600;
 }
-.addon-id {
+.container .addon-id {
     margin-left: 10px;
 }
 
-.inline-description {
+.container .inline-description {
     opacity: 0.7;
-    margin-left: 10px;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    /* Card layout: description drops to its own full-width line under the
+       title row instead of ellipsis-truncating inside a narrow column. */
+    flex: 1 1 100%;
+    margin: 6px 0 0;
+    overflow-wrap: anywhere;
 }
 
-.addon-operations {
+.container .addon-operations {
     margin-left: auto;
     padding-left: 4px;
     display: flex;
     align-items: center;
 }
 
-.reset-button {
+.container .reset-button {
     display: flex;
     border-radius: 4px;
     cursor: pointer;
     border: none;
     background-color: transparent;
 }
-.reset-button:hover {
+.container .reset-button:hover {
     background: $ui-black-transparent;
 }
-.reset-button:active, .reset-button:focus-within {
+.container .reset-button:active, .container .reset-button:focus-within {
     outline: none;
     box-shadow: 0 0 0 3px $looks-transparent;
 }
-.reset-button-image {
+.container .reset-button-image {
     padding: 1px 0;
     height: 16px;
     width: 16px;
     filter: $filter-icon-black;
 }
 
-.switch {
-    display: block;
-    background: #333;
-    width: 40px;
-    height: 22px;
+/* Codex-style enable control: '+' circle enables, '✓' circle disables
+   (same toggle semantics as the old switch; inverted tokens for 'on'). */
+.container .switch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
     border: 1px solid $ui-black-transparent;
-    border-radius: 12px;
-    position: relative;
+    border-radius: 50%;
+    background-color: $ui-tertiary;
+    color: inherit;
+    font-family: inherit;
+    font-size: 17px;
+    line-height: 1;
     cursor: pointer;
     transition: 0.25s ease;
-    transition-property: background;
+    transition-property: background, color;
 }
-.switch[state="on"] {
-    background: $looks-secondary;
+.container .switch[state="on"] {
+    background-color: $text-primary;
+    color: $ui-primary;
 }
-.switch::before {
-    content: "";
-    position: absolute;
-    display: block;
-    width: 12px;
-    height: 12px;
-    background: #fff;
-    border-radius: 6px;
-    top: 4px;
-    left: 4px;
-    transition: 0.25s ease;
-    transition-property: background, left;
-}
-.switch[state="on"]::before {
-    background: #fff;
-    left: auto;
-    right: 3px;
-}
-.switch:active, .switch:focus-within {
+.container .switch:active, .container .switch:focus-within {
     outline: none;
     box-shadow: 0 0 0 3px $looks-transparent;
 }
 
-.tag-container {
+.container .tag-container {
     display: flex;
     align-items: center;
 }
-.tag {
+.container .tag {
     border-radius: 4px;
     padding: 2px 5px;
     margin-left: 10px;
     border-bottom: 2px solid #111;
     white-space: nowrap;
 }
-.tag-recommended {
-    color: white;
+.container .tag-recommended {
+    color: #f7f6f2;
     background-color: #175ef8;
     border-color: #0e44b8;
 }
-.tag-theme {
-    color: black;
+.container .tag-theme {
+    color: #181817;
     background-color: #9ad4cf;
     border-color: #628f8c;
 }
-.tag-beta {
-    color: white;
+.container .tag-beta {
+    color: #f7f6f2;
     background-color: #fd662b;
     border-color: #d84a12;
 }
-.tag-easter-egg {
-    color: black;
+.container .tag-easter-egg {
+    color: #181817;
     background-color: #b9f38d;
     border-color: #8fce5e;
 }
-.tag-new {
-    color: white;
+.container .tag-new {
+    color: #f7f6f2;
     background: #b117f8;
     border-color: #6f0073;
 }
-.tag-danger {
-    color: white;
+.container .tag-danger {
+    color: #f7f6f2;
     background: #fd2b2b;
     border-color: #d81212;
 }
 @media (max-width: 550px) {
-    .tag:not(.tag-beta) {
+    .container .tag:not(.tag-beta) {
         display: none;
     }
 }
 
-.addon-details {
+.container .addon-details {
     padding: 0 20px;
     margin-bottom: 10px;
 }
 
-.credit-container {
+.container .credit-container {
 
 }
-.credit-title {
+.container .credit-title {
     padding-right: 5px;
 }
-.credit {
+.container .credit {
 
 }
 
-.description {
+.container .description {
 
 }
 
-.notice {
-    color: black;
+.container .notice {
+    color: #181817;
     padding: 10px;
     border-radius: 5px;
     font-weight: bold;
@@ -391,21 +543,21 @@ a:active, a:focus {
     align-items: center;
     background: rgba(154, 212, 207, 0.7);
 }
-.notice-icon {
+.container .notice-icon {
     display: block;
     height: 16px;
     width: 16px;
     margin-right: 10px;
 }
 
-.setting-container {
+.container .setting-container {
     margin-top: 10px;
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
 }
 
-.setting {
+.container .setting {
     margin: 10px;
     margin-right: 30px;
     min-height: 35px;
@@ -413,14 +565,15 @@ a:active, a:focus {
     align-items: center;
     flex-wrap: wrap;
 }
-.setting-label {
+.container .setting-label {
     font-weight: bold;
     text-transform: uppercase;
     font-size: 12px;
     margin-right: 10px;
     opacity: 0.8;
 }
-.setting input {
+.container .setting input {
+    color: inherit;
     background: $input-background;
     border: 1px solid $ui-black-transparent;
     padding: 8px 12px;
@@ -428,25 +581,25 @@ a:active, a:focus {
     transition: 0.25s ease;
     transition-property: background;
 }
-.setting input:focus, .setting input:active {
+.container .setting input:focus, .container .setting input:active {
     outline: none;
     border-color: $looks-secondary;
     box-shadow: 0 0 0 3px $looks-transparent;
 }
-.setting input[type="checkbox"] {
+.container .setting input[type="checkbox"] {
     height: 20px;
     width: 20px;
     background-position: center center;
 }
 .setting input[type="number"],
-.setting input[type="text"] {
+.container .setting input[type="text"] {
     border-radius: 20px 0 0 20px;
     font-size: 14px;
     width: 75px;
     height: 35px;
     box-sizing: border-box;
 }
-.setting input[type="color"] {
+.container .setting input[type="color"] {
     height: 30px;
     width: 100px;
     box-sizing: border-box;
@@ -457,27 +610,28 @@ a:active, a:focus {
     border-radius: 4px 0px 0px 4px;
 }
 
-.reset-setting-button {
+.container .reset-setting-button {
     background-color: $input-background;
     border-left-width: 0;
     border-radius: 0 4px 4px 0px;
     box-sizing: border-box;
     height: 30px;
 }
-.reset-setting-button img {
+.container .reset-setting-button img {
     width: 20px;
     height: 20px;
     filter: $filter-icon-black;
 }
-.reset-setting-button[data-for-text-input="true"] {
+.container .reset-setting-button[data-for-text-input="true"] {
     height: 35px;
     border-radius: 0 20px 20px 0;
 }
 
-.select {
+.container .select {
     display: flex;
 }
-.select-option {
+.container .select-option {
+    color: inherit;
     cursor: pointer;
     padding: 10px;
     margin: 0;
@@ -489,71 +643,71 @@ a:active, a:focus {
     transition: 0.25s ease;
     transition-property: color, background, border;
 }
-.select-option:first-child {
+.container .select-option:first-child {
     border-top-left-radius: 4px;
     border-bottom-left-radius: 4px;
 }
-.select-option:last-child {
+.container .select-option:last-child {
     border-top-right-radius: 4px;
     border-bottom-right-radius: 4px;
     border-right-width: 1px;
 }
-.select-option.selected {
-    color: white;
+.container .select-option.selected {
+    color: #f7f6f2;
     background: $looks-secondary;
 }
-.select-option:active, .select-option:focus-within {
+.container .select-option:active, .container .select-option:focus-within {
     outline: none;
     box-shadow: 0 0 0 3px $looks-transparent;
     z-index: 10;
 }
 
-.presets {
+.container .presets {
     width: 100%;
 }
-.preset-button {
+.container .preset-button {
     margin-right: 10px;
 }
 
-.footer {
+.container .footer {
     opacity: 0.8;
 }
 
-.unsupported-container {
+.container .unsupported-container {
     margin-bottom: 10px;
 }
-.unsupported-addon {
+.container .unsupported-addon {
     padding-left: 5px;
 }
 
-.version {
+.container .version {
     margin-bottom: 10px;
     cursor: pointer;
 }
 
-.footer-buttons {
+.container .footer-buttons {
     margin-bottom: 10px;
     display: flex;
 }
-.footer-buttons > .button {
+.container .footer-buttons > .button {
     margin-right: 10px;
 }
-.reset-all-button {
+.container .reset-all-button {
 
 }
-.export-button {
+.container .export-button {
 
 }
-.import-button {
+.container .import-button {
 
 }
 
-.no-results {
+.container .no-results {
     text-align: center;
     font-style: italic;
 }
 
-.dirty-outer {
+.container .dirty-outer {
     display: flex;
     position: absolute;
     top: calc(100% - 8px);
@@ -562,10 +716,10 @@ a:active, a:focus {
     margin-left: 10px;
     z-index: 10;
     justify-content: center;
-    animation: dirty-appear 0.2s ease;
+    animation: addon-settings-dirty-appear 0.2s ease;
     pointer-events: none;
 }
-.dirty-inner {
+.container .dirty-inner {
     padding: 8px;
     background: $ui-tertiary;
     box-shadow: 0 2px 5px $shadow;
@@ -576,15 +730,15 @@ a:active, a:focus {
     text-align: center;
 }
 
-.dirty-button {
+.container .dirty-button {
     margin-left: 6px;
 }
 
-@keyframes dirty-appear {
+@keyframes addon-settings-dirty-appear {
     from {
         transform: translateY(-100%);
     }
-    to {
+    .container to {
         transform: translateY(0);
     }
 }

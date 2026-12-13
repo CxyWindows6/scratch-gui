@@ -45,6 +45,8 @@ const ACCENT_DEFAULT = ACCENT_RED;
 const GUI_LUMEN = 'lumen';
 const GUI_ONYX = 'onyx';
 const GUI_HEARTH = 'hearth';
+// Auto is a storage/UI preference only. Theme instances always contain a concrete GUI id.
+const GUI_AUTO = 'auto';
 const GUI_MAP = {
     [GUI_LUMEN]: guiLumen,
     [GUI_ONYX]: guiOnyx,
@@ -94,22 +96,36 @@ let themeObjectsCreated = 0;
 
 class Theme {
     constructor (accent, gui, blocks, customAccent) {
-        // do not modify these directly
-        /** @readonly */
-        this.id = ++themeObjectsCreated;
-        /** @readonly */
-        this.accent = Object.prototype.hasOwnProperty.call(ACCENT_MAP, accent) ? accent : ACCENT_DEFAULT;
-        /** @readonly */
-        this.gui = Object.prototype.hasOwnProperty.call(GUI_MAP, gui) ? gui : GUI_DEFAULT;
-        /** @readonly */
-        this.customAccent = normalizeAccentColor(customAccent) || DEFAULT_CUSTOM_ACCENT_COLOR;
-        /** @readonly */
-        this.blocks = Object.prototype.hasOwnProperty.call(BLOCKS_MAP, blocks) ? blocks : BLOCKS_DEFAULT;
+        // These values are immutable. Accent fields remain readable for addon compatibility,
+        // but GUI and block token resolution no longer consults them.
+        Object.defineProperties(this, {
+            id: {
+                enumerable: true,
+                value: ++themeObjectsCreated
+            },
+            accent: {
+                enumerable: true,
+                value: Object.prototype.hasOwnProperty.call(ACCENT_MAP, accent) ? accent : ACCENT_DEFAULT
+            },
+            gui: {
+                enumerable: true,
+                value: Object.prototype.hasOwnProperty.call(GUI_MAP, gui) ? gui : GUI_DEFAULT
+            },
+            customAccent: {
+                enumerable: true,
+                value: normalizeAccentColor(customAccent) || DEFAULT_CUSTOM_ACCENT_COLOR
+            },
+            blocks: {
+                enumerable: true,
+                value: Object.prototype.hasOwnProperty.call(BLOCKS_MAP, blocks) ? blocks : BLOCKS_DEFAULT
+            }
+        });
     }
 
     static lumen = new Theme(ACCENT_DEFAULT, GUI_LUMEN, BLOCKS_DEFAULT);
-    static onyx = new Theme(ACCENT_DEFAULT, GUI_ONYX, BLOCKS_DEFAULT);
+    static onyx = new Theme(ACCENT_BLUE, GUI_ONYX, BLOCKS_DEFAULT);
     static highContrast = new Theme(ACCENT_DEFAULT, GUI_DEFAULT, BLOCKS_HIGH_CONTRAST);
+    static hearth = new Theme(ACCENT_ORANGE, GUI_HEARTH, BLOCKS_DEFAULT);
 
     set (what, to) {
         if (what === 'accent') {
@@ -129,6 +145,10 @@ class Theme {
         return BLOCKS_MAP[this.blocks].blocksMediaFolder;
     }
 
+    /**
+     * @deprecated Accent selection is no longer part of token resolution.
+     * @returns {object} the legacy accent palette, for addons that still read it
+     */
     getAccentColors () {
         return this.accent === ACCENT_CUSTOM ? createCustomAccent(this.customAccent) : ACCENT_MAP[this.accent];
     }
@@ -136,7 +156,6 @@ class Theme {
     getGuiColors () {
         return defaultsDeep(
             {},
-            this.getAccentColors().guiColors,
             GUI_MAP[this.gui].guiColors,
             guiLumen.guiColors
         );
@@ -145,7 +164,6 @@ class Theme {
     getBlockColors () {
         return defaultsDeep(
             {},
-            this.getAccentColors().blockColors,
             GUI_MAP[this.gui].blockColors,
             BLOCKS_MAP[this.blocks].colors
         );
@@ -165,7 +183,6 @@ class Theme {
         }
         return defaultsDeep(
             {},
-            this.getAccentColors().blockColors,
             defaultBlockColors
         );
     }
@@ -194,6 +211,7 @@ export {
     GUI_LUMEN,
     GUI_ONYX,
     GUI_HEARTH,
+    GUI_AUTO,
     GUI_MAP,
 
     BLOCKS_THREE,
@@ -202,3 +220,14 @@ export {
     BLOCKS_CUSTOM,
     BLOCKS_MAP
 };
+
+export {
+    UI_CONTRAST_STORAGE_KEY,
+    UI_CONTRAST_DEFAULT,
+    UI_CONTRAST_EVENT,
+    normalizeUiContrast,
+    detectUiContrast,
+    persistUiContrast,
+    applyUiContrast,
+    onUiContrastChange
+} from './uiContrast';

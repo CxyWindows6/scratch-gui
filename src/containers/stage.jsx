@@ -5,7 +5,11 @@ import Renderer from 'scratch-render';
 import VM from 'scratch-vm';
 import {connect} from 'react-redux';
 
-import {STAGE_DISPLAY_SIZES} from '../lib/layout-constants';
+import {
+    getFluidStageDimensions,
+    getFullScreenStageDimensions,
+    getRendererResizeDimensions
+} from '../lib/screen-utils';
 import {getEventXY} from '../lib/touch-utils';
 import VideoProvider from '../lib/video/video-provider';
 import {BitmapAdapter as V2BitmapAdapter} from '@turbowarp/scratch-svg-renderer';
@@ -39,6 +43,7 @@ class Stage extends React.Component {
             'onWheel',
             'onContextMenu',
             'updateRect',
+            'resizeRenderer',
             'questionListener',
             'setDragCanvas',
             'clearDragCanvas',
@@ -90,11 +95,11 @@ class Stage extends React.Component {
         this.attachRectEvents();
         this.attachMouseEvents(this.canvas);
         this.updateRect();
-        this.renderer.resize(this.rect.width, this.rect.height);
+        this.resizeRenderer();
         this.props.vm.runtime.addListener('QUESTION', this.questionListener);
     }
     shouldComponentUpdate (nextProps, nextState) {
-        return this.props.stageSize !== nextProps.stageSize ||
+        return this.props.availableWidth !== nextProps.availableWidth ||
             this.props.isColorPicking !== nextProps.isColorPicking ||
             this.state.colorInfo !== nextState.colorInfo ||
             this.props.isFullScreen !== nextProps.isFullScreen ||
@@ -112,7 +117,7 @@ class Stage extends React.Component {
             this.stopColorPickingLoop();
         }
         this.updateRect();
-        this.renderer.resize(this.rect.width, this.rect.height);
+        this.resizeRenderer();
     }
     componentWillUnmount () {
         this.detachMouseEvents(this.canvas);
@@ -170,6 +175,17 @@ class Stage extends React.Component {
     }
     updateRect () {
         this.rect = this.canvas.getBoundingClientRect();
+    }
+    resizeRenderer () {
+        // A zero-sized stage happens while hide-stage collapses the column.
+        // Keep the last backing store instead of resizing to 0x0.
+        if (!this.rect || !this.rect.width || !this.rect.height) {
+            return;
+        }
+        // renderer.resize() multiplies by devicePixelRatio; pre-scale here so
+        // the backing resolution follows DPR but never exceeds 2x.
+        const resizeDimensions = getRendererResizeDimensions(this.rect.width, this.rect.height);
+        this.renderer.resize(resizeDimensions.width, resizeDimensions.height);
     }
     getScratchCoords (x, y) {
         const nativeSize = this.renderer.getNativeSize();
@@ -446,8 +462,13 @@ class Stage extends React.Component {
             vm, // eslint-disable-line no-unused-vars
             onActivateColorPicker, // eslint-disable-line no-unused-vars
             disableEditingTargetChange, // eslint-disable-line no-unused-vars
+            customStageSize,
+            availableWidth,
             ...props
         } = this.props;
+        const stageDimensions = this.props.isFullScreen ?
+            getFullScreenStageDimensions(customStageSize) :
+            getFluidStageDimensions(availableWidth, customStageSize);
         return (
             <StageComponent
                 canvas={this.canvas}
@@ -455,6 +476,7 @@ class Stage extends React.Component {
                 colorInfo={this.state.colorInfo}
                 dragRef={this.setDragCanvas}
                 question={this.state.question}
+                stageDimensions={stageDimensions}
                 onDoubleClick={this.handleDoubleClick}
                 onQuestionAnswered={this.handleQuestionAnswered}
                 {...props}
@@ -466,6 +488,7 @@ class Stage extends React.Component {
 Stage.propTypes = {
     onHighQualityPenChanged: PropTypes.func,
     highQualityPen: PropTypes.bool,
+    availableWidth: PropTypes.number,
     customStageSize: PropTypes.shape({
         width: PropTypes.number,
         height: PropTypes.number
@@ -481,7 +504,6 @@ Stage.propTypes = {
     micIndicator: PropTypes.bool,
     onActivateColorPicker: PropTypes.func,
     onDeactivateColorPicker: PropTypes.func,
-    stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired,
     useEditorDragStyle: PropTypes.bool,
     vm: PropTypes.instanceOf(VM).isRequired
 };

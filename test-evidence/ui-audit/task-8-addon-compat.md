@@ -1,5 +1,7 @@
 # task-8｜addon 兼容防御：验证方法
 
+> 状态注记（2026-12-10 核）：本文记录 MDUI 时期 menu-bar 的属性防御结论，正文的 `--surge-menu-bar-height` 变量名、64px 结论与行号保留为当时史实。2026-12-05 恢复 TurboWarp 官方 UI（`290912f`）后，`src/components/menu-bar/menu-bar.css` 已回到原生口径（`height`/`min-height` 使用 `$menu-bar-height`，定义于 `src/css/units.css`，值为 3rem）；复核 addon 兼容时以当前组件源码重新取证，本文仅作方法回溯。离线脚本仍在 `test-evidence/ui-audit/verify-addon-compat.js`（git 跟踪）。
+
 ## 结论
 `editor-compact` 与 `custom-menu-bar` 通过属性选择器（`[class*="menu-bar_menu-bar"]`）反向命中本组件，**特异性无法取胜**，因此防御做在**属性**而非选择器上。
 

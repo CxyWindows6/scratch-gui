@@ -3,6 +3,10 @@
 
 .wrapper {
     width: 150px;
+    /* Stage 1 audit A4: allow this fixed-width column to shrink with its
+       pane instead of flooring it (width itself is stage 2/3 business). */
+    min-width: 0;
+    min-height: 0;
     position: relative;
     display: flex;
     flex-direction: column;

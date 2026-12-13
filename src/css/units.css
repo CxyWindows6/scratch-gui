@@ -6,8 +6,13 @@ $space: 0.5rem;
 $sprites-per-row: 5;
 
 $menu-bar-height: 3rem;
-$menu-rail-width: 5.75rem;   /* 92px left menu rail, paper editorial (proto E) */
-$tab-rail-width: 5.5rem;     /* 88px chapter-index tab rail (proto E) */
+/* Stage 3 refinement: the sidebar is 50px narrower than the original
+   ~20% fluid allocation. The lower clamp preserves full labels at 1024. */
+$sidebar-min-width: 130px;
+$sidebar-max-width: 350px;
+/* Stage 2: workspace top bar (horizontal capsule segmented tabs + find
+   pill). Replaces the retired 88px vertical tab rail ($tab-rail-width). */
+$workspace-header-height: 3rem;
 $sprite-info-height: 6rem;
 $stage-menu-height: 2.75rem;
 
@@ -21,8 +26,8 @@ $stage-full-screen-stage-padding: 0.1875rem;
 $radius-control: 0.375rem; /* 6px, single source for control radius */
 $form-radius: $radius-control;
 
-/* layout contants from `layout-constants.js` */
-$full-size: 1095px;
+/* layout contants from `layout-constants.js`
+   ($full-size retired in stage 1: zero consumers, dead token) */
 $full-size-paint: 1249px;
 
 $menu-bar-standard-font-size: 0.75rem;

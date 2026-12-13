@@ -4,16 +4,42 @@
 
 .page-wrapper {
     height: 100%;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: row;
 }
 
+/*
+    Stage 1 sidebar (ui-rewrite-plan §1.3/§1.5): the fluid ~20% left rail
+    wrapping the existing MenuBar (menu rail + project block inside it).
+    Width is a flex-basis clamp, not a fixed pixel rail; min sizes stay 0
+    so panes shrink instead of overflowing. Sidebar internals (nav groups,
+    backpack dock, footer) are stage 3; stage 1 only establishes the shell.
+*/
+.sidebar {
+    flex-basis: clamp($sidebar-min-width, calc(20% - 50px), $sidebar-max-width);
+    flex-grow: 0;
+    flex-shrink: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Right workspace: the only work surface beside the sidebar. Stage 2/3
+   mount the segmented tab bar, right-zone modals and page surfaces here.
+   Class name retained: the hide-stage addon anchors on gui_body-wrapper_. */
 .body-wrapper {
+    position: relative;
     flex-grow: 1;
     min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     background-color: $ui-primary;
+    overflow: hidden;
 }
 
 .body-wrapper * {
@@ -21,6 +47,7 @@
 }
 
 .flex-wrapper {
+    position: relative;
     display: flex;
 
     /*
@@ -30,6 +57,7 @@
     */
     flex-direction: row;
     flex-grow: 1;
+    min-width: 0;
     min-height: 0;
 
     /*
@@ -42,68 +70,118 @@
 
 .editor-wrapper {
     /*
-        This is carefully balanced--  the minimum width at which the GUI will be displayed is 1024px.
-        At that size, the stage pane is 408px wide, with $space of padding to each side.
-        However, we must also add the border width to the stage pane. All-in-all, the stage pane's final width is
-        408px + ($space + $stage-standard-border-width * 2) (one border & padding per left/right side).
-
-        @todo This is in place to prevent "doubling up" of horizontal scrollbars in narrow windows, but there are likely
-        much better ways to solve that (e.g. undo #2124, remove this flex-basis entirely). However, they run their own
-        risks of breaking things, so let's just leave this as-is for the time being.
+        Stage 1 fluid pane (ui-rewrite-plan §1.5): the old 1024px
+        flex-basis budget with flex-shrink: 0 (an anti-double-scrollbar
+        workaround, undo #2124 todo) is deleted. It starved this pane at
+        narrow widths (1024px screenshot: canvas ~130px wide). flex-basis: 0
+        + grow gives the pane the remainder beside the stage column at any
+        window width, and min sizes 0 let it shrink instead of pushing the
+        page into overflow. The stage column keeps its natural width in
+        stage 1; fluid stage sizing is stage 2.
     */
-    /* left menu rail ($menu-rail-width) comes out of the 1024px budget first */
-    flex-basis: calc(1024px - $menu-rail-width - 408px - (($space + $stage-standard-border-width) * 2));
+    flex-basis: 0;
     flex-grow: 1;
-    flex-shrink: 0;
+    flex-shrink: 1;
+    min-width: 0;
+    min-height: 0;
     position: relative;
 
     display: flex;
     flex-direction: column;
 }
 
+/*
+    Stage 2 top bar (ui-rewrite-plan §1.3): the old 88px vertical chapter
+    rail ($tab-rail-width) becomes a horizontal capsule segmented bar that
+    spans the whole right workspace. The find-bar addon appends its search
+    pill as the last child of this ul, so the ul itself is the toolbar row:
+    tabs start on the inline start edge, the search hugs the inline end.
+    Frozen addon hooks stay: the ul keeps `gui_tab-list_` and the
+    react-tabs `tab-list` class (find-bar, editor-devtools, editor-compact,
+    editor-stage-left anchor on it), and its li children keep their order
+    (src/addons/api.js reads ul.children[2] as the insertion point).
+*/
 .tab-list {
-    counter-reset: chapter;
-    width: $tab-rail-width;
+    counter-reset: none;
+    position: relative;
+    width: 100%;
+    height: $workspace-header-height;
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex: 0 0 auto;
+    min-width: 0;
     gap: $gap-sm;
-    padding: $gap-lg $gap-sm;
+    padding: 0 $gap-lg;
 
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-weight: 500;
     font-size: 0.80rem;
-    background-color: $ui-secondary;
-    border-right: 1px solid $ui-black-transparent;
+    background-color: $ui-primary;
+    border-bottom: 1px solid $ui-black-transparent;
 
     /* Overrides for react-tabs styling */
     margin: 0 !important;
-    border-bottom: 0 !important;
 
     color: $text-primary;
 }
 
 [dir="rtl"] .tab-list {
     border-right: 0;
-    border-left: 1px solid $ui-black-transparent;
+    border-left: 0;
 }
 
 /* The find-bar addon injects [class*="gui_tab-list_"] {width:100%} at body end
-   (same specificity, later wins). Escalate specificity instead of !important. */
+   (same specificity, later wins). Keep the bar full-width regardless. */
 .tabs .tab-list {
-    width: $tab-rail-width;
+    width: 100%;
+}
+
+/* Search pill (find-bar addon, enabled by default). It mounts inside the
+   ul as a flex child after the last tab; right-align it and keep it from
+   crowding the segments at narrow widths. :global() is required because
+   this stylesheet is a CSS module and the addon classes are global; scoped
+   selectors beat the addon's own .sa-find-* rules without touching
+   generated sources. */
+.tab-list :global(.sa-find-bar) {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    margin-left: 0;
+    margin-inline-start: $gap-lg;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.tab-list :global(.sa-find-wrapper) {
+    flex: 0 1 18rem;
+    min-width: 8rem;
+    max-width: 18rem;
+    margin-inline-start: auto;
+}
+
+.tab-list :global(.sa-find-dropdown-out) {
+    margin-top: 0;
+}
+
+.tab-list :global(.sa-find-input) {
+    height: 2rem;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
+    background-color: $ui-secondary;
+    border: 1px solid $ui-black-transparent;
 }
 
 .tab {
-    counter-increment: chapter;
+    counter-increment: none;
     position: relative;
-    min-height: 3.25rem;
-    padding: $gap-sm $gap-sm $gap-sm;
-    padding-inline-start: calc($gap-sm + 0.375rem);
+    z-index: 1;
+    min-height: 2rem;
+    padding: 0.375rem 0.875rem;
 
     border: 1px solid transparent;
-    border-radius: $radius-panel;
+    border-radius: 999px;
 
     transition: background-color $duration-micro $ease-standard, color $duration-micro $ease-standard;
 
@@ -111,40 +189,50 @@
     color: $text-primary-transparent;
 
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     justify-content: center;
     align-items: center;
-    gap: 0.125rem;
+    gap: 0.375rem;
 
     user-select: none;
     white-space: nowrap;
     text-align: center;
-}
-
-/* Chapter number above each tab icon (proto E index rail) */
-.tab::before {
-    content: "0" counter(chapter);
-    font-size: 0.625rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    color: $text-primary-transparent;
-    opacity: 0.6;
+    cursor: pointer;
 }
 
 .tab:hover {
-    background-color: $ui-tertiary;
+    background-color: $ui-black-transparent;
     color: $text-primary;
 }
 
 .tab.is-selected {
     color: $text-primary;
-    background-color: $ui-white;
-    border-color: $ui-black-transparent;
-    box-shadow: inset 3px 0 0 $looks-secondary;
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
 }
 
-[dir="rtl"] .tab.is-selected {
-    box-shadow: inset -3px 0 0 $looks-secondary;
+/* Sliding capsule behind the selected tab (stage 2). Geometry is set from
+   the measured tab rect in gui.jsx; the transition is the requested smooth
+   Code -> Costumes -> Sounds movement. Kept below the tab text (z-index 0),
+   out of the flex flow (absolute), and without pointer events. */
+.tab-indicator {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: var(--tab-indicator-width, 0);
+    height: var(--tab-indicator-height, 2rem);
+    transform: translate(var(--tab-indicator-left, 0), -50%);
+    border: 1px solid $ui-black-transparent;
+    border-radius: 999px;
+    background-color: $ui-secondary;
+    box-shadow: 0 1px 2px $shadow;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.tab-indicator--ready {
+    transition: transform $duration-indicator $ease-standard, width $duration-indicator $ease-standard;
 }
 
 .tab:focus-visible,
@@ -154,8 +242,9 @@
 }
 
 .tab img {
-    width: 1.375rem;
+    width: 1.125rem;
     filter: grayscale(100%);
+    opacity: 0.75;
 }
 
 /* mirror blocks and sound tab icons */
@@ -169,6 +258,7 @@
 
 .tab.is-selected img {
     filter: none;
+    opacity: 1;
 }
 
 /* Tab style overrides from react-tabs */
@@ -180,28 +270,75 @@
     display: none;
 }
 
-/* Body of the tabs: chapter rail on the left, panels fill the rest */
+/* Workspace body: the segmented bar on top, editor + stage rows below. */
 .tabs {
     position: relative;
     flex-grow: 1;
+    min-width: 0;
     min-height: 0;
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+}
+
+/* Page surfaces cover the workspace without unmounting it. Keeping the
+   viewport-sized Tabs tree alive preserves Blockly metrics, Stage backing
+   stores, and every frozen addon anchor. */
+.tabs-page-hidden {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.tabs-costumes .editor-wrapper,
+.tabs-sounds .editor-wrapper {
+    flex-basis: 100%;
+}
+
+.tabs-costumes .stage-and-target-wrapper,
+.tabs-sounds .stage-and-target-wrapper {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.modal-host {
+    position: absolute;
+    inset: 0;
+    z-index: $z-index-modal;
+    pointer-events: none;
+}
+
+.modal-host > * {
+    pointer-events: auto;
 }
 
 .tab-panel {
     position: relative;
     flex-grow: 1;
     min-width: 0;
+    min-height: 0;
     display: none;
 }
 
 .tab-panel.is-selected {
     display: flex;
+    animation: tab-panel-fade-in $duration-micro $ease-standard;
+}
+
+@keyframes tab-panel-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 
 .blocks-wrapper {
     flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
     position: relative;
 }
 
@@ -217,18 +354,42 @@
     display: flex;
     flex-direction: column;
     /* pad entire wrapper to the left and right; allow children to fill width */
-    /* keep at $space: .editor-wrapper's flex-basis calc is balanced against this padding (1024px minimum) */
+    /* keep at $space */
     padding-left: $space;
     padding-right: $space;
 
-    /* this will only ever be as wide as the stage */
+    /* Stage 2 fluid stage: the stage column takes 34% of the right
+       workspace at every window width (1024 verification: 819px right zone
+       -> ~278px column, ~541px editor; 1920 -> ~522px column, which stays
+       within a third of the workspace). flex-basis stays auto so the
+       percentage width is the base size and the column can still shrink;
+       no fixed 480/496px content basis. The Stage component measures this
+       slot and sizes the canvas to it. (GPU screenshot probe from stage 1
+       caught basis:0 here collapsing the column to zero width and pushing
+       the canvas off-screen.) */
+    flex: 0 1 auto;
+    width: 34%;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* hide-stage addon compatibility: its stylesheet removes padding and hides
+   the stage/target content, but knows nothing about this column's new
+   percentage basis. Collapse the column so the editor takes the space back;
+   keep overflow visible because the addon re-anchors the stage size row
+   (and its own show button) absolutely inside it. */
+:global(.sa-stage-hidden) .stage-and-target-wrapper {
     flex-basis: 0;
+    width: 0;
+    max-width: 0;
+    min-width: 0;
 }
 
 .target-wrapper {
     display: flex;
     flex-grow: 1;
     flex-basis: 0;
+    min-width: 0;
 
     padding-top: $gap-lg;
     min-height: 0; /* this makes it work in Firefox */
@@ -262,7 +423,7 @@ $fade-out-distance: 15px;
     position: absolute;
     top: calc(calc(-1 * $fade-out-distance) - 1px);
     left: -1px;
-    background: linear-gradient(rgba(0, 0, 0, 0),rgba(0, 0, 0, 0.15));
+    background: linear-gradient(transparent, $ui-black-transparent);
     height: $fade-out-distance;
     width: calc(100% + 0.5px);
 }
@@ -308,22 +469,28 @@ $fade-out-distance: 15px;
 
 /* Menu */
 
+/* Sidebar content slot: width now comes from .sidebar (stage 1), so this
+   fills the sidebar instead of fixing the old 92px rail width. The class
+   itself is a frozen addon hook: menu-bar.css escalates a compound
+   selector on gui_menu-bar-position + menu-bar_menu-bar + box_box. */
 .menu-bar-position {
     position: relative;
     z-index: $z-index-menu-bar;
-    flex: none;
-    width: $menu-rail-width;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
 }
 /* Alerts */
 
 .alerts-container {
     display: flex;
-    justify-content: center;
-    width: 100%;
+    justify-content: flex-end;
+    width: min(24rem, calc(100% - 2rem));
     z-index: $z-index-alerts;
     position: absolute;
-    /* Rail layout has no top bar; alerts anchor to the workspace top edge. */
-    margin-top: $gap-lg;
+    right: $gap-lg;
+    bottom: $gap-lg;
     pointer-events: none;
 }
 

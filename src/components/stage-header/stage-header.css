@@ -6,6 +6,7 @@
 .stage-header-wrapper {
     position: absolute;
     top: 0;
+    width: 100%;
 }
 [dir="ltr"] .stage-header-wrapper {
     right: 0;
@@ -28,6 +29,7 @@
 
 .stage-menu-wrapper {
     display: flex;
+    width: 100%;
     margin: auto;
     justify-content: space-between;
     flex-shrink: 0;
@@ -42,6 +44,22 @@
 }
 
 .stage-size-toggle-group {
+    display: flex;
+}
+
+/* Stage 2: the stage size switcher is gone (fluid stage). These inert
+   button slots only exist for the hide-stage addon, which anchors on the
+   toggle-buttons row and the small/large/full button order. Its own button
+   (class sa-hide-stage-button) must stay visible. */
+.stage-size-toggle-group [class*='toggle-buttons_button']:not([class*='sa-hide-stage-button']) {
+    display: none;
+}
+
+/* hide-stage unhides by clicking any of the native stage size buttons, so
+   while the stage is hidden expose the last (full) slot next to the addon's
+   own button. They stay no-ops for sizing but remain the addon's escape
+   hatch. */
+:global(.sa-stage-hidden) .stage-size-toggle-group [class*='toggle-buttons_button']:not([class*='sa-hide-stage-button']):last-child {
     display: flex;
 }
 

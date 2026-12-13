@@ -44,6 +44,11 @@ import AddonHooks from '../addons/hooks.js';
 import LoadScratchBlocksHOC from '../lib/tw-load-scratch-blocks-hoc.jsx';
 import {findTopBlock} from '../lib/backpack/code-payload.js';
 import {gentlyRequestPersistentStorage} from '../lib/tw-persistent-storage.js';
+import {
+    applyBlockLibraryFold,
+    installBlockLibraryMetricsPatch,
+    shouldFoldBlockLibrary
+} from '../lib/block-library-fold.js';
 
 // TW: Strings we add to scratch-blocks are localized here
 const messages = defineMessages({
@@ -129,7 +134,10 @@ class Blocks extends React.Component {
         this.ScratchBlocks.recordSoundCallback = this.handleOpenSoundRecorder;
 
         this.state = {
-            prompt: null
+            prompt: null,
+            // Stage 2 fold: decide before first paint so the icon rail has no
+            // one-frame label flash; Blockly itself is switched in didMount.
+            blockLibraryFolded: shouldFoldBlockLibrary(window.innerWidth, false)
         };
         this.onTargetsUpdate = debounce(this.onTargetsUpdate, 100);
         this.toolboxUpdateQueue = [];
@@ -164,8 +172,17 @@ class Blocks extends React.Component {
             },
             Blocks.defaultOptions
         );
+        // Stage 2 block library fold: below the width threshold the category
+        // column becomes an icon rail and the flyout overlays the canvas.
+        // The metrics patch must be installed BEFORE inject: WorkspaceSvg
+        // captures options.getMetrics into the instance at construction.
+        installBlockLibraryMetricsPatch(this.ScratchBlocks);
         this.workspace = this.ScratchBlocks.inject(this.blocks, workspaceConfig);
+        this.workspace.getMetrics = this.ScratchBlocks.WorkspaceSvg.getTopLevelWorkspaceMetrics_;
         AddonHooks.blocklyWorkspace = this.workspace;
+
+        this.applyBlockLibraryFoldState();
+        this.setupBlockLibraryFoldObserver();
 
         // Register buttons under new callback keys for creating variables,
         // lists, and procedures from extensions.
@@ -233,6 +250,7 @@ class Blocks extends React.Component {
     shouldComponentUpdate (nextProps, nextState) {
         return (
             this.state.prompt !== nextState.prompt ||
+            this.state.blockLibraryFolded !== nextState.blockLibraryFolded ||
             this.props.isVisible !== nextProps.isVisible ||
             this._renderedToolboxXML !== nextProps.toolboxXML ||
             this.props.extensionLibraryVisible !== nextProps.extensionLibraryVisible ||
@@ -289,11 +307,41 @@ class Blocks extends React.Component {
         this.unmounted = true;
         this.workspace.dispose();
         clearTimeout(this.toolboxUpdateTimeout);
+        if (this.blockLibraryFoldObserver) {
+            this.blockLibraryFoldObserver.disconnect();
+            this.blockLibraryFoldObserver = null;
+        }
 
         // Clear the flyout blocks so that they can be recreated on mount.
         this.props.vm.clearFlyoutBlocks();
 
         AddonHooks.blocklyWorkspace = null;
+    }
+    applyBlockLibraryFoldState () {
+        if (!this.workspace) {
+            return;
+        }
+        applyBlockLibraryFold(this.workspace, this.state.blockLibraryFolded);
+    }
+    setupBlockLibraryFoldObserver () {
+        if (typeof ResizeObserver === 'undefined') {
+            return;
+        }
+        // One observer per mounted editor. It only reacts when the window
+        // crosses the hysteresis band; that single state change performs one
+        // workspace.resize() (chained resizes cause the historical white bar).
+        this.blockLibraryFoldObserver = new ResizeObserver(() => {
+            const folded = shouldFoldBlockLibrary(
+                window.innerWidth,
+                this.state.blockLibraryFolded
+            );
+            if (folded === this.state.blockLibraryFolded) {
+                return;
+            }
+            this.setState({blockLibraryFolded: folded});
+            applyBlockLibraryFold(this.workspace, folded);
+        });
+        this.blockLibraryFoldObserver.observe(document.documentElement);
     }
     requestToolboxUpdate () {
         clearTimeout(this.toolboxUpdateTimeout);
@@ -694,6 +742,7 @@ class Blocks extends React.Component {
         return (
             <React.Fragment>
                 <DroppableBlocks
+                    blockLibraryFolded={this.state.blockLibraryFolded}
                     componentRef={this.setBlocks}
                     onDrop={this.handleDrop}
                     {...props}

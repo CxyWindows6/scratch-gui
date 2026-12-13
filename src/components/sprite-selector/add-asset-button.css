@@ -1,0 +1,59 @@
+@import "../../css/units.css";
+@import "../../css/colors.css";
+@import "../../css/z-index.css";
+
+.add-asset-button {
+    display: inline-flex;
+    position: relative;
+    flex: none;
+    min-width: 0;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 0.25rem 0.3125rem;
+
+    border: 1px solid $ui-black-transparent;
+    border-radius: $radius-control;
+    background-color: $ui-tertiary;
+    color: $text-primary;
+
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 0.625rem;
+    font-weight: bold;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    cursor: pointer;
+    user-select: none;
+}
+
+.button:hover {
+    background-color: $ui-black-transparent;
+}
+
+.button:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 1px;
+}
+
+.plus {
+    font-size: 0.75rem;
+    line-height: 1;
+}
+
+.label {
+    min-width: 0;
+}
+
+.menu {
+    top: calc(100% + 0.25rem);
+    min-width: 9rem;
+    z-index: $z-index-menu-bar;
+}

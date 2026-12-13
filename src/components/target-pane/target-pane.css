@@ -6,6 +6,18 @@
     display: flex;
     flex-direction: row;
     flex-grow: 1;
+    /* Stage 2 slice D: the two-row header spans the full target pane
+       (sprite column + backdrop column) and is anchored here, while the
+       sprite grid and backdrop selector start below it. The height custom
+       property is measured by target-pane.jsx (ResizeObserver), so addons
+       that collapse the header (sprite-properties) still free the space. */
+    position: relative;
+    padding-top: var(--target-pane-header-height, 5.5rem);
+    /* Stage 1 audit B1: same-chain pane root under .target-wrapper;
+       min sizes 0 so sprite content cannot floor the target pane once
+       the stage column goes fluid in stage 2. */
+    min-width: 0;
+    min-height: 0;
 }
 
 .stage-selector-wrapper {

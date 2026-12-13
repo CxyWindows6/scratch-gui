@@ -7,6 +7,15 @@
     color-scheme: var(--color-scheme);
 }
 
+body {
+    font-weight: var(--font-weight-normal, 400);
+}
+
+strong,
+b {
+    font-weight: var(--font-weight-bold, 700);
+}
+
 /* popover is used by gui and paint */
 /* some of these are duplicated over there too; !important makes sure these win */
 :global(.Popover) {

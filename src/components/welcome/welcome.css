@@ -1,0 +1,556 @@
+@import "../../css/colors.css";
+
+.welcome,
+.welcome * {
+    box-sizing: border-box;
+}
+
+.welcome {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: auto;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    background-color: $ui-primary;
+    color: $text-primary;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.topbar {
+    width: 100%;
+    max-width: 72rem;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+    font-size: 0.9rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.01em;
+}
+
+.brand-dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background-color: $motion-primary;
+}
+
+.button {
+    min-height: 2.75rem;
+    padding: 0.65rem 1.1rem;
+    border-radius: 999px;
+    background-color: $ui-transparent;
+    color: $text-primary;
+    font: inherit;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+
+.button:focus,
+.button:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1px $focus-ring, 0 0 0 2px $focus-ring;
+}
+
+.close-button {
+    width: 2.75rem;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+}
+
+.close-button:hover {
+    background-color: $ui-secondary;
+}
+
+.close-icon {
+    position: relative;
+    display: block;
+    width: 1rem;
+    height: 1rem;
+}
+
+.close-icon::before,
+.close-icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    border-radius: 1px;
+    background-color: currentColor;
+    transform: rotate(45deg);
+}
+
+.close-icon::after {
+    transform: rotate(-45deg);
+}
+
+.content {
+    width: 100%;
+    max-width: 46rem;
+    min-width: 0;
+    margin: auto;
+    padding: clamp(1.5rem, 4vh, 3rem) 0 1rem;
+}
+
+.intro {
+    max-width: 38rem;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.title {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+
+.subtitle {
+    max-width: 34rem;
+    margin: 1rem auto 0;
+    color: $text-primary-transparent;
+    font-size: 1rem;
+    line-height: 1.6;
+    text-wrap: balance;
+}
+
+.progress {
+    max-width: 100%;
+    margin: 2rem 0 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    list-style: none;
+}
+
+.progress-step {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: $text-primary-transparent;
+    font-size: 0.78rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.01em;
+}
+
+.progress-number {
+    width: 1.65rem;
+    height: 1.65rem;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: $ui-secondary;
+    font-variant-numeric: tabular-nums;
+}
+
+.progress-step.is-active {
+    color: $text-primary;
+}
+
+.progress-step.is-active .progress-number {
+    background-color: $text-primary;
+    color: $ui-primary;
+}
+
+.progress-step.is-complete .progress-number {
+    background-color: $ui-tertiary;
+    color: $text-primary;
+}
+
+.questionnaire {
+    width: 100%;
+    min-width: 0;
+    margin-top: 1.75rem;
+}
+
+.step-title {
+    margin: 0;
+    outline: none;
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-align: center;
+}
+
+.step-description {
+    max-width: 36rem;
+    margin: 0.55rem auto 0;
+    color: $text-primary-transparent;
+    font-size: 0.925rem;
+    line-height: 1.55;
+    text-align: center;
+}
+
+.step-body {
+    margin-top: 1.75rem;
+}
+
+.question {
+    min-width: 0;
+    min-inline-size: 0;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 0;
+}
+
+.question:last-child {
+    margin-bottom: 0;
+}
+
+.question-title {
+    margin: 0 0 0.75rem;
+    padding: 0;
+    color: $text-primary;
+    font-size: 0.9rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.01em;
+}
+
+.hint {
+    margin: -0.25rem 0 0.75rem;
+    color: $text-primary-transparent;
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.option-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 0.65rem;
+}
+
+.option {
+    position: relative;
+    display: block;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.radio {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.option-body {
+    height: 100%;
+    min-height: 4.75rem;
+    padding: 0.9rem 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.75rem;
+    border-radius: 0.875rem;
+    background-color: $ui-secondary;
+    box-shadow: 0 1px 2px $shadow;
+    color: $text-primary;
+    transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.option:hover .option-body {
+    background-color: $ui-primary;
+}
+
+.radio:checked + .option-body {
+    background-color: $ui-tertiary;
+}
+
+.radio:focus + .option-body,
+.radio:focus-visible + .option-body {
+    outline: none;
+    box-shadow: inset 0 0 0 1px $focus-ring, 0 0 0 2px $focus-ring;
+}
+
+.option-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.option-title {
+    font-size: 0.9rem;
+    font-weight: var(--font-weight-bold);
+    line-height: 1.35;
+}
+
+.option-description {
+    color: $text-primary-transparent;
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+
+.check-mark {
+    position: relative;
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: 0 0 auto;
+    margin-top: 0.1rem;
+    border-radius: 50%;
+    background-color: $ui-secondary;
+}
+
+.check-mark::after {
+    content: "";
+    position: absolute;
+    top: 0.17rem;
+    left: 0.36rem;
+    width: 0.28rem;
+    height: 0.52rem;
+    border: solid $ui-primary;
+    border-width: 0 0.12rem 0.12rem 0;
+    opacity: 0;
+    transform: rotate(45deg);
+}
+
+.radio:checked + .option-body .check-mark {
+    background-color: $motion-primary;
+}
+
+.radio:checked + .option-body .check-mark::after {
+    opacity: 1;
+}
+
+.summary {
+    overflow: hidden;
+    border-radius: 1rem;
+    background-color: $ui-secondary;
+    box-shadow: 0 1px 2px $shadow;
+}
+
+.summary-title {
+    margin: 0;
+    padding: 1rem 1.15rem 0.75rem;
+    color: $text-primary-transparent;
+    font-size: 0.8rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.summary-list {
+    margin: 0;
+    padding: 0 1.15rem;
+}
+
+.summary-row {
+    padding: 0.8rem 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.summary-row:nth-child(even) {
+    background-color: $ui-primary;
+}
+
+.summary-row dt {
+    color: $text-primary-transparent;
+    font-size: 0.875rem;
+}
+
+.summary-row dd {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: var(--font-weight-bold);
+    text-align: end;
+}
+
+.tip {
+    margin: 0.75rem 1.15rem 1.15rem;
+    padding: 0.9rem 1rem;
+    border-inline-start: 3px solid $motion-primary;
+    border-radius: 0 0.65rem 0.65rem 0;
+    background-color: $ui-primary;
+}
+
+.tip-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: $text-primary-transparent;
+    font-size: 0.72rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.tip-text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+.settings-note {
+    margin: 1rem 0 0;
+    color: $text-primary-transparent;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.footer {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.navigation {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.65rem;
+}
+
+.primary-button {
+    background-color: $text-primary;
+    color: $ui-primary;
+    font-weight: var(--font-weight-bold);
+}
+
+.primary-button:hover {
+    opacity: 0.9;
+}
+
+.secondary-button {
+    background-color: $ui-secondary;
+    color: $text-primary;
+}
+
+.secondary-button:hover {
+    background-color: color-mix(in srgb, currentColor 3%, $ui-secondary);
+}
+
+.text-button {
+    padding-inline: 0.25rem;
+    background-color: $ui-transparent;
+    color: $text-primary-transparent;
+    text-decoration: underline;
+    text-decoration-color: $ui-black-transparent;
+    text-underline-offset: 0.25em;
+}
+
+.text-button:hover {
+    color: $text-primary;
+    text-decoration-color: currentColor;
+}
+
+.shortcuts {
+    margin-top: 2rem;
+    text-align: center;
+}
+
+.shortcuts-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: $text-primary-transparent;
+    font-size: 0.68rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.shortcut-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1rem;
+}
+
+.shortcut-button {
+    padding: 0.45rem 0.25rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background-color: $ui-transparent;
+    color: $text-primary-transparent;
+    font: inherit;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-decoration-color: $ui-black-transparent;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+}
+
+.shortcut-button:hover {
+    color: $text-primary;
+    text-decoration-color: currentColor;
+}
+
+.shortcut-button:focus,
+.shortcut-button:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1px $focus-ring, 0 0 0 2px $focus-ring;
+}
+
+@media (max-width: 34rem) {
+    .progress-label {
+        display: none;
+    }
+
+    .progress {
+        gap: 0.75rem;
+    }
+
+    .content {
+        padding-top: 1.5rem;
+    }
+}
+
+@media (max-width: 26rem) {
+    .footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .navigation {
+        justify-content: stretch;
+    }
+
+    .navigation .button {
+        flex: 1 1 auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button,
+    .option-body {
+        transition: none;
+    }
+}

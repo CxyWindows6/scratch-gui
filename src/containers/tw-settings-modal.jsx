@@ -4,8 +4,9 @@ import {defineMessages, injectIntl, intlShape} from 'react-intl';
 import bindAll from 'lodash.bindall';
 import {connect} from 'react-redux';
 import {closeSettingsModal} from '../reducers/modals';
-import SettingsModalComponent from '../components/tw-settings-modal/settings-modal.jsx';
+import SettingsModalComponent, {SettingsModalBody} from '../components/tw-settings-modal/settings-modal.jsx';
 import {defaultStageSize} from '../reducers/custom-stage-size';
+import {promptInput} from '../lib/confirm-dialog.jsx';
 
 const messages = defineMessages({
     newFramerate: {
@@ -37,9 +38,10 @@ class UsernameModal extends React.Component {
         this.props.vm.setFramerate(e.target.checked ? 60 : 30);
     }
     async handleCustomizeFramerate () {
-        // prompt() returns Promise in desktop app
-        // eslint-disable-next-line no-alert
-        const newFramerate = await prompt(this.props.intl.formatMessage(messages.newFramerate), this.props.framerate);
+        const newFramerate = await promptInput({
+            message: this.props.intl.formatMessage(messages.newFramerate),
+            defaultValue: this.props.framerate
+        });
         const parsed = parseFloat(newFramerate);
         if (isFinite(parsed)) {
             this.props.vm.setFramerate(parsed);
@@ -93,28 +95,33 @@ class UsernameModal extends React.Component {
             /* eslint-enable no-unused-vars */
             ...props
         } = this.props;
+        const bodyProps = {
+            onFramerateChange: this.handleFramerateChange,
+            onCustomizeFramerate: this.handleCustomizeFramerate,
+            onHighQualityPenChange: this.handleHighQualityPenChange,
+            onInterpolationChange: this.handleInterpolationChange,
+            onInfiniteClonesChange: this.handleInfiniteClonesChange,
+            onRemoveFencingChange: this.handleRemoveFencingChange,
+            onRemoveLimitsChange: this.handleRemoveLimitsChange,
+            onWarpTimerChange: this.handleWarpTimerChange,
+            onStageWidthChange: this.handleStageWidthChange,
+            onStageHeightChange: this.handleStageHeightChange,
+            onDisableCompilerChange: this.handleDisableCompilerChange,
+            stageWidth: this.props.customStageSize.width,
+            stageHeight: this.props.customStageSize.height,
+            customStageSizeEnabled:
+                this.props.customStageSize.width !== defaultStageSize.width ||
+                this.props.customStageSize.height !== defaultStageSize.height,
+            onStoreProjectOptions: this.handleStoreProjectOptions,
+            ...props
+        };
+        if (this.props.embedded) {
+            return <SettingsModalBody {...bodyProps} />;
+        }
         return (
             <SettingsModalComponent
                 onClose={this.props.onClose}
-                onFramerateChange={this.handleFramerateChange}
-                onCustomizeFramerate={this.handleCustomizeFramerate}
-                onHighQualityPenChange={this.handleHighQualityPenChange}
-                onInterpolationChange={this.handleInterpolationChange}
-                onInfiniteClonesChange={this.handleInfiniteClonesChange}
-                onRemoveFencingChange={this.handleRemoveFencingChange}
-                onRemoveLimitsChange={this.handleRemoveLimitsChange}
-                onWarpTimerChange={this.handleWarpTimerChange}
-                onStageWidthChange={this.handleStageWidthChange}
-                onStageHeightChange={this.handleStageHeightChange}
-                onDisableCompilerChange={this.handleDisableCompilerChange}
-                stageWidth={this.props.customStageSize.width}
-                stageHeight={this.props.customStageSize.height}
-                customStageSizeEnabled={
-                    this.props.customStageSize.width !== defaultStageSize.width ||
-                    this.props.customStageSize.height !== defaultStageSize.height
-                }
-                onStoreProjectOptions={this.handleStoreProjectOptions}
-                {...props}
+                {...bodyProps}
             />
         );
     }
@@ -122,6 +129,7 @@ class UsernameModal extends React.Component {
 
 UsernameModal.propTypes = {
     intl: intlShape,
+    embedded: PropTypes.bool,
     onClose: PropTypes.func,
     vm: PropTypes.shape({
         renderer: PropTypes.shape({
@@ -167,7 +175,19 @@ const mapDispatchToProps = dispatch => ({
     onClose: () => dispatch(closeSettingsModal())
 });
 
-export default injectIntl(connect(
+const ConnectedSettingsModal = injectIntl(connect(
     mapStateToProps,
     mapDispatchToProps
 )(UsernameModal));
+
+const AdvancedSettingsContent = props => (
+    <ConnectedSettingsModal
+        embedded
+        {...props}
+    />
+);
+
+export {
+    AdvancedSettingsContent
+};
+export default ConnectedSettingsModal;

@@ -10,6 +10,7 @@ import {getVariable, setVariableValue} from '../lib/variable-utils';
 import importCSV from '../lib/import-csv';
 import downloadBlob from '../lib/download-blob';
 import {Theme} from '../lib/themes';
+import {promptInput} from '../lib/confirm-dialog.jsx';
 import SliderPrompt from './slider-prompt.jsx';
 
 import {connect} from 'react-redux';
@@ -108,8 +109,14 @@ class Monitor extends React.Component {
         this.props.removeMonitorRect(this.props.id);
     }
     handleDragEnd (e, {x, y}) {
-        const newX = parseInt(this.element.style.left, 10) + x;
-        const newY = parseInt(this.element.style.top, 10) + y;
+        // The monitor list scales with the fluid stage, so react-draggable
+        // reports screen-space deltas. Convert them back into the stage's
+        // logical (default-size) coordinates before saving the position.
+        const displayedWidth = this.element.getBoundingClientRect().width;
+        const scale = displayedWidth && this.element.offsetWidth ?
+            displayedWidth / this.element.offsetWidth : 1;
+        const newX = parseInt(this.element.style.left, 10) + Math.round(x / scale);
+        const newY = parseInt(this.element.style.top, 10) + Math.round(y / scale);
         this.props.onDragEnd(
             this.props.id,
             newX,
@@ -180,8 +187,7 @@ class Monitor extends React.Component {
             let columnNumber = 1;
             if (numberOfColumns > 1) {
                 const msg = this.props.intl.formatMessage(messages.columnPrompt, {numberOfColumns});
-                // prompt() returns Promise in desktop app
-                columnNumber = parseInt(await prompt(msg), 10); // eslint-disable-line no-alert
+                columnNumber = parseInt(await promptInput({message: msg}), 10);
             }
             let newListValue;
             if (isNaN(columnNumber) || numberOfColumns === 1) {

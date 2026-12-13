@@ -5,6 +5,7 @@ import {connect} from 'react-redux';
 import {intlShape, injectIntl} from 'react-intl';
 
 import {
+    openBackdropLibrary,
     openSpriteLibrary,
     closeSpriteLibrary
 } from '../reducers/modals';
@@ -14,10 +15,10 @@ import {showStandardAlert, closeAlertWithId} from '../reducers/alerts';
 import {setRestore} from '../reducers/restore-deletion';
 import DragConstants from '../lib/drag-constants';
 import TargetPaneComponent from '../components/target-pane/target-pane.jsx';
-import {getSpriteLibrary} from '../lib/libraries/tw-async-libraries';
-import {handleFileUpload, spriteUpload} from '../lib/file-uploader.js';
+import {getBackdropLibrary, getSpriteLibrary} from '../lib/libraries/tw-async-libraries';
+import {costumeUpload, handleFileUpload, spriteUpload} from '../lib/file-uploader.js';
 import sharedMessages from '../lib/shared-messages';
-import {emptySprite} from '../lib/empty-assets';
+import {emptyCostume, emptySprite} from '../lib/empty-assets';
 import {highlightTarget} from '../reducers/targets';
 import {fetchSprite, fetchCode} from '../lib/backpack-api';
 import randomizeSpritePosition from '../lib/randomize-sprite-position';
@@ -48,6 +49,12 @@ class TargetPane extends React.Component {
             'handlePaintSpriteClick',
             'handleFileUploadClick',
             'handleSpriteUpload',
+            'handleSurpriseBackdrop',
+            'handleEmptyBackdrop',
+            'handleBackdropUpload',
+            'handleBackdropFileUploadClick',
+            'handleNewBackdrop',
+            'setBackdropFileInput',
             'setFileInput'
         ]);
     }
@@ -160,6 +167,61 @@ class TargetPane extends React.Component {
     setFileInput (input) {
         this.fileInput = input;
     }
+    setBackdropFileInput (input) {
+        this.backdropFileInput = input;
+    }
+    // Stage 2 slice D moved the backdrop add menu from the stage selector into
+    // the sprite header, so the target pane container now owns these handlers.
+    handleNewBackdrop (backdrops_, shouldActivateTab = true) {
+        const backdrops = Array.isArray(backdrops_) ? backdrops_ : [backdrops_];
+        return Promise.all(backdrops.map(backdrop =>
+            this.props.vm.addBackdrop(backdrop.md5, backdrop)
+        )).then(() => {
+            if (shouldActivateTab) {
+                return this.props.onActivateTab(COSTUMES_TAB_INDEX);
+            }
+        });
+    }
+    async handleSurpriseBackdrop (e) {
+        if (e) e.preventDefault();
+        const backdropLibraryContent = await getBackdropLibrary();
+        const item = backdropLibraryContent[Math.floor(Math.random() * backdropLibraryContent.length)];
+        const vmBackdrop = {
+            name: item.name,
+            md5: item.md5ext,
+            rotationCenterX: item.rotationCenterX,
+            rotationCenterY: item.rotationCenterY,
+            bitmapResolution: item.bitmapResolution,
+            skinId: null
+        };
+        this.handleNewBackdrop(vmBackdrop, false);
+    }
+    handleEmptyBackdrop (e) {
+        if (e) e.preventDefault();
+        this.props.vm.setEditingTarget(this.props.stage.id);
+        this.handleNewBackdrop(emptyCostume(this.props.intl.formatMessage(sharedMessages.backdrop, {index: 1})));
+    }
+    handleBackdropUpload (e) {
+        const vm = this.props.vm;
+        this.props.onShowImporting();
+        handleFileUpload(e.target, (buffer, fileType, fileName, fileIndex, fileCount) => {
+            costumeUpload(buffer, fileType, vm, vmCostumes => {
+                this.props.vm.setEditingTarget(this.props.stage.id);
+                vmCostumes.forEach((costume, i) => {
+                    costume.name = `${fileName}${i ? i + 1 : ''}`;
+                });
+                this.handleNewBackdrop(vmCostumes).then(() => {
+                    if (fileIndex === fileCount - 1) {
+                        this.props.onCloseImporting();
+                    }
+                });
+            }, this.props.onCloseImporting);
+        }, this.props.onCloseImporting);
+    }
+    handleBackdropFileUploadClick (e) {
+        if (e) e.preventDefault();
+        if (this.backdropFileInput) this.backdropFileInput.click();
+    }
     handleBlockDragEnd (blocks) {
         if (this.props.hoveredTarget.sprite && this.props.hoveredTarget.sprite !== this.props.editingTarget) {
             this.shareBlocks(blocks, this.props.hoveredTarget.sprite, this.props.editingTarget);
@@ -228,8 +290,11 @@ class TargetPane extends React.Component {
         return (
             <TargetPaneComponent
                 {...componentProps}
+                backdropFileInputRef={this.setBackdropFileInput}
                 fileInputRef={this.setFileInput}
                 onActivateBlocksTab={this.handleActivateBlocksTab}
+                onBackdropFileUpload={this.handleBackdropUpload}
+                onBackdropFileUploadClick={this.handleBackdropFileUploadClick}
                 onChangeSpriteDirection={this.handleChangeSpriteDirection}
                 onChangeSpriteName={this.handleChangeSpriteName}
                 onChangeSpriteRotationStyle={this.handleChangeSpriteRotationStyle}
@@ -240,11 +305,13 @@ class TargetPane extends React.Component {
                 onDeleteSprite={this.handleDeleteSprite}
                 onDrop={this.handleDrop}
                 onDuplicateSprite={this.handleDuplicateSprite}
+                onEmptyBackdropClick={this.handleEmptyBackdrop}
                 onExportSprite={this.handleExportSprite}
                 onFileUploadClick={this.handleFileUploadClick}
                 onPaintSpriteClick={this.handlePaintSpriteClick}
                 onSelectSprite={this.handleSelectSprite}
                 onSpriteUpload={this.handleSpriteUpload}
+                onSurpriseBackdropClick={this.handleSurpriseBackdrop}
                 onSurpriseSpriteClick={this.handleSurpriseSpriteClick}
             />
         );
@@ -279,6 +346,10 @@ const mapDispatchToProps = dispatch => ({
     onNewSpriteClick: e => {
         e.preventDefault();
         dispatch(openSpriteLibrary());
+    },
+    onNewBackdropClick: e => {
+        e.preventDefault();
+        dispatch(openBackdropLibrary());
     },
     onRequestCloseSpriteLibrary: () => {
         dispatch(closeSpriteLibrary());

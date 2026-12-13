@@ -4,7 +4,6 @@ import classNames from 'classnames';
 import VM from 'scratch-vm';
 
 import Box from '../box/box.jsx';
-import {STAGE_DISPLAY_SIZES} from '../../lib/layout-constants.js';
 import StageHeader from '../../containers/stage-header.jsx';
 import Stage from '../../containers/stage.jsx';
 import Loader from '../loader/loader.jsx';
@@ -18,9 +17,41 @@ const StageWrapperComponent = function (props) {
         isRtl,
         isRendererSupported,
         loading,
-        stageSize,
         vm
     } = props;
+
+    // Stage 2 fluid stage: the stage column owns the width, so measure the
+    // canvas slot and let Stage derive a 4:3 (or custom-aspect) size from it.
+    // The observer only reports width changes; ResizeObserver also fires for
+    // height changes caused by our own children, which would otherwise loop.
+    const stageCanvasWrapperRef = React.useRef(null);
+    const lastNonZeroWidth = React.useRef(0);
+    const [availableWidth, setAvailableWidth] = React.useState(0);
+
+    React.useLayoutEffect(() => {
+        if (isFullScreen) {
+            // Fullscreen/player sizing comes from the viewport, not this slot.
+            return;
+        }
+        const wrapper = stageCanvasWrapperRef.current;
+        if (!wrapper) {
+            return;
+        }
+        const measure = () => {
+            const width = Math.max(0, wrapper.clientWidth);
+            if (width > 0) lastNonZeroWidth.current = width;
+            const nextWidth = width > 0 ? width : lastNonZeroWidth.current;
+            setAvailableWidth(previous => (previous === nextWidth ? previous : nextWidth));
+        };
+        measure();
+        if (typeof ResizeObserver === 'undefined') {
+            window.addEventListener('resize', measure);
+            return () => window.removeEventListener('resize', measure);
+        }
+        const observer = new ResizeObserver(measure);
+        observer.observe(wrapper);
+        return () => observer.disconnect();
+    }, [isFullScreen]);
 
     return (
         <Box
@@ -36,16 +67,16 @@ const StageWrapperComponent = function (props) {
             dir={isRtl ? 'rtl' : 'ltr'}
         >
             <Box className={styles.stageMenuWrapper}>
-                <StageHeader
-                    stageSize={stageSize}
-                    vm={vm}
-                />
+                <StageHeader vm={vm} />
             </Box>
-            <Box className={styles.stageCanvasWrapper}>
+            <Box
+                className={styles.stageCanvasWrapper}
+                componentRef={stageCanvasWrapperRef}
+            >
                 {
                     isRendererSupported ?
                         <Stage
-                            stageSize={stageSize}
+                            availableWidth={availableWidth}
                             vm={vm}
                         /> :
                         null
@@ -64,7 +95,6 @@ StageWrapperComponent.propTypes = {
     isRendererSupported: PropTypes.bool.isRequired,
     isRtl: PropTypes.bool.isRequired,
     loading: PropTypes.bool,
-    stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired,
     vm: PropTypes.instanceOf(VM).isRequired
 };
 

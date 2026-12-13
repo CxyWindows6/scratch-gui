@@ -2,15 +2,13 @@ import classNames from 'classnames';
 import {defineMessages, injectIntl, intlShape} from 'react-intl';
 import PropTypes from 'prop-types';
 import React from 'react';
-import {connect} from 'react-redux';
 import VM from 'scratch-vm';
 
 import Box from '../box/box.jsx';
 import Button from '../button/button.jsx';
 import ToggleButtons from '../toggle-buttons/toggle-buttons.jsx';
 import Controls from '../../containers/controls.jsx';
-import {getStageDimensions, getMinWidth} from '../../lib/screen-utils';
-import {STAGE_DISPLAY_SIZES, STAGE_SIZE_MODES} from '../../lib/layout-constants';
+import {getFullScreenStageDimensions} from '../../lib/screen-utils';
 
 import fullScreenIcon from './icon--fullscreen.svg';
 import unFullScreenIcon from './icon--unfullscreen.svg';
@@ -63,22 +61,24 @@ const messages = defineMessages({
 
 const enableSettingsButton = new URLSearchParams(location.search).has('settings-button');
 
+// The four-mode stage size switcher is gone (ui-rewrite-plan stage 2: the
+// stage is fluid). These three buttons stay in the DOM only because the
+// hide-stage addon anchors on
+// [class*='stage-header_stage-size-toggle-group_'] > [class*='toggle-buttons_row_']
+// and expects small/large/full button slots. They are hidden in CSS and
+// disabled; the visible fullscreen button below is the only stage control.
+const noop = () => {};
+
 const StageHeaderComponent = function (props) {
     const {
         customStageSize,
-        showFixedLargeSize,
         isFullScreen,
         isPlayerOnly,
         onKeyPress,
         onSetStageFullScreen,
         onSetStageUnFullScreen,
-        onSetStageLarge,
-        onSetStageSmall,
-        onSetStageFull,
         onOpenSettings,
         isEmbedded,
-        stageSize,
-        stageSizeMode,
         vm
     } = props;
 
@@ -90,9 +90,8 @@ const StageHeaderComponent = function (props) {
 
     let header = null;
 
-    const stageDimensions = getStageDimensions(stageSize, customStageSize, isFullScreen || isEmbedded);
-
     if (isFullScreen || isEmbedded) {
+        const stageDimensions = getFullScreenStageDimensions(customStageSize);
         const settingsButton = isEmbedded && enableSettingsButton ? (
             <div className={classNames(styles.settingsButton, styles.unselectWrapper)}>
                 <Button
@@ -171,26 +170,24 @@ const StageHeaderComponent = function (props) {
                     <ToggleButtons
                         buttons={[
                             {
-                                handleClick: onSetStageSmall,
+                                handleClick: noop,
                                 icon: smallStageIcon,
                                 iconClassName: styles.stageButtonIcon,
-                                isSelected: stageSizeMode === STAGE_SIZE_MODES.small,
+                                isSelected: false,
                                 title: props.intl.formatMessage(messages.smallStageSizeMessage)
                             },
-                            ...(showFixedLargeSize ? [
-                                {
-                                    handleClick: onSetStageLarge,
-                                    icon: largeStageIcon,
-                                    iconClassName: styles.stageButtonIcon,
-                                    isSelected: stageSizeMode === STAGE_SIZE_MODES.large,
-                                    title: props.intl.formatMessage(messages.largeStageSizeMessage)
-                                }
-                            ] : []),
                             {
-                                handleClick: onSetStageFull,
-                                icon: showFixedLargeSize ? fullStageIcon : largeStageIcon,
+                                handleClick: noop,
+                                icon: largeStageIcon,
                                 iconClassName: styles.stageButtonIcon,
-                                isSelected: stageSizeMode === STAGE_SIZE_MODES.full,
+                                isSelected: false,
+                                title: props.intl.formatMessage(messages.largeStageSizeMessage)
+                            },
+                            {
+                                handleClick: noop,
+                                icon: fullStageIcon,
+                                iconClassName: styles.stageButtonIcon,
+                                isSelected: false,
                                 title: props.intl.formatMessage(messages.fullStageSizeMessage)
                             }
                         ]}
@@ -198,16 +195,9 @@ const StageHeaderComponent = function (props) {
                 </div>
             );
         header = (
-            <Box
-                className={styles.stageHeaderWrapper}
-                // + 2 px because the stage will have 2 pixels of border around it
-                style={{minWidth: `${Math.max(stageDimensions.width, getMinWidth(stageSize)) + 2}px`}}
-            >
+            <Box className={styles.stageHeaderWrapper}>
                 <Box className={styles.stageMenuWrapper}>
-                    <Controls
-                        vm={vm}
-                        isSmall={stageSizeMode === STAGE_SIZE_MODES.small}
-                    />
+                    <Controls vm={vm} />
                     <div
                         className={styles.stageSizeRow}
                         key="editor" // addons require the HTML element to be not be re-used by in-editor buttons
@@ -236,37 +226,20 @@ const StageHeaderComponent = function (props) {
     return header;
 };
 
-const mapStateToProps = state => ({
-    // This is the button's mode, as opposed to the actual current state
-    stageSizeMode: state.scratchGui.stageSize.stageSize
-});
-
 StageHeaderComponent.propTypes = {
     intl: intlShape,
     customStageSize: PropTypes.shape({
         width: PropTypes.number,
         height: PropTypes.number
-    }),
-    showFixedLargeSize: PropTypes.bool,
+    }).isRequired,
     isFullScreen: PropTypes.bool.isRequired,
     isPlayerOnly: PropTypes.bool.isRequired,
     onKeyPress: PropTypes.func.isRequired,
     onSetStageFullScreen: PropTypes.func.isRequired,
     onSetStageUnFullScreen: PropTypes.func.isRequired,
-    onSetStageLarge: PropTypes.func.isRequired,
-    onSetStageSmall: PropTypes.func.isRequired,
-    onSetStageFull: PropTypes.func.isRequired,
     onOpenSettings: PropTypes.func.isRequired,
     isEmbedded: PropTypes.bool.isRequired,
-    stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)),
-    stageSizeMode: PropTypes.oneOf(Object.keys(STAGE_SIZE_MODES)),
     vm: PropTypes.instanceOf(VM).isRequired
 };
 
-StageHeaderComponent.defaultProps = {
-    stageSizeMode: STAGE_SIZE_MODES.large
-};
-
-export default injectIntl(connect(
-    mapStateToProps
-)(StageHeaderComponent));
+export default injectIntl(StageHeaderComponent);
