@@ -2,6 +2,7 @@
 
 > 2026-12-09 更新。矢量（SVG）服装编辑由内嵌 Vectora 接管；位图仍由 scratch-paint 编辑，
 > 但壳层已按同一套 Vectora 排版语言重做（左工具栏 + 顶部控制条 + 右侧属性），并继承同一套 Scratch 主题 token。
+> 2026-12-10 复核：位图壳改动已随 scratch-paint `550c2c9` 推至 `origin/develop`，并由 scratch-gui `e4a4572` 锁定进 lockfile；下文「位图编辑器外壳」与「Push 清单」按已完成状态更新。
 
 ## 边界
 
@@ -37,14 +38,14 @@
   （`bit-select`、`bit-brush`、…容器原样复用，仅 `tool-select-base.css` 改为窄栏尺寸，选中态用 `--looks-secondary`）。
 - **顶部 40px 细控制条**：造型名输入 + 撤销/重做（FixedTools）｜填充色块（矢量另有描边色块与描边宽度）+ 不透明度滑块｜缩放三键 + 主题切换 + 「转换为矢量/位图」。
 - **右侧 168px 属性区**：按模式承载细节控件（ModeTools）——位图选择模式的复制/粘贴/删除/水平垂直翻转，笔刷/橡皮尺寸，矩形/椭圆的填充/描边切换与描边粗细，文字的字体下拉；窄面板（≤560px）自动隐藏。
-- **主题 token**：壳层颜色全部走 `--looks-secondary`（强调）、`--assets-background`（画布/输入框底）、`--text-primary`、`--ui-secondary`（面板）、`--ui-tertiary`（边框/分隔），深浅与 midnight/ember 均正确；`var()` 回退值只在 scratch-paint 独立使用时生效。画布元素背景（`paper-canvas.css`）也改为 `--assets-background` token。
+- **主题 token**：壳层颜色全部走 `--looks-secondary`（强调）、`--assets-background`（画布/输入框底）、`--text-primary`、`--ui-secondary`（面板）、`--ui-tertiary`（边框/分隔），深浅主题（lumen/onyx/hearth）均正确；`var()` 回退值只在 scratch-paint 独立使用时生效。画布元素背景（`paper-canvas.css`）也改为 `--assets-background` token。
 - **不透明度滑块**（新增 `fill-opacity-indicator` 容器/组件）：改的是当前填充色的 alpha，语义与取色器一致——立即应用到选区（`applyColorToSelection`），拖动结束提交一条撤销步（`onUpdateImage()`）；不触碰任何绘图工具逻辑。
 - **未动**：paper.js 工具逻辑、选区/图层语义（scratch-paint 本无用户图层）、撤销重做栈、缩放/滚动（ScrollableCanvas）、取色器与吸管、转换为矢量/位图链路。
 
-改动文件（scratch-paint 仓库，工作区未提交）：`src/components/paint-editor/paint-editor.jsx`、
+改动文件（scratch-paint 仓库，已提交 `550c2c9`）：`src/components/paint-editor/paint-editor.jsx`、
 `paint-editor.css`、`src/components/{color-button,fixed-tools,mode-tools,tool-select-base}/*.css`、
 `src/containers/paper-canvas.css`、新增 `src/components/fill-opacity-indicator/`、`src/containers/fill-opacity-indicator.jsx`。
-scratch-gui 侧经 `node_modules/scratch-paint/src` 同步副本进入构建（browser 字段指向包内 src）。
+scratch-gui 构建经 `package.json` 的 `github:CxyWindows6/scratch-paint#develop` 与 lock 锁定的 `550c2c9` 进入（browser 字段指向包内 src）；本地先行验证仍可经 `node_modules/scratch-paint/src` 同步副本。
 
 验证：`scratch-gui npm run build` 与 `npm run test:unit`（49/49）通过；位图界面深/浅截图在
 `scratch-gui/test-evidence/bitmap-editor-light.png` / `bitmap-editor-dark.png`，探针在工作区根
@@ -53,14 +54,14 @@ scratch-gui 侧经 `node_modules/scratch-paint/src` 同步副本进入构建（b
 ## 验证
 
 - 构建：`cd scratch-gui && npm run build`。
-- 截图证据：`scratch-gui/test-evidence/vectora-07-final-light.png`（浅色）、`vectora-03-edit.png`（编辑回写）、`vectora-06-undo.png`（撤销回写）。
+- 截图证据（已入库跟踪）：`scratch-gui/test-evidence/vectora-08-final-light.png`（浅色）、`vectora-09-final-dark.png`（深色）、`vectora-10-convert-bitmap.png`（转位图）、`vectora-03-edit.png`（编辑回写）、`vectora-06-undo.png`（撤销回写）。
 - 已实测：造型面板内嵌、Vectora 绘制→VM 资产 ID 变化、撤销→VM 资产回退、旋转中心不变、深浅主题、中文 chrome、V 标志移除。
 - 已知限制：Vectora 不支持完整 SVG/CSS（滤镜、遮罩、图案、文本排版细节）；这些构造按上面的只读合并策略保留。位图编辑器保留 scratch-paint，未重写像素工具。
 
 ## Push 清单
 
-1. `scratch-paint` → `origin/develop`：位图壳 Vectora 化的上述文件（GUI 依赖 `github:CxyWindows6/scratch-paint#develop`，push 后 GUI 侧 `npm update scratch-paint` 才会吃到；本地开发期用 node_modules 同步副本）。
-2. `scratch-gui`：`src/containers/vectora-editor.jsx`、`vectora-editor.css`、`paint-editor-wrapper.jsx`、`static/vectora/index.html`、本文件与 `docs/AGENTS.md` 指针。
-3. `scratch-l10n`：`editor/interface/{en,zh-cn,zh-tw}.json`、`scripts/tw-all-used-ids.json`、重建后的 `locales/*-msgs.js` 与 `dist/*`。
+1. 已完成：`scratch-paint` `550c2c9` 已推 `origin/develop` 并与本地 HEAD 一致；GUI 侧 lock 已锁定该提交（`e4a4572`，2026-12-09）。
+2. 已完成：`scratch-gui` `1ec342c`（Vectora 接入，含 `vectora-editor.jsx`/`vectora-editor.css`/`paint-editor-wrapper.jsx`/`static/vectora/index.html`）及后续本地化、转位图恢复与位图壳记录提交已推 `origin/main`（HEAD `e4a4572`，2026-12-09）。
+3. 已完成：`scratch-l10n` `45f818dd` 已推 `origin/new`（含 `editor/interface/{en,zh-cn,zh-tw}.json`、`scripts/tw-all-used-ids.json` 与重建产物），GUI lock 已由 `0b32fbf` 锁定该提交。
 4. 顺序：先推 `scratch-l10n` 的 `new`，再回 `scratch-gui` 跑 `npm update @turbowarp/scratch-l10n --force` 更新 lockfile，最后推 `scratch-gui`。
-5. 不要提交 `test-evidence/*.png` 之外的临时探针；`translations/messages/src/` 是本地提取产物，按现有仓库习惯不入库。
+5. 证据截图已随 `8f38886` 入库（`test-evidence/vectora-*.png` 与两张 `bitmap-editor-*.png`）；探针位于工作区根 `test-evidence/ui-audit/`；`translations/messages/src/` 保持本地提取产物属性，按现有仓库习惯不入库。

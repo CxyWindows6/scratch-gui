@@ -13,6 +13,8 @@ import {
     filterInlineAlerts
 } from '../../reducers/alerts';
 
+import Button from '../button/button.jsx';
+
 import styles from './save-status.css';
 
 // Wrapper for inline messages in the nav bar, which are all related to saving.
@@ -28,7 +30,7 @@ const SaveStatus = ({
     filterInlineAlerts(alertsList).length > 0 ? (
         <InlineMessages />
     ) : projectChanged && (
-        <div
+        <Button
             className={styles.saveNow}
             onClick={onClickSave}
         >
@@ -37,7 +39,7 @@ const SaveStatus = ({
                 description="Title bar link for saving now"
                 id="gui.menuBar.saveNowLink"
             />
-        </div>
+        </Button>
     ));
 
 SaveStatus.propTypes = {

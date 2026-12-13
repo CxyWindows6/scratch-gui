@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import bindAll from 'lodash.bindall';
 import React from 'react';
 import SB3Downloader from './sb3-downloader.jsx';
+import {confirm} from '../lib/confirm-dialog.jsx';
 
 const MenuBarHOC = function (WrappedComponent) {
     class MenuBarContainer extends React.PureComponent {
@@ -14,10 +15,10 @@ const MenuBarHOC = function (WrappedComponent) {
                 'shouldSaveBeforeTransition'
             ]);
         }
-        confirmReadyToReplaceProject (message) {
+        async confirmReadyToReplaceProject (message) {
             let readyToReplaceProject = true;
             if (this.props.projectChanged && !this.props.canCreateNew) {
-                readyToReplaceProject = this.props.confirmWithMessage(message);
+                readyToReplaceProject = await this.props.confirmWithMessage(message);
             }
             return readyToReplaceProject;
         }
@@ -56,8 +57,9 @@ const MenuBarHOC = function (WrappedComponent) {
         showSaveFilePicker: PropTypes.func
     };
     MenuBarContainer.defaultProps = {
-        // default to using standard js confirm
-        confirmWithMessage: message => (confirm(message)) // eslint-disable-line no-alert
+        // Default to the in-editor confirm dialog; the prop stays injectable
+        // so tests/hosts can still override it.
+        confirmWithMessage: message => confirm({message})
     };
     const mapStateToProps = state => ({
         projectChanged: state.scratchGui.projectChanged

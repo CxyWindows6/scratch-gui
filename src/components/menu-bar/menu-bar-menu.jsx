@@ -22,7 +22,9 @@ const PROTECTED_SELECTOR = 'dialog, [role="dialog"], input, textarea, select, [c
 const NAVIGATION_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
 // Only real, visible, enabled controls are keyboard stops.
-const focusableItems = menu => [...menu.querySelectorAll('button:not(:disabled), a[href]')]
+const focusableItems = menu => [...menu.querySelectorAll(
+    'button:not(:disabled), a[href], [role="menuitem"]:not([aria-disabled="true"])'
+)]
     .filter(item => item.closest('ul') === menu && item.getClientRects().length > 0);
 
 class MenuLabel extends React.Component {
@@ -31,6 +33,7 @@ class MenuLabel extends React.Component {
         bindAll(this, [
             'handleClick',
             'handleKeyDown',
+            'handleKeyUp',
             'handleMouseUp',
             'menuRef'
         ]);
@@ -83,6 +86,20 @@ class MenuLabel extends React.Component {
             this.props.onClose();
         }
     }
+    handleKeyUp (event) {
+        // Native-button Space activation for the trigger itself. MenuItem
+        // handles its own keyup; here we only claim Space pressed on the
+        // trigger root, mirroring the Enter path in handleKeyDown.
+        if (event.key !== ' ') return;
+        if (event.target !== this.menuEl) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (this.props.open) {
+            this.props.onClose();
+        } else {
+            this.props.onOpen();
+        }
+    }
     handleKeyDown (event) {
         const target = event.target;
         if (target.closest && target.closest(PROTECTED_SELECTOR)) {
@@ -95,8 +112,20 @@ class MenuLabel extends React.Component {
             if (!this.props.open) return;
             event.stopPropagation();
             this.props.onClose();
-            const trigger = root.querySelector('button');
-            if (trigger) trigger.focus();
+            if (root.focus) root.focus();
+            return;
+        }
+        // Toggle the menu from the trigger with Enter/Space, like a button.
+        if (target === root && (key === 'Enter' || key === ' ')) {
+            if (event.repeat) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (key === ' ') return; // Space activates on keyup, see handleKeyUp
+            if (this.props.open) {
+                this.props.onClose();
+            } else {
+                this.props.onOpen();
+            }
             return;
         }
         if (!NAVIGATION_KEYS.includes(key)) return;
@@ -123,8 +152,13 @@ class MenuLabel extends React.Component {
         return (
             <div
                 className={classNames(styles.menuBarItem, styles.hoverable, {[styles.active]: this.props.open})}
+                role="button"
+                tabIndex={0}
+                aria-haspopup="menu"
+                aria-expanded={Boolean(this.props.open)}
                 onClick={this.handleClick}
                 onKeyDown={this.handleKeyDown}
+                onKeyUp={this.handleKeyUp}
                 ref={this.menuRef}
             >
                 {this.props.children}

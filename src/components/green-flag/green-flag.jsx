@@ -14,7 +14,8 @@ const GreenFlagComponent = function (props) {
         ...componentProps
     } = props;
     return (
-        <img
+        <button
+            type="button"
             className={classNames(
                 className,
                 styles.greenFlag,
@@ -22,14 +23,22 @@ const GreenFlagComponent = function (props) {
                     [styles.isActive]: active
                 }
             )}
-            draggable={false}
-            src={greenFlagIcon}
             title={title}
+            aria-label={title}
+            aria-pressed={active}
             onClick={onClick}
-            // tw: also fire click when opening context menu (right click on all systems and alt+click on chromebooks)
+            // tw: also fire click when opening context menu
+            // (right click everywhere, alt+click on Chromebooks)
             onContextMenu={onClick}
             {...componentProps}
-        />
+        >
+            <img
+                className={styles.greenFlagIcon}
+                draggable={false}
+                src={greenFlagIcon}
+                alt=""
+            />
+        </button>
     );
 };
 GreenFlagComponent.propTypes = {

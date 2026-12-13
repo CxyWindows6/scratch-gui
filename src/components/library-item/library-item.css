@@ -242,6 +242,7 @@
     height: 32px;
 }
 .favorite-container.active,
-.library-item:hover .favorite-container {
+.library-item:hover .favorite-container,
+.library-item:focus-within .favorite-container {
     display: block;
 }

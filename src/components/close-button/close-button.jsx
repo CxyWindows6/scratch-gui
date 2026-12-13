@@ -28,7 +28,7 @@ const CloseButton = props => {
     };
     return (
         <div
-            aria-label="Close"
+            aria-label={props.ariaLabel || 'Close'}
             className={classNames(
                 styles.closeButton,
                 props.className,
@@ -50,6 +50,7 @@ const CloseButton = props => {
                 <img
                     className={styles.backIcon}
                     src={backIcon}
+                    alt=""
                     draggable={false}
                 /> :
                 <img
@@ -63,6 +64,7 @@ const CloseButton = props => {
                         closeIcons[props.color] :
                         closeIcon
                     }
+                    alt=""
                     draggable={false}
                 />
             }
@@ -84,6 +86,7 @@ closeIcons = {
 
 
 CloseButton.propTypes = {
+    ariaLabel: PropTypes.string,
     buttonType: PropTypes.oneOf(['back', 'close']),
     className: PropTypes.string,
     color: PropTypes.string,

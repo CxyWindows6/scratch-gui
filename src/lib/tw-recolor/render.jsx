@@ -5,16 +5,19 @@ import {connect} from 'react-redux';
 // This is a wrapper around <img> that forces re-render when theme state updates.
 
 const TWRenderRecoloredImage = ({
+    alt,
     src,
     ...props
 }) => (
     <img
         src={typeof src === 'function' ? src() : src}
+        alt={alt || ''}
         {...props}
     />
 );
 
 TWRenderRecoloredImage.propTypes = {
+    alt: PropTypes.string,
     src: PropTypes.oneOfType([PropTypes.string, PropTypes.func])
 };
 

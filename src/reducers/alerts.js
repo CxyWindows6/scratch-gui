@@ -197,6 +197,25 @@ const showExtensionAlert = function (data) {
  * @param {object} dispatch - dispatch function
  * @param {string} alertId - the ID of the alert
  */
+/**
+ * Function to dispatch showing a dynamic (already formatted) message via the
+ * generic 'twDynamicMessage' alert, with optional timeout to close it.
+ *
+ * @param {object} dispatch - dispatch function
+ * @param {string} message - plain message text to display
+ */
+const showDynamicMessage = function (dispatch, message) {
+    if (!message) return;
+    dispatch({
+        type: SHOW_ALERT,
+        alertId: 'twDynamicMessage',
+        data: {message}
+    });
+    setTimeout(() => {
+        dispatch(closeAlertsWithId('twDynamicMessage'));
+    }, 10000);
+};
+
 const showAlertWithTimeout = function (dispatch, alertId) {
     const alertData = alertsData.find(thisAlertData => thisAlertData.alertId === alertId);
     if (alertData) {
@@ -217,6 +236,7 @@ export {
     filterInlineAlerts,
     filterPopupAlerts,
     showAlertWithTimeout,
+    showDynamicMessage,
     showExtensionAlert,
     showStandardAlert
 };

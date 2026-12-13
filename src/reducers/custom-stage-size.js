@@ -13,8 +13,11 @@ const getDimensions = () => {
     }
     const match = dimensionsQuery.match(/^(\d+)[^\d]+(\d+)$/);
     if (!match) {
-        // eslint-disable-next-line no-alert
-        alert('Could not parse custom stage size');
+        // This runs at store-initialization time, before any UI/store toast
+        // exists, so a blocking alert would freeze startup. Log and fall
+        // back to the default stage size instead.
+        // eslint-disable-next-line no-console
+        console.warn('Could not parse custom stage size');
         return null;
     }
     const [_, widthText, heightText] = match;

@@ -32,7 +32,11 @@ const noop = () => {};
 const SecurityManagerModalComponent = props => (
     <Modal
         className={styles.modalContent}
+        // 点遮罩/Esc = 拒绝：只有 Allow/Deny 按钮才是合法的答复路径，
+        // 遮罩点击不能被当作“无操作”吞掉，用户必须明确表态。
         onRequestClose={props.enableButtons ? props.onDenied : noop}
+        shouldCloseOnEsc={props.enableButtons}
+        shouldCloseOnOverlayClick={props.enableButtons}
         contentLabel={props.intl.formatMessage(messages.title)}
         id="securitymanagermodal"
     >

@@ -198,11 +198,13 @@ const SoundEditor = props => (
                         className={styles.button}
                         disabled={!props.canUndo}
                         title={props.intl.formatMessage(messages.undo)}
+                        aria-label={props.intl.formatMessage(messages.undo)}
                         onClick={props.onUndo}
                     >
                         <TWRenderRecoloredImage
                             className={styles.undoIcon}
                             draggable={false}
+                            alt=""
                             src={undoIcon}
                         />
                     </button>
@@ -210,11 +212,13 @@ const SoundEditor = props => (
                         className={styles.button}
                         disabled={!props.canRedo}
                         title={props.intl.formatMessage(messages.redo)}
+                        aria-label={props.intl.formatMessage(messages.redo)}
                         onClick={props.onRedo}
                     >
                         <TWRenderRecoloredImage
                             className={styles.redoIcon}
                             draggable={false}
+                            alt=""
                             src={redoIcon}
                         />
                     </button>
@@ -225,6 +229,7 @@ const SoundEditor = props => (
                     className={styles.toolButton}
                     img={copyIcon}
                     title={props.intl.formatMessage(messages.copy)}
+                    aria-label={props.intl.formatMessage(messages.copy)}
                     onClick={props.onCopy}
                 />
                 <IconButton
@@ -232,12 +237,14 @@ const SoundEditor = props => (
                     disabled={props.canPaste === false}
                     img={pasteIcon}
                     title={props.intl.formatMessage(messages.paste)}
+                    aria-label={props.intl.formatMessage(messages.paste)}
                     onClick={props.onPaste}
                 />
                 <IconButton
                     className={classNames(styles.toolButton, styles.flipInRtl)}
                     img={copyToNewIcon}
                     title={props.intl.formatMessage(messages.copyToNew)}
+                    aria-label={props.intl.formatMessage(messages.copyToNew)}
                     onClick={props.onCopyToNew}
                 />
             </div>
@@ -246,6 +253,7 @@ const SoundEditor = props => (
                 disabled={props.trimStart === null}
                 img={deleteIcon}
                 title={props.intl.formatMessage(messages.delete)}
+                aria-label={props.intl.formatMessage(messages.delete)}
                 onClick={props.onDelete}
             />
         </div>
@@ -272,10 +280,12 @@ const SoundEditor = props => (
                     <button
                         className={classNames(styles.roundButton, styles.stopButtonn)}
                         title={props.intl.formatMessage(messages.stop)}
+                        aria-label={props.intl.formatMessage(messages.stop)}
                         onClick={props.onStop}
                     >
                         <img
                             draggable={false}
+                            alt=""
                             src={stopIcon}
                         />
                     </button>
@@ -283,10 +293,12 @@ const SoundEditor = props => (
                     <button
                         className={classNames(styles.roundButton, styles.playButton)}
                         title={props.intl.formatMessage(messages.play)}
+                        aria-label={props.intl.formatMessage(messages.play)}
                         onClick={props.onPlay}
                     >
                         <img
                             draggable={false}
+                            alt=""
                             src={playIcon}
                         />
                     </button>
@@ -297,12 +309,14 @@ const SoundEditor = props => (
                     className={styles.effectButton}
                     img={fasterIcon}
                     title={<FormattedMessage {...messages.faster} />}
+                    aria-label={props.intl.formatMessage(messages.faster)}
                     onClick={props.onFaster}
                 />
                 <IconButton
                     className={styles.effectButton}
                     img={slowerIcon}
                     title={<FormattedMessage {...messages.slower} />}
+                    aria-label={props.intl.formatMessage(messages.slower)}
                     onClick={props.onSlower}
                 />
                 <IconButton
@@ -310,48 +324,56 @@ const SoundEditor = props => (
                     className={classNames(styles.effectButton, styles.flipInRtl)}
                     img={louderIcon}
                     title={<FormattedMessage {...messages.louder} />}
+                    aria-label={props.intl.formatMessage(messages.louder)}
                     onClick={props.onLouder}
                 />
                 <IconButton
                     className={classNames(styles.effectButton, styles.flipInRtl)}
                     img={softerIcon}
                     title={<FormattedMessage {...messages.softer} />}
+                    aria-label={props.intl.formatMessage(messages.softer)}
                     onClick={props.onSofter}
                 />
                 <IconButton
                     className={classNames(styles.effectButton, styles.flipInRtl)}
                     img={muteIcon}
                     title={<FormattedMessage {...messages.mute} />}
+                    aria-label={props.intl.formatMessage(messages.mute)}
                     onClick={props.onMute}
                 />
                 <IconButton
                     className={styles.effectButton}
                     img={fadeInIcon}
                     title={<FormattedMessage {...messages.fadeIn} />}
+                    aria-label={props.intl.formatMessage(messages.fadeIn)}
                     onClick={props.onFadeIn}
                 />
                 <IconButton
                     className={styles.effectButton}
                     img={fadeOutIcon}
                     title={<FormattedMessage {...messages.fadeOut} />}
+                    aria-label={props.intl.formatMessage(messages.fadeOut)}
                     onClick={props.onFadeOut}
                 />
                 <IconButton
                     className={styles.effectButton}
                     img={reverseIcon}
                     title={<FormattedMessage {...messages.reverse} />}
+                    aria-label={props.intl.formatMessage(messages.reverse)}
                     onClick={props.onReverse}
                 />
                 <IconButton
                     className={styles.effectButton}
                     img={robotIcon}
                     title={<FormattedMessage {...messages.robot} />}
+                    aria-label={props.intl.formatMessage(messages.robot)}
                     onClick={props.onRobot}
                 />
                 <IconButton
                     className={styles.effectButton}
                     img={echoIcon}
                     title={<FormattedMessage {...messages.echo} />}
+                    aria-label={props.intl.formatMessage(messages.echo)}
                     onClick={props.onEcho}
                 />
             </div>

@@ -17,11 +17,11 @@ import {
     setPlayer,
     setFullScreen
 } from '../reducers/mode';
+import {confirm} from './confirm-dialog.jsx';
 import {generateRandomUsername} from './tw-username';
 import {setSearchParams} from './tw-navigation-utils';
 import {defaultStageSize} from '../reducers/custom-stage-size';
-
-/* eslint-disable no-alert */
+import {showDynamicMessage} from '../reducers/alerts';
 
 const messages = defineMessages({
     invalidFPS: {
@@ -33,6 +33,11 @@ const messages = defineMessages({
         defaultMessage: '"clone" URL parameter is invalid',
         description: 'Alert displayed when clones URL parameter is invalid',
         id: 'tw.invalidParameters.clones'
+    },
+    switchProject: {
+        defaultMessage: 'Are you sure you want to switch project?',
+        description: 'Confirmation shown when switching project would lose unsaved changes',
+        id: 'tw.stateManager.switchProject'
     }
 });
 
@@ -85,8 +90,8 @@ class Router {
 }
 
 class HashRouter extends Router {
-    onhashchange () {
-        this.onSetProjectId(readHashProjectId() || defaultProjectId);
+    async onhashchange () {
+        await this.onSetProjectId(readHashProjectId() || defaultProjectId);
     }
 
     generateURL ({projectId}) {
@@ -157,10 +162,10 @@ class WildcardRouter extends Router {
         this.root = process.env.ROOT;
     }
 
-    onhashchange () {
+    async onhashchange () {
         const hashProjectId = readHashProjectId();
         if (hashProjectId) {
-            const ok = this.onSetProjectId(hashProjectId);
+            const ok = await this.onSetProjectId(hashProjectId);
             if (ok) {
                 // Completely remove the hash
                 history.replaceState(null, null, `${location.pathname}${location.search}`);
@@ -179,11 +184,11 @@ class WildcardRouter extends Router {
         const path = location.pathname.substr(this.root.length);
         const parts = path.split('/');
 
-        const parseProjectId = id => {
+        const parseProjectId = async id => {
             if (id) {
-                this.onSetProjectId(id);
+                await this.onSetProjectId(id);
             } else {
-                this.onSetProjectId(defaultProjectId);
+                await this.onSetProjectId(defaultProjectId);
             }
         };
 
@@ -288,7 +293,8 @@ const TWStateManager = function (WrappedComponent) {
             if (urlParams.has('fps')) {
                 const fps = +urlParams.get('fps');
                 if (Number.isNaN(fps) || fps < 0) {
-                    alert(this.props.intl.formatMessage(messages.invalidFPS));
+                    log.warn(this.props.intl.formatMessage(messages.invalidFPS));
+                    this.props.onShowInvalidParamAlert(this.props.intl.formatMessage(messages.invalidFPS));
                 } else {
                     this.props.vm.setFramerate(fps);
                 }
@@ -341,7 +347,8 @@ const TWStateManager = function (WrappedComponent) {
             if (urlParams.has('clones')) {
                 const clones = +urlParams.get('clones');
                 if (Number.isNaN(clones) || clones < 0) {
-                    alert(this.props.intl.formatMessage(messages.invalidClones));
+                    log.warn(this.props.intl.formatMessage(messages.invalidClones));
+                    this.props.onShowInvalidParamAlert(this.props.intl.formatMessage(messages.invalidClones));
                 } else {
                     this.props.vm.setRuntimeOptions({
                         maxClones: clones
@@ -490,12 +497,15 @@ const TWStateManager = function (WrappedComponent) {
         handlePopState () {
             this.router.onpathchange();
         }
-        onSetProjectId (id) {
+        async onSetProjectId (id) {
             if (`${id}` === `${this.props.reduxProjectId}`) {
                 return true;
             }
             if (this.props.projectChanged) {
-                if (!confirm('Are you sure you want to switch project?')) {
+                const allowed = await confirm({
+                    message: this.props.intl.formatMessage(messages.switchProject)
+                });
+                if (!allowed) {
                     return false;
                 }
             }
@@ -527,6 +537,7 @@ const TWStateManager = function (WrappedComponent) {
                 onSetIsPlayerOnly,
                 onSetProjectId,
                 onSetUsername,
+                onShowInvalidParamAlert,
                 reduxProjectId,
                 routingStyle,
                 username,
@@ -569,6 +580,7 @@ const TWStateManager = function (WrappedComponent) {
         onSetIsPlayerOnly: PropTypes.func,
         onSetProjectId: PropTypes.func,
         onSetUsername: PropTypes.func,
+        onShowInvalidParamAlert: PropTypes.func,
         reduxProjectId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
         routingStyle: PropTypes.oneOf(Object.keys(routers)),
         username: PropTypes.string,
@@ -597,7 +609,8 @@ const TWStateManager = function (WrappedComponent) {
         onSetIsFullScreen: isFullScreen => dispatch(setFullScreen(isFullScreen)),
         onSetIsPlayerOnly: isPlayerOnly => dispatch(setPlayer(isPlayerOnly)),
         onSetProjectId: projectId => dispatch(setProjectId(projectId)),
-        onSetUsername: username => dispatch(setUsername(username))
+        onSetUsername: username => dispatch(setUsername(username)),
+        onShowInvalidParamAlert: message => showDynamicMessage(dispatch, message)
     });
     return injectIntl(connect(
         mapStateToProps,

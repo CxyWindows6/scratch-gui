@@ -14,6 +14,7 @@ import {
     codePayload,
     LOCAL_API
 } from '../lib/backpack-api';
+import {promptInput} from '../lib/confirm-dialog.jsx';
 import DragConstants from '../lib/drag-constants';
 import DropAreaHOC from '../lib/drop-area-hoc.jsx';
 
@@ -185,9 +186,10 @@ class Backpack extends React.Component {
     }
     async handleRename (id) {
         const item = this.findItemById(id);
-        // prompt() returns Promise in desktop app
-        // eslint-disable-next-line no-alert
-        const newName = await prompt(this.props.intl.formatMessage(messages.rename), item.name);
+        const newName = await promptInput({
+            message: this.props.intl.formatMessage(messages.rename),
+            defaultValue: item.name
+        });
         if (!newName) {
             return;
         }

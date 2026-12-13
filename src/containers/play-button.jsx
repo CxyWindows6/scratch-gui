@@ -12,6 +12,7 @@ class PlayButton extends React.Component {
             'handleMouseDown',
             'handleMouseEnter',
             'handleMouseLeave',
+            'handleKeyDown',
             'handleTouchStart',
             'setButtonRef'
         ]);
@@ -81,6 +82,15 @@ class PlayButton extends React.Component {
             this.props.onStop();
         }
     }
+    handleKeyDown () {
+        // Keyboard activation: toggle play/stop. The mousedown/mouseenter
+        // preview handlers above are untouched; this is the keyboard path.
+        if (this.props.isPlaying) {
+            this.props.onStop();
+        } else {
+            this.props.onPlay();
+        }
+    }
     setButtonRef (ref) {
         this.buttonRef = ref;
     }
@@ -99,6 +109,7 @@ class PlayButton extends React.Component {
                 onMouseDown={this.handleMouseDown}
                 onMouseEnter={this.handleMouseEnter}
                 onMouseLeave={this.handleMouseLeave}
+                onToggle={this.handleKeyDown}
                 setButtonRef={this.setButtonRef}
             />
         );

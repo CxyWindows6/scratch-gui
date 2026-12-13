@@ -7,6 +7,8 @@ import CustomExtensionModalComponent from '../components/tw-custom-extension-mod
 import {closeCustomExtensionModal} from '../reducers/modals';
 import {manuallyTrustExtension, isTrustedExtension} from './tw-security-manager.jsx';
 import {getPersistedUnsandboxed, setPersistedUnsandboxed} from '../lib/tw-persisted-unsandboxed.js';
+import {sanitizeErrorMessage} from '../lib/confirm-dialog.jsx';
+import {showDynamicMessage} from '../reducers/alerts';
 
 /**
  * @param {Blob} blob Blob
@@ -139,8 +141,7 @@ class CustomExtensionModal extends React.Component {
             }
         } catch (err) {
             log.error(err);
-            // eslint-disable-next-line no-alert
-            alert(err);
+            this.props.onShowError(sanitizeErrorMessage(err, 'Unknown error'));
         }
     }
 
@@ -236,6 +237,7 @@ class CustomExtensionModal extends React.Component {
 
 CustomExtensionModal.propTypes = {
     onClose: PropTypes.func,
+    onShowError: PropTypes.func,
     vm: PropTypes.shape({
         extensionManager: PropTypes.shape({
             loadExtensionURL: PropTypes.func
@@ -248,7 +250,8 @@ const mapStateToProps = state => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-    onClose: () => dispatch(closeCustomExtensionModal())
+    onClose: () => dispatch(closeCustomExtensionModal()),
+    onShowError: message => showDynamicMessage(dispatch, message)
 });
 
 export default connect(

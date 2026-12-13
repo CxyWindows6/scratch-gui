@@ -59,6 +59,8 @@
     z-index: 20;
     user-select: none;
     cursor: pointer;
+    border: none;
+    padding: 0;
     background: $extensions-primary;
     box-shadow: 0 0 0 4px $extensions-transparent;
     height: 44px;
@@ -73,6 +75,11 @@
 .left-button:hover, .right-button:hover {
     box-shadow: 0 0 0 6px $extensions-transparent;
     transform: scale(1.125);
+}
+
+.left-button:focus-visible, .right-button:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 1px;
 }
 
 .left-button img, .right-button img{
@@ -205,6 +212,19 @@
     border: 1px solid $ui-black-transparent;
     border-radius: 0.25rem;
     overflow: hidden;
+}
+
+.deck:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 1px;
+}
+
+/* Header actions now render through the span-based Button; pin the
+   original stacked (icon over label) layout against .outlined-button. */
+.header-buttons .all-button,
+.header-buttons .shrink-expand-button,
+.header-buttons .remove-button {
+    flex-direction: column;
 }
 
 .deck-image {

@@ -2,21 +2,34 @@
 @import "../../css/colors.css";
 
 .backpack-container {
-    flex-shrink: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
     position: relative;
+    display: flex;
+    flex-direction: column;
 }
 
 .backpack-header {
-    margin-top: 0.5rem;
+    flex: none;
+    margin-top: 0;
     border: 1px solid $ui-black-transparent;
     background: $ui-white;
-    padding: 0.25rem;
+    padding: 0.4rem;
     text-align: center;
     font-size: 0.85rem;
     color: $text-primary;
     transition: 0.2s;
     cursor: pointer;
     user-select: none;
+    font-family: inherit;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+button.backpack-header:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 1px;
 }
 
 [dir="ltr"] .backpack-header {
@@ -29,11 +42,11 @@
 
 .backpack-list {
     position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    border-right: 1px solid $ui-black-transparent;
-    min-height: 5.5rem;
+    border: 1px solid $ui-black-transparent;
+    border-top: 0;
 }
 
 /* Absolute position the inner list to allow scrolling inside flex sized container */
@@ -43,10 +56,12 @@
     left: 0;
     width: 100%;
     height: 100%;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    overflow-x: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+    align-content: start;
+    gap: $gap-sm;
+    padding: $gap-sm;
+    overflow-y: auto;
 }
 
 .drag-over:after {
@@ -73,9 +88,9 @@
 }
 
 .backpack-item {
-    width: 4rem;
+    width: 100%;
+    min-width: 0;
     height: 4.5rem;
-    margin: 0 0.25rem;
     flex-shrink: 0;
 
     /* Need to hide overflow because of background setting below */

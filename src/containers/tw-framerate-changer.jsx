@@ -4,6 +4,7 @@ import React from 'react';
 import {connect} from 'react-redux';
 import {defineMessages, injectIntl, intlShape} from 'react-intl';
 import VM from 'scratch-vm';
+import {promptInput} from '../lib/confirm-dialog.jsx';
 
 const messages = defineMessages({
     newFramerate: {
@@ -22,9 +23,10 @@ class FramerateChanger extends React.Component {
     }
     async changeFramerate (e) {
         if (e && (e.ctrlKey || e.shiftKey)) {
-            // prompt() returns Promise in desktop app
-            // eslint-disable-next-line no-alert
-            const newFPS = await prompt(this.props.intl.formatMessage(messages.newFramerate), this.props.framerate);
+            const newFPS = await promptInput({
+                message: this.props.intl.formatMessage(messages.newFramerate),
+                defaultValue: this.props.framerate
+            });
             if (newFPS === null) {
                 return;
             }

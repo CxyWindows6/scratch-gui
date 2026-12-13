@@ -5,6 +5,7 @@ import {defineMessages, injectIntl, intlShape} from 'react-intl';
 import {connect} from 'react-redux';
 import {setCloud} from '../reducers/tw';
 import isScratchDesktop from '../lib/isScratchDesktop';
+import {showMessage} from '../lib/confirm-dialog.jsx';
 
 const messages = defineMessages({
     cloudUnavailableAlert: {
@@ -25,8 +26,7 @@ class CloudVariablesToggler extends React.Component {
     toggleCloudVariables () {
         if (!this.props.canUseCloudVariables) {
             const message = this.props.intl.formatMessage(messages.cloudUnavailableAlert);
-            // eslint-disable-next-line no-alert
-            alert(message);
+            showMessage(message);
             return;
         }
         this.props.onCloudChange(!this.props.enabled);

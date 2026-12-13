@@ -6,6 +6,8 @@ import InlineMessages from '../../containers/inline-messages.jsx';
 import SB3Downloader from '../../containers/sb3-downloader.jsx';
 import {filterInlineAlerts} from '../../reducers/alerts';
 
+import Button from '../button/button.jsx';
+
 import styles from './save-status.css';
 
 const TWSaveStatus = ({
@@ -21,7 +23,7 @@ const TWSaveStatus = ({
             showSaveFilePicker={showSaveFilePicker}
         >
             {(_className, _downloadProjectCallback, {smartSave}) => (
-                <div
+                <Button
                     onClick={smartSave}
                     className={styles.saveNow}
                 >
@@ -41,7 +43,7 @@ const TWSaveStatus = ({
                             id="gui.menuBar.downloadToComputer"
                         />
                     )}
-                </div>
+                </Button>
             )}
         </SB3Downloader>
     ));

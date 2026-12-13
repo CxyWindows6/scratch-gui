@@ -7,7 +7,7 @@ import deleteIcon from './icon--delete.svg';
 
 const DeleteButton = props => (
     <div
-        aria-label="Delete"
+        aria-label={props.ariaLabel || 'Delete'}
         className={classNames(
             styles.deleteButton,
             props.className
@@ -29,6 +29,7 @@ const DeleteButton = props => (
             <img
                 className={styles.deleteIcon}
                 src={deleteIcon}
+                alt=""
                 draggable={false}
             />
         </div>
@@ -37,6 +38,7 @@ const DeleteButton = props => (
 );
 
 DeleteButton.propTypes = {
+    ariaLabel: PropTypes.string,
     className: PropTypes.string,
     onClick: PropTypes.func.isRequired,
     tabIndex: PropTypes.number

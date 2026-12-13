@@ -8,6 +8,7 @@ import FontName from './font-name.jsx';
 import FontPlayground from './font-playground.jsx';
 import FontFallback from './font-fallback.jsx';
 import AddButton from './add-button.jsx';
+import {showMessage} from '../../lib/confirm-dialog.jsx';
 
 const messages = defineMessages({
     error: {
@@ -117,10 +118,9 @@ class AddCustomFont extends React.Component {
             this.props.onClose();
         };
         fr.onerror = () => {
-            // eslint-disable-next-line no-alert
-            alert(this.props.intl.formatMessage(messages.error), {
-                error: fr.error
-            });
+            showMessage(this.props.intl.formatMessage(messages.error, {
+                error: fr.error ? fr.error.message : ''
+            }));
 
             this.setState({
                 loading: false

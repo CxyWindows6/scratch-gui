@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {injectIntl, intlShape, defineMessages, FormattedMessage} from 'react-intl';
 import bindAll from 'lodash.bindall';
+import {confirm} from '../../lib/confirm-dialog.jsx';
 import {formatBytes} from '../../lib/tw-bytes-utils';
 import downloadBlob from '../../lib/download-blob';
 import styles from './fonts-modal.css';
@@ -33,11 +34,13 @@ class ManageFont extends React.Component {
         downloadBlob(`${this.props.name}.${this.props.format}`, blob);
     }
 
-    handleDelete () {
-        // eslint-disable-next-line no-alert
-        const allowed = confirm(this.props.intl.formatMessage(messages.delete, {
-            font: this.props.name
-        }));
+    async handleDelete () {
+        const allowed = await confirm({
+            danger: true,
+            message: this.props.intl.formatMessage(messages.delete, {
+                font: this.props.name
+            })
+        });
         if (allowed) {
             this.props.fontManager.deleteFont(this.props.index);
         }

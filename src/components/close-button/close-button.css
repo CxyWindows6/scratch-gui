@@ -26,10 +26,15 @@
 }
 
 .small {
-    width: 0.825rem;
-    height: 0.825rem;
+    width: 1.5rem;
+    height: 1.5rem;
     background-color: $looks-secondary;
     color: $ui-white;
+}
+
+.close-button:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 1px;
 }
 
 .large {

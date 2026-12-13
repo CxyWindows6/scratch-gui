@@ -1,8 +1,10 @@
 import PropTypes from 'prop-types';
 import React, {Fragment} from 'react';
 import classNames from 'classnames';
-import {FormattedMessage} from 'react-intl';
+import {defineMessages, FormattedMessage, injectIntl, intlShape} from 'react-intl';
 import Draggable from 'react-draggable';
+
+import Button from '../button/button.jsx';
 
 import styles from './card.css';
 
@@ -18,42 +20,52 @@ import closeIcon from './icon--close.svg';
 import {translateVideo} from '../../lib/libraries/decks/translate-video.js';
 import {translateImage} from '../../lib/libraries/decks/translate-image.js';
 
+const messages = defineMessages({
+    nextStep: {
+        defaultMessage: 'Next step',
+        description: 'Accessible label for the button that moves to the next tutorial step',
+        id: 'gui.cards.nextStep'
+    },
+    prevStep: {
+        defaultMessage: 'Previous step',
+        description: 'Accessible label for the button that moves to the previous tutorial step',
+        id: 'gui.cards.prevStep'
+    }
+});
+
 const CardHeader = ({onCloseCards, onShrinkExpandCards, onShowAll, totalSteps, step, expanded}) => (
     <div className={expanded ? styles.headerButtons : classNames(styles.headerButtons, styles.headerButtonsHidden)}>
-        <div
+        <Button
             className={styles.allButton}
+            iconClassName={styles.helpIcon}
+            iconSrc={helpIcon}
             onClick={onShowAll}
         >
-            <img
-                className={styles.helpIcon}
-                src={helpIcon}
-            />
             <FormattedMessage
                 defaultMessage="Tutorials"
                 description="Title for button to return to tutorials library"
                 id="gui.cards.all-tutorials"
             />
-        </div>
+        </Button>
         {totalSteps > 1 ? (
             <div className={styles.stepsList}>
                 {Array(totalSteps).fill(0)
                     .map((_, i) => (
                         <div
                             className={i === step ? styles.activeStepPip : styles.inactiveStepPip}
+                            aria-current={i === step ? 'step' : null}
                             key={`pip-step-${i}`}
                         />
                     ))}
             </div>
         ) : null}
         <div className={styles.headerButtonsRight}>
-            <div
+            <Button
                 className={styles.shrinkExpandButton}
+                iconSrc={expanded ? shrinkIcon : expandIcon}
+                aria-expanded={expanded}
                 onClick={onShrinkExpandCards}
             >
-                <img
-                    draggable={false}
-                    src={expanded ? shrinkIcon : expandIcon}
-                />
                 {expanded ?
                     <FormattedMessage
                         defaultMessage="Shrink"
@@ -66,21 +78,19 @@ const CardHeader = ({onCloseCards, onShrinkExpandCards, onShowAll, totalSteps, s
                         id="gui.cards.expand"
                     />
                 }
-            </div>
-            <div
+            </Button>
+            <Button
                 className={styles.removeButton}
+                iconClassName={styles.closeIcon}
+                iconSrc={closeIcon}
                 onClick={onCloseCards}
             >
-                <img
-                    className={styles.closeIcon}
-                    src={closeIcon}
-                />
                 <FormattedMessage
                     defaultMessage="Close"
                     description="Title for button to close how-to card"
                     id="gui.cards.close"
                 />
-            </div>
+            </Button>
         </div>
     </div>
 );
@@ -170,34 +180,40 @@ ImageStep.propTypes = {
     title: PropTypes.node.isRequired
 };
 
-const NextPrevButtons = ({isRtl, onNextStep, onPrevStep, expanded}) => (
+const NextPrevButtons = ({intl, isRtl, onNextStep, onPrevStep, expanded}) => (
     <Fragment>
         {onNextStep ? (
             <div>
                 <div className={expanded ? (isRtl ? styles.leftCard : styles.rightCard) : styles.hidden} />
-                <div
+                <button
+                    type="button"
                     className={expanded ? (isRtl ? styles.leftButton : styles.rightButton) : styles.hidden}
+                    aria-label={intl.formatMessage(messages.nextStep)}
                     onClick={onNextStep}
                 >
                     <img
                         draggable={false}
+                        alt=""
                         src={isRtl ? leftArrow : rightArrow}
                     />
-                </div>
+                </button>
             </div>
         ) : null}
         {onPrevStep ? (
             <div>
                 <div className={expanded ? (isRtl ? styles.rightCard : styles.leftCard) : styles.hidden} />
-                <div
+                <button
+                    type="button"
                     className={expanded ? (isRtl ? styles.rightButton : styles.leftButton) : styles.hidden}
+                    aria-label={intl.formatMessage(messages.prevStep)}
                     onClick={onPrevStep}
                 >
                     <img
                         draggable={false}
+                        alt=""
                         src={isRtl ? rightArrow : leftArrow}
                     />
-                </div>
+                </button>
             </div>
         ) : null}
     </Fragment>
@@ -205,6 +221,7 @@ const NextPrevButtons = ({isRtl, onNextStep, onPrevStep, expanded}) => (
 
 NextPrevButtons.propTypes = {
     expanded: PropTypes.bool.isRequired,
+    intl: intlShape,
     isRtl: PropTypes.bool,
     onNextStep: PropTypes.func,
     onPrevStep: PropTypes.func
@@ -232,11 +249,21 @@ const PreviewsStep = ({deckIds, content, onActivateDeckFactory, onShowAll}) => (
                 <div
                     className={styles.deck}
                     key={`deck-preview-${id}`}
+                    role="button"
+                    tabIndex={0}
                     onClick={onActivateDeckFactory(id)}
+                    // eslint-disable-next-line react/jsx-no-bind
+                    onKeyPress={event => {
+                        if (event.key === ' ' || event.key === 'Enter') {
+                            event.preventDefault();
+                            onActivateDeckFactory(id)(event);
+                        }
+                    }}
                 >
                     <img
                         className={styles.deckImage}
                         draggable={false}
+                        alt=""
                         src={content[id].img}
                     />
                     <div className={styles.deckName}>{content[id].name}</div>
@@ -244,7 +271,7 @@ const PreviewsStep = ({deckIds, content, onActivateDeckFactory, onShowAll}) => (
             ))}
         </div>
         <div className={styles.seeAll}>
-            <div
+            <Button
                 className={styles.seeAllButton}
                 onClick={onShowAll}
             >
@@ -253,7 +280,7 @@ const PreviewsStep = ({deckIds, content, onActivateDeckFactory, onShowAll}) => (
                     description="Title for button to see more in how-to library"
                     id="gui.cards.see-more"
                 />
-            </div>
+            </Button>
         </div>
     </Fragment>
 );
@@ -281,6 +308,7 @@ const Cards = props => {
         activeDeckId,
         content,
         dragging,
+        intl,
         isRtl,
         locale,
         onActivateDeckFactory,
@@ -384,6 +412,7 @@ const Cards = props => {
                         </div>
                         <NextPrevButtons
                             expanded={expanded}
+                            intl={intl}
                             isRtl={isRtl}
                             onNextStep={step < steps.length - 1 ? onNextStep : null}
                             onPrevStep={step > 0 ? onPrevStep : null}
@@ -411,6 +440,7 @@ Cards.propTypes = {
     }),
     dragging: PropTypes.bool.isRequired,
     expanded: PropTypes.bool.isRequired,
+    intl: intlShape,
     isRtl: PropTypes.bool.isRequired,
     locale: PropTypes.string.isRequired,
     onActivateDeckFactory: PropTypes.func.isRequired,
@@ -433,8 +463,8 @@ Cards.defaultProps = {
 };
 
 export {
-    Cards as default,
     // Others exported for testability
     ImageStep,
     VideoStep
 };
+export default injectIntl(Cards);

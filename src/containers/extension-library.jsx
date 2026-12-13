@@ -4,6 +4,7 @@ import React from 'react';
 import VM from 'scratch-vm';
 import {defineMessages, injectIntl, intlShape} from 'react-intl';
 import log from '../lib/log';
+import {sanitizeErrorMessage, showMessage} from '../lib/confirm-dialog.jsx';
 
 import extensionLibraryContent, {
     galleryError,
@@ -20,6 +21,11 @@ const messages = defineMessages({
         defaultMessage: 'Choose an Extension',
         description: 'Heading for the extension library',
         id: 'gui.extensionLibrary.chooseAnExtension'
+    },
+    loadError: {
+        defaultMessage: 'Could not load the extension: {error}',
+        description: 'Shown when an extension fails to load. {error} is a short cleaned error message.',
+        id: 'tw.extensionLibrary.loadError'
     }
 });
 
@@ -150,8 +156,9 @@ class ExtensionLibrary extends React.PureComponent {
                     })
                     .catch(err => {
                         log.error(err);
-                        // eslint-disable-next-line no-alert
-                        alert(err);
+                        showMessage(this.props.intl.formatMessage(messages.loadError, {
+                            error: sanitizeErrorMessage(err, 'Unknown error')
+                        }));
                     });
             }
         }

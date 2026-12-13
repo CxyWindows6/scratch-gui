@@ -9,7 +9,8 @@ const IconButton = ({
     disabled,
     className,
     title,
-    onClick
+    onClick,
+    ...props
 }) => {
     // Native-button keyboard semantics (Enter on keydown, Space on keyup).
     const handleKeyDown = event => {
@@ -42,10 +43,12 @@ const IconButton = ({
             onKeyDown={handleKeyDown}
             // eslint-disable-next-line react/jsx-no-bind
             onKeyUp={handleKeyUp}
+            {...props}
         >
             <TWRenderRecoloredImage
                 className={styles.icon}
                 draggable={false}
+                alt=""
                 src={img}
             />
             <div className={styles.title}>

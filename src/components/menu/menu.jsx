@@ -59,28 +59,65 @@ Submenu.propTypes = {
     place: PropTypes.oneOf(['left', 'right'])
 };
 
+const noop = () => {};
+
 const MenuItem = ({
     children,
     className,
+    disabled = false,
     expanded = false,
     onClick
-}) => (
-    <li
-        className={classNames(
-            styles.menuItem,
-            styles.hoverable,
-            className,
-            {[styles.expanded]: expanded}
-        )}
-        onClick={onClick}
-    >
-        {children}
-    </li>
-);
+}) => {
+    // Native-button keyboard semantics (Enter on keydown, Space on keyup),
+    // only when this item actually activates something. Parent items that
+    // only open a Submenu have no onClick and keep mouse-hover behaviour.
+    const handleKeyDown = event => {
+        if (event.repeat || disabled || !onClick) return;
+        if (event.target !== event.currentTarget) return;
+        if (event.key === ' ') {
+            event.preventDefault();
+        } else if (event.key === 'Enter') {
+            event.preventDefault();
+            event.stopPropagation();
+            onClick(event);
+        }
+    };
+    const handleKeyUp = event => {
+        if (disabled || !onClick) return;
+        if (event.target !== event.currentTarget) return;
+        if (event.key === ' ') {
+            event.preventDefault();
+            event.stopPropagation();
+            onClick(event);
+        }
+    };
+    return (
+        <li
+            className={classNames(
+                styles.menuItem,
+                styles.hoverable,
+                className,
+                {[styles.expanded]: expanded},
+                {[styles.disabled]: disabled}
+            )}
+            role="menuitem"
+            tabIndex={-1}
+            aria-disabled={disabled || null}
+            onClick={disabled ? noop : onClick}
+            // eslint-disable-next-line react/jsx-no-bind
+            onKeyDown={handleKeyDown}
+            // eslint-disable-next-line react/jsx-no-bind
+            onKeyUp={handleKeyUp}
+        >
+            {children}
+        </li>
+    );
+};
 
 MenuItem.propTypes = {
     children: PropTypes.node,
     className: PropTypes.string,
+    disabled: PropTypes.bool,
     expanded: PropTypes.bool,
     onClick: PropTypes.func
 };

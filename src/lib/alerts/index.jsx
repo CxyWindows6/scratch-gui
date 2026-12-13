@@ -264,6 +264,17 @@ const alerts = [
         maxDisplaySecs: 15
     },
     {
+        // Generic carrier for already-formatted dynamic messages (e.g. a
+        // sanitized error string). The component renders `message` when
+        // present, falling back to nothing here since there is no fixed text.
+        alertId: 'twDynamicMessage',
+        alertType: AlertTypes.STANDARD,
+        clearList: ['twDynamicMessage'],
+        closeButton: true,
+        level: AlertLevels.WARN,
+        maxDisplaySecs: 10
+    },
+    {
         alertId: 'importingAsset',
         alertType: AlertTypes.STANDARD,
         clearList: [],

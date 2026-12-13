@@ -42,6 +42,17 @@
     cursor: pointer;
 }
 
+.menu-item:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: -2px;
+}
+
+.menu-item.disabled {
+    opacity: 0.5;
+    cursor: default;
+    pointer-events: none;
+}
+
 .menu-section {
     border-top: 1px solid $ui-black-transparent;
 }

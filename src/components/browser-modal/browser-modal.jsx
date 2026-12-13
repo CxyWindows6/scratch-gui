@@ -37,7 +37,11 @@ const BrowserModal = ({intl, ...props}) => {
             className={styles.modalContent}
             contentLabel={intl.formatMessage(title)}
             overlayClassName={styles.modalOverlay}
+            // 点遮罩不关：浏览器不支持时没有任何合法取消路径，必须由用户
+            // 更换浏览器/开启硬件加速后再处理，防误关后误以为编辑器可用。
             onRequestClose={noop}
+            shouldCloseOnEsc={false}
+            shouldCloseOnOverlayClick={false}
         >
             <div dir={props.isRtl ? 'rtl' : 'ltr'} >
                 <Box className={styles.illustration}>

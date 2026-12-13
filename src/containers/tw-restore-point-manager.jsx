@@ -11,8 +11,7 @@ import TWRestorePointModal from '../components/tw-restore-point-modal/restore-po
 import RestorePointAPI from '../lib/tw-restore-point-api';
 import log from '../lib/log';
 import downloadBlob from '../lib/download-blob.js';
-
-/* eslint-disable no-alert */
+import {confirm, sanitizeErrorMessage, showMessage} from '../lib/confirm-dialog.jsx';
 
 const SAVE_DELAY = 250;
 const MINIMUM_SAVE_TIME = 1000;
@@ -111,9 +110,13 @@ class TWRestorePointManager extends React.Component {
             });
     }
 
-    handleClickDelete (id) {
+    async handleClickDelete (id) {
         const projectTitle = this.state.restorePoints.find(i => i.id === id).title;
-        if (!confirm(this.props.intl.formatMessage(messages.confirmDelete, {projectTitle}))) {
+        const allowed = await confirm({
+            danger: true,
+            message: this.props.intl.formatMessage(messages.confirmDelete, {projectTitle})
+        });
+        if (!allowed) {
             return;
         }
 
@@ -129,8 +132,12 @@ class TWRestorePointManager extends React.Component {
             });
     }
 
-    handleClickDeleteAll () {
-        if (!confirm(this.props.intl.formatMessage(messages.confirmDeleteAll))) {
+    async handleClickDeleteAll () {
+        const allowed = await confirm({
+            danger: true,
+            message: this.props.intl.formatMessage(messages.confirmDeleteAll)
+        });
+        if (!allowed) {
             return;
         }
 
@@ -146,13 +153,18 @@ class TWRestorePointManager extends React.Component {
             });
     }
 
-    canLoadProject () {
+    async canLoadProject () {
         if (!this.props.isShowingProject) {
             // Loading a project now will break the state machine
             return false;
         }
-        if (this.props.projectChanged && !confirm(this.props.intl.formatMessage(messages.confirmLoad))) {
-            return false;
+        if (this.props.projectChanged) {
+            const allowed = await confirm({
+                message: this.props.intl.formatMessage(messages.confirmLoad)
+            });
+            if (!allowed) {
+                return false;
+            }
         }
         return true;
     }
@@ -179,8 +191,8 @@ class TWRestorePointManager extends React.Component {
             })
             .catch(error => {
                 log.error(error);
-                alert(this.props.intl.formatMessage(messages.exportError, {
-                    error
+                showMessage(this.props.intl.formatMessage(messages.exportError, {
+                    error: sanitizeErrorMessage(error, 'Unknown error')
                 }));
                 removeFromExportingList();
             });
@@ -190,8 +202,8 @@ class TWRestorePointManager extends React.Component {
         return this.state.exportingRestorePoints.includes(id);
     }
 
-    handleClickLoad (id) {
-        if (!this.canLoadProject()) {
+    async handleClickLoad (id) {
+        if (!(await this.canLoadProject())) {
             return;
         }
 
@@ -207,8 +219,8 @@ class TWRestorePointManager extends React.Component {
             })
             .catch(error => {
                 log.error(error);
-                alert(this.props.intl.formatMessage(messages.loadError, {
-                    error
+                showMessage(this.props.intl.formatMessage(messages.loadError, {
+                    error: sanitizeErrorMessage(error, 'Unknown error')
                 }));
                 this.props.onFinishLoadingRestorePoint(false, this.props.loadingState);
             });
